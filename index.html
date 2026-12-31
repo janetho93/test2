@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>深淵探索 — Abyss Descent v4.3</title>
+<title>深淵探索 — Abyss Descent v4.4</title>
 <style>
   :root {
     --bg: #0d1117;
@@ -251,7 +251,7 @@
 </div>
 
 <script>
-const SAVE_KEY = "abyss_descent_save_v4_3";
+const SAVE_KEY = "abyss_descent_save_v4_4";
 const MAX_RELIC_SLOTS = 5;
 const MAX_AMMO_CHARGES = 10;
 const AMMO_HP_PER_CHARGE = 1;
@@ -479,9 +479,9 @@ function pumpEventQueue() {
 function triggerLayerEvent(layer) {
   let triggeredCompressionScroll = false;
 
-  // 1. 方案 B：第 3 層 70% 觸發；若未遇到，第 4 層（或更深層）100% 保底觸發一次
-  if (layer >= 3 && !state.compressionMet) {
-    const chance = (layer === 3) ? 0.70 : 1.0;
+  // 1. 壓縮術殘卷提前至第 2 層：第 2 層 50%、第 3 層 80%、第 4 層起 100% 保底觸發一次
+  if (layer >= 2 && !state.compressionMet) {
+    const chance = (layer === 2) ? 0.50 : (layer === 3 ? 0.80 : 1.0);
     if (Math.random() < chance) {
       state.compressionMet = true;
       triggeredCompressionScroll = true;
@@ -490,10 +490,10 @@ function triggerLayerEvent(layer) {
         desc: "你在岩壁裂隙中發現刻印著「空間與物質壓縮術」的古老石板（此機遇僅此一次）。是否耗費心神研習？",
         choices: [
           {
-            label: "學習「壓縮術」（解鎖 SAN ≤ 5 時額外製作彈藥包的能力）",
+            label: "學習「壓縮術」（解鎖 SAN ≤ 70% 時額外製作彈藥包的能力）",
             run: () => {
               state.learnedCompression = true;
-              addLog("✦ 你成功領悟了【壓縮術】！當 SAN 低於或等於最大值一半（SAN ≤ 5）時，探索中將額外觸發製作「彈藥包」的機會。", "c-special");
+              addLog("✦ 你成功領悟了【壓縮術】！當 SAN ≤ 最大值的 70%（≤ 7）時，探索中將額外有機會觸發製作「彈藥包」的事件。", "c-special");
             }
           },
           {
@@ -502,7 +502,7 @@ function triggerLayerEvent(layer) {
           }
         ]
       });
-      addLog(layer === 3 ? "★ 發現稀有傳承：深淵壓縮術殘卷！" : "★ 發現稀有傳承：深淵壓縮術殘卷（第 4 層保底觸發）！", "c-special");
+      addLog(`★ 發現稀有傳承：深淵壓縮術殘卷（第 ${layer} 層觸發）！`, "c-special");
     }
   }
 
@@ -599,15 +599,16 @@ function triggerLayerEvent(layer) {
     }
   }
 
-  // 3. 額外事件：若已學習「壓縮術」且目前 SAN <= 5（最大值一半），不佔用原本層級事件名額，額外觸發製作彈藥包
-  if (state.status === "PLAYING" && state.learnedCompression && state.san <= state.maxSan / 2 && Math.random() < 0.75) {
+  // 3. 額外事件：若已學習「壓縮術」且目前 SAN <= 最大值的 70%（≤ 7），不佔用原本層級事件名額，額外觸發製作彈藥包
+  const sanThreshold = Math.floor(state.maxSan * 0.7);
+  if (state.status === "PLAYING" && state.learnedCompression && state.san <= sanThreshold && Math.random() < 0.75) {
     const existing = getAmmoPack();
     const curText = existing
       ? `目前彈藥包 ${existing.charges}/${MAX_AMMO_CHARGES} 次（將追加 +1d3）`
       : "目前無彈藥包（將佔用 1 格遺物並以 1d3 重新計算次數）";
     state.eventQueue.push({
       title: "額外事件｜壓縮術靈感：製作彈藥包",
-      desc: `你的 SAN 低於或等於一半（${state.san}/${state.maxSan}），施展壓縮術可額外製作彈藥包（每消耗 1 次抵擋 1 HP），${curText}。`,
+      desc: `你的 SAN ≤ 最大值的 70%（${state.san}/${state.maxSan}，門檻 ${sanThreshold}），施展壓縮術可額外製作彈藥包（每消耗 1 次抵擋 1 HP），${curText}。`,
       choices: [
         {
           label: `施展壓縮術製作彈藥包（+1d3 次，上限 ${MAX_AMMO_CHARGES}）`,
@@ -619,7 +620,7 @@ function triggerLayerEvent(layer) {
         }
       ]
     });
-    addLog("✦ 額外事件觸發：低理智喚起【壓縮術】靈感！", "c-special");
+    addLog("✦ 額外事件觸發：SAN ≤ 70% 喚起【壓縮術】靈感！", "c-special");
   }
 
   pumpEventQueue();
