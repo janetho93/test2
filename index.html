@@ -495,16 +495,12 @@ function getDescentBonus() {
 
 function queueGuaranteedAmmoEvent(reasonText) {
   if (!state.learnedCompression || state.status !== "PLAYING") return;
-  const existing = getAmmoPack();
-  const curText = existing
-    ? `目前彈藥包 ${existing.charges}/${MAX_AMMO_CHARGES} 次（將追加 +2~4 次）`
-    : "目前無彈藥包（將新增彈藥包並獲得 2~4 次）";
   state.eventQueue.unshift({
     title: "強制觸發｜壓縮術衝動：製作彈藥包",
-    desc: `${reasonText}體內的「壓縮術」產生強烈共鳴，你可以將殘留的物質壓縮為彈藥包（每消耗 1 次抵擋 1 HP），${curText}。`,
+    desc: `${reasonText}體內的「壓縮術」產生強烈共鳴，你可以將殘留的物質壓縮為彈藥包。`,
     choices: [
       {
-        label: `施展壓縮術製作彈藥包（+2~4 次，上限 ${MAX_AMMO_CHARGES}）`,
+        label: "施展壓縮術製作彈藥包",
         run: () => craftAmmoPack()
       },
       {
@@ -731,7 +727,7 @@ function buildAngelEvent() {
       desc: "幽暗的深淵裂隙中灑下一道微光，頭頂懸浮著純白光環、背生潔白羽翼的亞人「卡倫」靜靜注視著你。卡倫感受到你未曾觸碰禁忌的純淨靈魂，向你伸出了手。",
       choices: [
         {
-          label: `與卡倫同行，一起尋找深淵真相（獲得白色同伴：HP ${compBaseMax} / SAN ${compBaseMax}，全隊回復 2 SAN，SAN 檢定 -1）`,
+          label: "與卡倫同行，一起尋找深淵真相",
           run: () => {
             state.companion = {
               name: "卡倫",
@@ -761,7 +757,7 @@ function buildAngelEvent() {
       desc: "背生白翼、頭頂光環的亞人「卡倫」攔在你的面前，試圖舉起聖光審判你身上的深淵罪孽——然而你體內過度膨脹的空間壓縮威壓與濃烈罪惡感反過來吞噬了這片空間，純白光環在黑霧中寸寸龜裂、染成漆黑！",
       choices: [
         {
-          label: `以深淵威壓支配墮落的卡倫（強制獲得黑色同伴：HP ${compBaseMax} / SAN 固定 0）`,
+          label: "以深淵威壓支配墮落的卡倫",
           run: () => {
             state.companion = {
               name: "卡倫",
@@ -784,10 +780,10 @@ function buildAngelEvent() {
   // 罪惡值 5 ~ 20：進入戰鬥，HP -5 後不低於 0 即勝利（傷害不能使用遺物抵擋），戰勝後卡倫死亡並必定觸發製作彈藥包
   return {
     title: "天使線：光環亞人「卡倫」的審判",
-    desc: "頭頂光環、長著白色翅膀的亞人「卡倫」出現在前方。卡倫察覺到你身上殘留著禁忌「壓縮術」的氣息，隨即展開羽翼發動淨化審判！（此傷害無法使用任何遺物抵擋，強制承受 5 點 HP 傷害）",
+    desc: "頭頂光環、長著白色翅膀的亞人「卡倫」出現在前方。卡倫察覺到你身上殘留著禁忌「壓縮術」的氣息，隨即展開羽翼發動淨化審判！",
     choices: [
       {
-        label: "迎戰卡倫的審判之光（強制承受 5 點真實 HP 傷害，HP > 0 即勝利）",
+        label: "迎戰卡倫的審判之光",
         run: () => {
           addLog("⚔️ 【審判之戰】卡倫的光翼化作利刃貫穿防禦，你硬生生承受了 5 點真實 HP 傷害（無視所有遺物抵擋）！", "c-enemy");
           applyDamage(5, 0, { trueDamage: true });
@@ -827,13 +823,12 @@ function triggerLayerEvent(layer, directionLabel) {
     if (Math.random() < chance) {
       state.compressionMet = true;
       triggeredMajorEvent = true;
-      const sanThreshold = Math.floor(state.maxSan * 0.7);
       state.eventQueue.push({
         title: "特殊機遇：深淵壓縮術殘卷",
-        desc: "你在岩壁裂隙中發現刻印著「空間與物質壓縮術」的古老石板（此機遇僅此一次）。是否耗費心神研習？",
+        desc: "你在岩壁裂隙中發現刻印著「空間與物質壓縮術」的古老石板。是否耗費心神研習？",
         choices: [
           {
-            label: `學習「壓縮術」（解鎖 SAN ≤ 70% [≤ ${sanThreshold}] 時額外製作彈藥包的能力）`,
+            label: "學習「壓縮術」",
             run: () => {
               state.learnedCompression = true;
               state.sin += 10;
@@ -878,7 +873,7 @@ function triggerLayerEvent(layer, directionLabel) {
           desc: "石壁嵌著一座倒懸祭壇，獻出鮮血可換取心智清明。",
           choices: [
             {
-              label: "獻祭 2 點 HP（回復 3 點 SAN）",
+              label: "向倒懸祭壇獻出鮮血",
               disabled: state.hp <= 2,
               run: () => {
                 state.hp -= 2;
@@ -898,7 +893,7 @@ function triggerLayerEvent(layer, directionLabel) {
           desc: "深淵岩縫傳來低沉古鐘餘音，暫時驅散了迷霧。",
           choices: [
             {
-              label: "駐足聆聽鐘聲（回復 HP 與 SAN）",
+              label: "駐足聆聽鐘聲",
               run: () => {
                 state.hp = Math.min(state.maxHp, state.hp + 2);
                 state.san = Math.min(state.maxSan, state.san + 2);
@@ -923,7 +918,7 @@ function triggerLayerEvent(layer, directionLabel) {
           desc: "你發現一條通往上方岩層的堅固繩梯，可免除上升負荷。",
           choices: [
             {
-              label: layer >= 2 ? `沿繩梯免費上升 1 層（無損返回第 ${layer - 1} 層）` : "沿繩梯免費返回地面城鎮",
+              label: layer >= 2 ? `沿繩梯攀爬至第 ${layer - 1} 層` : "沿繩梯攀爬返回地面城鎮",
               run: () => {
                 state.layer = Math.max(0, state.layer - 1);
                 addLog(`你借力繩梯無損爬升至${state.layer === 0 ? "地面城鎮" : "第 " + state.layer + " 層"}！`, "c-good");
@@ -944,16 +939,12 @@ function triggerLayerEvent(layer, directionLabel) {
   // 4. 額外事件：若已學習「壓縮術」且目前 SAN <= 最大值的 70%，額外觸發製作彈藥包
   const sanThreshold = Math.floor(state.maxSan * 0.7);
   if (state.status === "PLAYING" && state.learnedCompression && state.san <= sanThreshold && Math.random() < 0.85) {
-    const existing = getAmmoPack();
-    const curText = existing
-      ? `目前彈藥包 ${existing.charges}/${MAX_AMMO_CHARGES} 次（將追加 +2~4 次）`
-      : "目前無彈藥包（將新增彈藥包並獲得 2~4 次）";
     state.eventQueue.push({
       title: "額外事件｜壓縮術靈感：製作彈藥包",
-      desc: `你的 SAN ≤ 最大值的 70%（${state.san}/${state.maxSan}，門檻 ${sanThreshold}），施展壓縮術可額外製作彈藥包（每消耗 1 次抵擋 1 HP），${curText}。`,
+      desc: "深淵的壓力喚起了你體內「壓縮術」的靈感，周遭的殘骸似乎可以被壓縮利用。",
       choices: [
         {
-          label: `施展壓縮術製作彈藥包（+2~4 次，上限 ${MAX_AMMO_CHARGES}）`,
+          label: "施展壓縮術製作彈藥包",
           run: () => craftAmmoPack()
         },
         {
@@ -1103,10 +1094,10 @@ function onBossDefeated() {
   if (highSin) {
     choices.push({
       label: hasWhite
-        ? "坐上深淵王座（罪惡值 > 30 解鎖 → 結局：新深淵之主）"
+        ? "坐上深淵王座"
         : (hasBlack
-          ? "與黑卡倫一同坐上深淵王座（罪惡值 > 30 解鎖 → 結局：新深淵之主）"
-          : "獨自坐上深淵王座（罪惡值 > 30 解鎖 → 結局：新深淵之主）"),
+          ? "與黑卡倫一同坐上深淵王座"
+          : "獨自坐上深淵王座"),
       run: () => {
         state.status = "WIN";
         state.endingTitle = "隱藏結局：新深淵之主";
@@ -1134,7 +1125,7 @@ function onBossDefeated() {
   // 2. 白卡倫存活：合力淨化深淵
   if (hasWhite) {
     choices.push({
-      label: "與卡倫合力淨化深淵（→ 結局：純白新世界）",
+      label: "與卡倫合力淨化深淵",
       run: () => {
         state.status = "WIN";
         state.endingTitle = "隱藏結局：純白新世界";
@@ -1149,7 +1140,7 @@ function onBossDefeated() {
   // 3. 黑卡倫存活且罪惡值 <= 30：留在深淵底層 -> 深淵狂想
   if (hasBlack && !highSin) {
     choices.push({
-      label: `留在深淵底層（罪惡值 ${state.sin} ≤ 30 無法駕馭王座 → 結局：深淵狂想）`,
+      label: "留在深淵底層",
       run: () => {
         state.status = "WIN";
         state.endingTitle = "隱藏結局：深淵狂想";
@@ -1164,7 +1155,7 @@ function onBossDefeated() {
   // 4. 決戰失去卡倫且罪惡值 <= 30：原地休息 -> 永恆寧靜
   if (!hasWhite && !hasBlack && !highSin) {
     choices.push({
-      label: `原地休息（失去同伴且罪惡值 ${state.sin} ≤ 30 → 結局：永恆寧靜）`,
+      label: "原地休息",
       run: () => {
         state.status = "WIN";
         state.endingTitle = "隱藏結局：永恆寧靜";
@@ -1180,7 +1171,7 @@ function onBossDefeated() {
   const { totalHp, totalBlocked } = estimateTotalReturnCost(state.layer);
   const blockNote = totalBlocked > 0 ? `，彈藥包可抵擋 ${totalBlocked} 點` : "";
   choices.push({
-    label: `轉身向上返回地面城鎮（第 8 層起兩倍扣血，沿途共需 ${totalHp} HP${blockNote} → 成功：回歸日常？ / 失敗：沒有歸途）`,
+    label: `轉身向上返回地面城鎮（第 8 層起兩倍扣血，沿途共需 ${totalHp} HP${blockNote}）`,
     run: () => {
       addLog("⬆️ 你決定離開深淵最底層，轉身踏上漫長而險惡的返程之路（第 8 層返回將承受兩倍上升負荷）！", "c-warn");
     }
@@ -1188,7 +1179,7 @@ function onBossDefeated() {
 
   state.pendingEvent = {
     title: "終局抉擇：深淵王座之前",
-    desc: `深淵之主已滅（目前罪惡值：${state.sin}）。請決定你與深淵的最終命運：`,
+    desc: "深淵之主已滅，無主的王座靜靜佇立在黑暗盡頭。請決定你與深淵的最終命運：",
     choices
   };
 }
@@ -1529,7 +1520,7 @@ function render() {
     const easyBtn = document.createElement("button");
     easyBtn.className = "success";
     easyBtn.innerHTML = `🛡️ 簡單模式（Easy — 雙倍上限）` +
-      `<span class="sub-hint">主角與同伴的 HP 與 SAN 上限變為 2 倍（HP 20 / SAN 20，壓縮術門檻 SAN ≤ 14）</span>`;
+      `<span class="sub-hint">主角與同伴的 HP 與 SAN 上限變為 2 倍（HP 20 / SAN 20）</span>`;
     easyBtn.onclick = () => selectDifficulty("easy");
     actionBox.appendChild(easyBtn);
     return;
@@ -1590,7 +1581,7 @@ function render() {
     const compSanHint = (state.companion && state.companion.alignment === "white" && nextLayer >= 5)
       ? `｜${state.companion.name}同步承受SAN損耗`
       : "";
-    const layerLabel = nextLayer === 8 ? "隱藏第 8 層（遭遇深淵之主）" : `第 ${nextLayer} 層`;
+    const layerLabel = nextLayer === 8 ? "隱藏第 8 層" : `第 ${nextLayer} 層`;
     const failRangeHint = nextLayer >= 8
       ? `1d3+3 [4~${hasRelic("echo_flute") ? 4 : 6}]`
       : `1d6 [1~${hasRelic("echo_flute") ? 4 : 6}]`;
@@ -1610,7 +1601,7 @@ function render() {
     const upBtn = document.createElement("button");
     const blockHint = curBlocked > 0 ? `（彈藥包抵擋 ${curBlocked} 點）` : "";
     const totalBlockHint = totalBlocked > 0 ? `，彈藥包共抵擋 ${totalBlocked} 點` : "";
-    const evHint = (state.layer - 1 > 0) ? "｜抵達後觸發該層事件" : "";
+    const evHint = "";
     const dblHint = state.layer >= 8 ? "【兩倍逆壓】" : "";
     upBtn.innerHTML = `⬆️ 向上返回至${state.layer - 1 === 0 ? "地面城鎮" : "第 " + (state.layer - 1) + " 層"}` +
       `<span class="sub-hint">${dblHint}本層返回扣 ${actualUpCost} HP${blockHint}（一路回地面總計需 ${totalHp} HP${totalBlockHint}${evHint}）</span>`;
@@ -1621,7 +1612,7 @@ function render() {
       const anchorBtn = document.createElement("button");
       anchorBtn.className = "anchor";
       anchorBtn.innerHTML = `🔮 啟動【歸途錨石】直接返回地面` +
-        `<span class="sub-hint">消耗錨石，免除所有上升 HP 損耗與沿途事件直接回城</span>`;
+        `<span class="sub-hint">消耗錨石，免除所有上升 HP 損耗直接返回地面城鎮</span>`;
       anchorBtn.onclick = useAnchorStone;
       actionBox.appendChild(anchorBtn);
     }
