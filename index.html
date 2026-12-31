@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>深淵探索 — Abyss Descent</title>
+<title>深淵探索 — Abyss Descent v4</title>
 <style>
   :root {
     --bg: #0d1117;
@@ -33,19 +33,32 @@
     justify-content: space-between;
     align-items: center;
     margin-bottom: 10px;
+    gap: 6px;
   }
   h1 {
-    font-size: 1.15rem;
+    font-size: 1.12rem;
     margin: 0;
     letter-spacing: 0.04em;
   }
+  .badges {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
   .badge {
-    font-size: 0.78rem;
+    font-size: 0.76rem;
     padding: 3px 8px;
     border-radius: 999px;
     background: var(--panel);
     border: 1px solid var(--border);
     color: var(--muted);
+  }
+  .badge.skill {
+    border-color: #8957e5;
+    color: #d2a8ff;
+    background: #231736;
   }
   .stats {
     display: grid;
@@ -57,17 +70,9 @@
     padding: 10px;
     margin-bottom: 10px;
   }
-  .stat {
-    text-align: center;
-  }
-  .stat-label {
-    font-size: 0.75rem;
-    color: var(--muted);
-  }
-  .stat-val {
-    font-size: 1.2rem;
-    font-weight: 700;
-  }
+  .stat { text-align: center; }
+  .stat-label { font-size: 0.75rem; color: var(--muted); }
+  .stat-val { font-size: 1.15rem; font-weight: 700; }
   .hp-text { color: var(--hp); }
   .san-text { color: var(--san); }
   .bar {
@@ -87,26 +92,48 @@
     margin-bottom: 10px;
     font-size: 0.85rem;
   }
+  .relic-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 4px;
+  }
   .relic-tag {
     display: inline-block;
     background: #1f2937;
     border: 1px solid #374151;
     color: #93c5fd;
-    padding: 2px 8px;
+    padding: 3px 8px;
     border-radius: 6px;
     margin: 3px 4px 0 0;
     font-size: 0.8rem;
+    cursor: pointer;
+  }
+  .relic-tag.ammo {
+    background: #2b2116;
+    border-color: #d29922;
+    color: #f2cc60;
+  }
+  .relic-detail {
+    margin-top: 6px;
+    font-size: 0.78rem;
+    color: #cbd5e1;
+    background: #0d1117;
+    padding: 6px 8px;
+    border-radius: 6px;
+    border: 1px dashed var(--border);
+    display: none;
   }
   .log {
     background: var(--panel);
     border: 1px solid var(--border);
     border-radius: 10px;
     padding: 12px;
-    height: 44vh;
-    min-height: 240px;
+    height: 40vh;
+    min-height: 220px;
     overflow-y: auto;
     margin-bottom: 10px;
-    font-size: 0.93rem;
+    font-size: 0.92rem;
   }
   .log p { margin: 0 0 8px 0; }
   .log p:last-child { margin-bottom: 0; }
@@ -115,7 +142,7 @@
   .c-special { color: var(--special); }
   .c-good { color: var(--accent); }
   .c-warn { color: var(--warn); }
-  .c-muted { color: var(--muted); font-size: 0.84rem; }
+  .c-muted { color: var(--muted); font-size: 0.83rem; }
   .actions {
     display: flex;
     flex-direction: column;
@@ -123,12 +150,12 @@
   }
   button {
     width: 100%;
-    padding: 12px 14px;
+    padding: 11px 14px;
     border-radius: 10px;
     border: 1px solid var(--border);
     background: #21262d;
     color: var(--text);
-    font-size: 0.96rem;
+    font-size: 0.95rem;
     font-weight: 600;
     text-align: left;
     cursor: pointer;
@@ -139,6 +166,11 @@
     background: #1f6feb;
     border-color: #388bfd;
     color: #fff;
+  }
+  button.anchor {
+    background: #3b235a;
+    border-color: #8957e5;
+    color: #f3e8ff;
   }
   button.danger {
     background: #3d1d20;
@@ -156,7 +188,7 @@
   }
   .sub-hint {
     display: block;
-    font-size: 0.78rem;
+    font-size: 0.77rem;
     font-weight: 400;
     color: #cbd5e1;
     margin-top: 2px;
@@ -178,7 +210,10 @@
 
 <header>
   <h1>深淵探索 <span style="font-size:0.8rem;color:var(--muted);">7F</span></h1>
-  <span class="badge" id="locBadge">地面城鎮</span>
+  <div class="badges">
+    <span class="badge skill" id="skillBadge" style="display:none;">✦ 壓縮術</span>
+    <span class="badge" id="locBadge">地面城鎮（第 1 趟）</span>
+  </div>
 </header>
 
 <section class="stats">
@@ -199,7 +234,12 @@
 </section>
 
 <section class="relics" id="relicBox">
-  <span style="color:var(--muted);">持有遺物：</span><span id="relicList">無</span>
+  <div class="relic-header">
+    <span style="color:var(--muted);">攜帶遺物（上限 5 件，點擊查看效果）：</span>
+    <span id="relicCount" style="color:#79c0ff;font-size:0.78rem;">0 / 5</span>
+  </div>
+  <div id="relicList">無</div>
+  <div class="relic-detail" id="relicDetail"></div>
 </section>
 
 <main class="log" id="logBox"></main>
@@ -211,39 +251,28 @@
 </div>
 
 <script>
-const SAVE_KEY = "abyss_descent_save_v1";
+const SAVE_KEY = "abyss_descent_save_v4";
+const MAX_RELIC_SLOTS = 5;
+const MAX_AMMO_CHARGES = 10;
+const AMMO_HP_PER_CHARGE = 2;
 
 const RELIC_POOL = [
-  {
-    id: "jade_shard",
-    name: "翡翠刻紋殘片",
-    desc: "下潛 SAN 檢定擲骰結果 -2（拾取時扣 1 SAN）",
-    onPickup: (s) => { s.san = Math.max(0, s.san - 1); }
-  },
-  {
-    id: "ember_lantern",
-    name: "餘燼提燈",
-    desc: "位於第 3 層或更深處時，向上返回少扣 1 點 HP"
-  },
-  {
-    id: "tidal_watch",
-    name: "潮汐懷錶",
-    desc: "HP 或 SAN 歸零時消耗並鎖定在 1（一次性保命）"
-  },
-  {
-    id: "ash_compass",
-    name: "灰燼羅盤",
-    desc: "在城鎮休養出發時，獲得 1 點臨時護盾抵擋首次 HP 傷害"
-  },
-  {
-    id: "echo_flute",
-    name: "共鳴骨笛",
-    desc: "降低精神侵蝕，SAN 檢定失敗時最大損耗由 6 降為 4"
-  }
+  { id: "jade_shard", name: "翡翠刻紋殘片", cat: "理智", desc: "下潛 SAN 檢定擲骰結果 -3" },
+  { id: "echo_flute", name: "共鳴骨笛", cat: "理智", desc: "SAN 檢定失敗時，最大損耗由 6 降為 3" },
+  { id: "calm_incense", name: "凝神線香", cat: "續航", desc: "每次下潛過檢定時，額外回復 1 點 HP" },
+  { id: "dream_catcher", name: "捕夢網殘環", cat: "理智", desc: "遭遇敵人時的 SAN 傷害減半（向下取整）" },
+  { id: "abyss_diary", name: "先驅者手札", cat: "成長", desc: "每持有 2 件遺物，下潛 SAN 檢定擲骰額外 -1" },
+  { id: "ember_lantern", name: "餘燼提燈", cat: "撤退", desc: "向上返回時，每層消耗的 HP 減少 1 點（最低 0）" },
+  { id: "blood_vial", name: "凝血聖瓶", cat: "續航", desc: "每次獲得新遺物或觸發特殊事件時，回復 2 點 HP" },
+  { id: "iron_boots", name: "深淵鐵靴", cat: "防禦", desc: "免疫所有敵人造成的 HP 傷害" },
+  { id: "ash_compass", name: "灰燼羅盤", cat: "撤退", desc: "在城鎮休養出發時，獲得 2 點臨時護盾抵擋首次 HP 傷害" },
+  { id: "greed_idol", name: "貪婪石像", cat: "成長", desc: "每當你發現遺物時，有 25% 機率額外再發現 1 件遺物" },
+  { id: "tidal_watch", name: "潮汐懷錶", cat: "保命", desc: "HP 或 SAN 歸零時消耗並鎖定在 2（一次性保命）" },
+  { id: "anchor_stone", name: "歸途錨石", cat: "撤退", desc: "可隨時啟動直接傳送回地面城鎮（免扣上升 HP，一次性消耗）" }
 ];
 
 const ENEMY_POOL = [
-  { min: 1, max: 2, name: "霧語拾荒者", text: "黑霧中竄出拾荒者搶奪你的補給，精神受到驚嚇！", hp: 0, san: 1 },
+  { min: 1, max: 2, name: "霧語拾荒者", text: "黑霧中竄出拾荒者搶奪補給，精神受到驚嚇！", hp: 0, san: 1 },
   { min: 1, max: 4, name: "石殼守衛", text: "岩壁剝落化為石殼守衛揮擊而來，你硬扛下一擊。", hp: 2, san: 0 },
   { min: 2, max: 5, name: "回聲擬態體", text: "黑暗傳來與你一模一樣的呼救聲，理智產生動搖。", hp: 0, san: 2 },
   { min: 3, max: 6, name: "蝕燈祭司", text: "提著蒼白骨燈的祭司低聲誦念，深淵低語刺入腦海。", hp: 1, san: 2 },
@@ -255,17 +284,22 @@ function defaultState() {
   return {
     layer: 0,
     maxLayer: 7,
+    trip: 1,
     hp: 10,
     maxHp: 10,
     san: 10,
     maxSan: 10,
     shield: 0,
     relics: [],
+    relicQueue: [],
+    compressionMet: false,
+    learnedCompression: false,
+    selectedRelicId: null,
     pendingEvent: null,
-    status: "PLAYING", // PLAYING, WIN, DEAD_HP, DEAD_SAN
+    status: "PLAYING",
     logs: [
-      { cls: "c-good", text: "你抵達深淵邊緣的地面城鎮。目標：在 HP 與 SAN 歸零前，抵達第 7 層。" },
-      { cls: "c-muted", text: "規則提示：每下一層需做 1d10 < SAN 檢定（成功 -1 SAN，失敗 -1~6 SAN）；每上一層扣除「目前所在層數」的 HP。" }
+      { cls: "c-good", text: "你抵達深淵邊緣的地面城鎮。目標：在 HP 與 SAN 歸零前抵達第 7 層。" },
+      { cls: "c-muted", text: "規則提示：最多同時攜帶 5 件遺物（含彈藥包，滿上限可丟棄；丟棄彈藥包後下次製作將重新計算次數）。" }
     ]
   };
 }
@@ -275,7 +309,10 @@ let state = loadState();
 function loadState() {
   try {
     const raw = localStorage.getItem(SAVE_KEY);
-    if (raw) return JSON.parse(raw);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (parsed && typeof parsed.layer === "number") return parsed;
+    }
   } catch (e) {}
   return defaultState();
 }
@@ -290,13 +327,24 @@ function hasRelic(id) {
   return state.relics.some(r => r.id === id);
 }
 
+function getAmmoPack() {
+  return state.relics.find(r => r.id === "ammo_pack");
+}
+
 function addLog(text, cls = "") {
   state.logs.push({ text, cls });
-  if (state.logs.length > 60) state.logs.shift();
+  if (state.logs.length > 80) state.logs.shift();
 }
 
 function randInt(min, max) {
   return Math.floor(Math.random() * (max - min + 1)) + min;
+}
+
+function getDescentBonus() {
+  let bonus = 0;
+  if (hasRelic("jade_shard")) bonus += 3;
+  if (hasRelic("abyss_diary")) bonus += Math.floor(state.relics.length / 2);
+  return bonus;
 }
 
 function applyDamage(hpLoss, sanLoss) {
@@ -309,12 +357,11 @@ function applyDamage(hpLoss, sanLoss) {
   state.hp = Math.max(0, state.hp - hpLoss);
   state.san = Math.max(0, state.san - sanLoss);
 
-  // 潮汐懷錶保命判定
   if ((state.hp === 0 || state.san === 0) && hasRelic("tidal_watch")) {
     state.relics = state.relics.filter(r => r.id !== "tidal_watch");
-    if (state.hp === 0) state.hp = 1;
-    if (state.san === 0) state.san = 1;
-    addLog("【潮汐懷錶碎裂】指針逆轉，強行將你從死亡／崩潰邊緣拉回（數值鎖定為 1）！", "c-special");
+    if (state.hp === 0) state.hp = 2;
+    if (state.san === 0) state.san = 2;
+    addLog("【潮汐懷錶碎裂】指針逆轉，強行將你從絕境拉回（數值鎖定為 2）！", "c-special");
   }
 
   if (state.hp <= 0) {
@@ -326,47 +373,173 @@ function applyDamage(hpLoss, sanLoss) {
   }
 }
 
-function getAscendCost(layer) {
+function getRawAscendCost(layer) {
   if (layer <= 0) return 0;
   let cost = layer;
-  if (hasRelic("ember_lantern") && layer >= 3) {
-    cost = Math.max(1, cost - 1);
+  if (hasRelic("ember_lantern")) {
+    cost = Math.max(0, cost - 1);
   }
   return cost;
 }
 
 function estimateTotalReturnCost(fromLayer) {
-  let total = 0;
+  const pack = getAmmoPack();
+  let charges = pack ? pack.charges : 0;
+  let totalHp = 0;
+  let totalBlocked = 0;
   for (let l = fromLayer; l >= 1; l--) {
-    total += getAscendCost(l);
+    let c = getRawAscendCost(l);
+    if (c > 0 && charges > 0) {
+      const blk = Math.min(charges, c);
+      charges -= blk;
+      c -= blk;
+      totalBlocked += blk;
+    }
+    totalHp += c;
   }
-  return total;
+  return { totalHp, totalBlocked };
+}
+
+function onAcquireRelicEffect(relicObj) {
+  if (relicObj.id === "blood_vial" || hasRelic("blood_vial")) {
+    state.hp = Math.min(state.maxHp, state.hp + 2);
+    addLog("凝血聖瓶汲取遺物微光，回復 2 點 HP。", "c-good");
+  }
+}
+
+function enqueueRelicPickup(newRelic) {
+  if (state.relics.length < MAX_RELIC_SLOTS) {
+    state.relics.push(newRelic);
+    addLog(`【獲得遺物】${newRelic.name}（${state.relics.length}/${MAX_RELIC_SLOTS}）：${newRelic.desc}`, "c-relic");
+    onAcquireRelicEffect(newRelic);
+  } else {
+    state.relicQueue.push(newRelic);
+    addLog(`【背包已滿 ${MAX_RELIC_SLOTS}/${MAX_RELIC_SLOTS}】發現「${newRelic.name}」，可選擇丟棄任一遺物（含彈藥包）替換，或放棄新遺物。`, "c-warn");
+  }
+}
+
+function grantRandomRelic(isBonus = false) {
+  const unowned = RELIC_POOL.filter(r => !hasRelic(r.id) && !state.relicQueue.some(q => q.id === r.id));
+  if (unowned.length > 0) {
+    const picked = unowned[randInt(0, unowned.length - 1)];
+    const relicObj = { id: picked.id, name: picked.name, cat: picked.cat, desc: picked.desc };
+    if (isBonus) {
+      addLog(`【貪婪石像共鳴】額外搜出「${relicObj.name}」！`, "c-relic");
+    }
+    enqueueRelicPickup(relicObj);
+  } else {
+    state.hp = Math.min(state.maxHp, state.hp + 2);
+    state.san = Math.min(state.maxSan, state.san + 1);
+    addLog("【發現古代精華】遺物池已全數搜刮完畢！吸收精華回復 2 HP、1 SAN。", "c-relic");
+  }
+}
+
+function craftAmmoPack() {
+  const gain = randInt(1, 3);
+  const existing = getAmmoPack();
+  if (existing) {
+    const before = existing.charges;
+    existing.charges = Math.min(MAX_AMMO_CHARGES, existing.charges + gain);
+    existing.desc = `上升返回時自動消耗次數抵擋 HP 傷害（剩餘 ${existing.charges}/${MAX_AMMO_CHARGES} 次）`;
+    addLog(`【製作彈藥包】在既有彈藥包上追加 +${gain} 次（${before} → ${existing.charges}/${MAX_AMMO_CHARGES} 次）。`, "c-special");
+  } else {
+    // 此前若曾丟棄彈藥包，此處不會有任何殘留次數，完全以本次 1d3 重新計算
+    const charges = Math.min(MAX_AMMO_CHARGES, gain);
+    const packObj = {
+      id: "ammo_pack",
+      name: "彈藥包",
+      cat: "消耗",
+      charges: charges,
+      desc: `上升返回時自動消耗次數抵擋 HP 傷害（每消耗 1 次抵擋 ${AMMO_HP_PER_CHARGE} 點 HP，剩餘 ${charges}/${MAX_AMMO_CHARGES} 次）`
+    };
+    addLog(`【製作彈藥包】重新計算抵擋次數：1d3 擲出 ${gain} 次（上限 ${MAX_AMMO_CHARGES} 次）。`, "c-special");
+    enqueueRelicPickup(packObj);
+  }
+}
+
+function getLayerWeights(layer) {
+  if (layer <= 2) return { enemy: 0.35, relic: 0.55 };
+  if (layer <= 4) return { enemy: 0.45, relic: 0.45 };
+  return { enemy: 0.55, relic: 0.35 };
 }
 
 function triggerLayerEvent(layer) {
-  // 三樣隨機事件：1.敵人(55%) 2.遺物(35%) 3.特殊事件(10%)
+  if (layer >= 3 && !state.compressionMet && Math.random() < 0.65) {
+    state.compressionMet = true;
+    state.pendingEvent = {
+      title: "特殊機遇：深淵壓縮術殘卷",
+      desc: "你在岩壁裂隙中發現刻印著「空間與物質壓縮術」的古老石板（此機遇僅此一次）。是否耗費心神研習？",
+      choices: [
+        {
+          label: "學習「壓縮術」（解鎖低 SAN 時製作彈藥包的能力）",
+          run: () => {
+            state.learnedCompression = true;
+            addLog("✦ 你成功領悟了【壓縮術】！當 SAN 低於最大值一半（< 5）時，探索中將有機會製作「彈藥包」。", "c-special");
+          }
+        },
+        {
+          label: "放棄學習，專注眼前的路",
+          run: () => addLog("你移開視線，未去研習石板上的壓縮術。", "c-muted")
+        }
+      ]
+    };
+    addLog("★ 發現稀有傳承：深淵壓縮術殘卷！", "c-special");
+    return;
+  }
+
+  if (state.learnedCompression && state.san < state.maxSan / 2 && Math.random() < 0.75) {
+    const existing = getAmmoPack();
+    const curText = existing
+      ? `目前彈藥包 ${existing.charges}/${MAX_AMMO_CHARGES} 次（將追加 +1d3）`
+      : "目前無彈藥包（將佔用 1 格遺物並以 1d3 重新計算次數）";
+    state.pendingEvent = {
+      title: "壓縮術靈感：製作彈藥包",
+      desc: `你的 SAN 低於一半（${state.san}/${state.maxSan}），${curText}。`,
+      choices: [
+        {
+          label: `施展壓縮術製作彈藥包（+1d3 次，上限 ${MAX_AMMO_CHARGES}）`,
+          run: () => craftAmmoPack()
+        },
+        {
+          label: "保留精力，不製作彈藥包",
+          run: () => addLog("你壓下製作衝動，繼續警戒四周。", "c-muted")
+        }
+      ]
+    };
+    addLog("★ 低理智觸發【壓縮術】靈感！", "c-special");
+    return;
+  }
+
+  const w = getLayerWeights(layer);
   const roll = Math.random();
-  if (roll < 0.55) {
+
+  if (roll < w.enemy) {
     const candidates = ENEMY_POOL.filter(e => layer >= e.min && layer <= e.max);
     const enemy = candidates[randInt(0, candidates.length - 1)];
-    addLog(`【遭遇敵人：${enemy.name}】${enemy.text}（HP -${enemy.hp}，SAN -${enemy.san}）`, "c-enemy");
-    applyDamage(enemy.hp, enemy.san);
-  } else if (roll < 0.90) {
-    const unowned = RELIC_POOL.filter(r => !hasRelic(r.id));
-    if (unowned.length > 0) {
-      const relic = unowned[randInt(0, unowned.length - 1)];
-      state.relics.push({ id: relic.id, name: relic.name, desc: relic.desc });
-      addLog(`【發現遺物：${relic.name}】${relic.desc}`, "c-relic");
-      if (relic.onPickup) {
-        relic.onPickup(state);
-        if (state.san <= 0) applyDamage(0, 0);
-      }
-    } else {
-      state.hp = Math.min(state.maxHp, state.hp + 2);
-      addLog("【發現遺物殘渣】你已集齊主要遺物，吸收殘餘微光回復 2 點 HP。", "c-relic");
+    let eHp = enemy.hp;
+    let eSan = enemy.san;
+    let notes = [];
+    if (eHp > 0 && hasRelic("iron_boots")) {
+      eHp = 0;
+      notes.push("深淵鐵靴免疫 HP 傷害");
+    }
+    if (eSan > 0 && hasRelic("dream_catcher")) {
+      eSan = Math.floor(eSan / 2);
+      notes.push("捕夢網減半 SAN 傷害");
+    }
+    const noteStr = notes.length ? `（${notes.join("，")}）` : "";
+    addLog(`【遭遇敵人：${enemy.name}】${enemy.text}（HP -${eHp}，SAN -${eSan}）${noteStr}`, "c-enemy");
+    applyDamage(eHp, eSan);
+  } else if (roll < w.enemy + w.relic) {
+    grantRandomRelic(false);
+    if (hasRelic("greed_idol") && Math.random() < 0.25) {
+      grantRandomRelic(true);
     }
   } else {
-    // 小機率特殊事件（互動抉擇）
+    if (hasRelic("blood_vial")) {
+      state.hp = Math.min(state.maxHp, state.hp + 2);
+      addLog("凝血聖瓶感應到異象，回復 2 點 HP。", "c-good");
+    }
     const type = randInt(1, 3);
     if (type === 1) {
       state.pendingEvent = {
@@ -409,7 +582,7 @@ function triggerLayerEvent(layer) {
         desc: "你發現一條通往上方岩層的堅固繩梯，可免除上升負荷。",
         choices: [
           {
-            label: layer >= 2 ? `沿繩梯免費上升 1 層（無損返回第 ${layer - 1} 層）` : "沿繩梯免費返回地面",
+            label: layer >= 2 ? `沿繩梯免費上升 1 層（無損返回第 ${layer - 1} 層）` : "沿繩梯免費返回地面城鎮",
             run: () => {
               state.layer = Math.max(0, state.layer - 1);
               addLog(`你借力繩梯無損爬升至${state.layer === 0 ? "地面城鎮" : "第 " + state.layer + " 層"}！`, "c-good");
@@ -427,25 +600,29 @@ function triggerLayerEvent(layer) {
 }
 
 function descend() {
-  if (state.status !== "PLAYING" || state.pendingEvent) return;
+  if (state.status !== "PLAYING" || state.pendingEvent || state.relicQueue.length > 0) return;
   const targetLayer = state.layer + 1;
   const rawRoll = randInt(1, 10);
-  const mod = hasRelic("jade_shard") ? -2 : 0;
-  const finalRoll = Math.max(1, rawRoll + mod);
+  const bonus = getDescentBonus();
+  const finalRoll = Math.max(1, rawRoll - bonus);
   const success = finalRoll < state.san;
 
   let sanLoss = 0;
   if (success) {
     sanLoss = 1;
     addLog(
-      `下潛至第 ${targetLayer} 層｜SAN 檢定：擲出 ${rawRoll}${mod ? " (-2 翡翠殘片)" : ""} < 目前 SAN(${state.san}) → 成功！失去 1 點 SAN。`,
+      `下潛至第 ${targetLayer} 層｜SAN 檢定：擲出 ${rawRoll}${bonus ? ` (-${bonus} 遺物修正)` : ""} < SAN(${state.san}) → 成功！失去 1 點 SAN。`,
       "c-good"
     );
+    if (hasRelic("calm_incense") && state.hp < state.maxHp) {
+      state.hp = Math.min(state.maxHp, state.hp + 1);
+      addLog("凝神線香飄散幽香，過檢定回復 1 點 HP。", "c-relic");
+    }
   } else {
-    const maxLoss = hasRelic("echo_flute") ? 4 : 6;
+    const maxLoss = hasRelic("echo_flute") ? 3 : 6;
     sanLoss = randInt(1, maxLoss);
     addLog(
-      `下潛至第 ${targetLayer} 層｜SAN 檢定：擲出 ${rawRoll}${mod ? " (-2 翡翠殘片)" : ""} ≥ 目前 SAN(${state.san}) → 失敗！失去 ${sanLoss} 點 SAN。`,
+      `下潛至第 ${targetLayer} 層｜SAN 檢定：擲出 ${rawRoll}${bonus ? ` (-${bonus} 遺物修正)` : ""} ≥ SAN(${state.san}) → 失敗！失去 ${sanLoss} 點 SAN。`,
       "c-warn"
     );
   }
@@ -460,7 +637,7 @@ function descend() {
 
   if (state.layer >= state.maxLayer) {
     state.status = "WIN";
-    addLog("🎉 你成功在理智與生命耗盡前抵達深淵第 7 層，揭開了深淵底部的真相！", "c-good");
+    addLog(`🎉 第 ${state.trip} 趟遠征成功！你帶著 ${state.relics.length} 件遺物抵達深淵第 7 層，揭開了深淵底部的真相！`, "c-good");
     saveState();
     render();
     return;
@@ -472,15 +649,50 @@ function descend() {
 }
 
 function ascend() {
-  if (state.status !== "PLAYING" || state.pendingEvent || state.layer <= 0) return;
-  const cost = getAscendCost(state.layer);
+  if (state.status !== "PLAYING" || state.pendingEvent || state.relicQueue.length > 0 || state.layer <= 0) return;
   const fromLayer = state.layer;
+  let cost = getRawAscendCost(fromLayer);
+  let blocked = 0;
+
+  const pack = getAmmoPack();
+  if (cost > 0 && pack && pack.charges > 0) {
+    const maxBlock = pack.charges * AMMO_HP_PER_CHARGE;
+    blocked = Math.min(maxBlock, cost);
+    const used = Math.ceil(blocked / AMMO_HP_PER_CHARGE);
+    pack.charges = Math.max(0, pack.charges - used);
+    cost -= blocked;
+    if (pack.charges > 0) {
+      pack.desc = `上升返回時自動消耗次數抵擋 HP 傷害（剩餘 ${pack.charges}/${MAX_AMMO_CHARGES} 次）`;
+    } else {
+      state.relics = state.relics.filter(r => r.id !== "ammo_pack");
+    }
+  }
+
   state.layer -= 1;
-  addLog(
-    `向上返回至${state.layer === 0 ? "地面城鎮" : "第 " + state.layer + " 層"}｜承受第 ${fromLayer} 層上升負荷，失去 ${cost} 點 HP。`,
-    "c-warn"
-  );
+  const destName = state.layer === 0 ? "地面城鎮" : `第 ${state.layer} 層`;
+  if (blocked > 0) {
+    const remText = pack && pack.charges > 0 ? `（彈藥包剩餘 ${pack.charges} 次）` : "（彈藥包已耗盡並移除）";
+    addLog(
+      `向上返回至${destName}｜第 ${fromLayer} 層上升負荷由彈藥包抵擋 ${blocked} 點，實際失去 ${cost} 點 HP ${remText}。`,
+      "c-special"
+    );
+  } else {
+    addLog(
+      `向上返回至${destName}｜承受第 ${fromLayer} 層上升負荷，失去 ${cost} 點 HP。`,
+      "c-warn"
+    );
+  }
+
   applyDamage(cost, 0);
+  saveState();
+  render();
+}
+
+function useAnchorStone() {
+  if (state.status !== "PLAYING" || state.pendingEvent || state.relicQueue.length > 0 || state.layer <= 0 || !hasRelic("anchor_stone")) return;
+  state.relics = state.relics.filter(r => r.id !== "anchor_stone");
+  state.layer = 0;
+  addLog("【歸途錨石啟動】空間折疊，你無損傳送回地面城鎮！", "c-special");
   saveState();
   render();
 }
@@ -489,11 +701,12 @@ function restInTown() {
   if (state.status !== "PLAYING" || state.layer !== 0) return;
   state.hp = state.maxHp;
   state.san = state.maxSan;
+  state.trip += 1;
   if (hasRelic("ash_compass")) {
-    state.shield = 1;
-    addLog("你在城鎮充分休養，HP 與 SAN 全滿（10/10），並啟動灰燼羅盤獲得 1 點護盾。", "c-good");
+    state.shield = 2;
+    addLog(`你在城鎮休養整補，HP 與 SAN 全滿（10/10），灰燼羅盤提供 2 點護盾！準備第 ${state.trip} 趟下潛。`, "c-good");
   } else {
-    addLog("你在城鎮充分休養，HP 與 SAN 已完全回復至上限（10/10）。", "c-good");
+    addLog(`你在城鎮休養整補，HP 與 SAN 已完全回復至上限（10/10）！準備第 ${state.trip} 趟下潛。`, "c-good");
   }
   saveState();
   render();
@@ -508,6 +721,39 @@ function choosePending(idx) {
   render();
 }
 
+function replaceRelicAt(dropIdx) {
+  if (state.relicQueue.length === 0) return;
+  const incoming = state.relicQueue.shift();
+  const dropped = state.relics[dropIdx];
+  state.relics[dropIdx] = incoming;
+  if (state.selectedRelicId === dropped.id) state.selectedRelicId = null;
+
+  if (dropped.id === "ammo_pack") {
+    addLog(
+      `【丟棄彈藥包並替換】丟棄「彈藥包」（原剩餘 ${dropped.charges}/${MAX_AMMO_CHARGES} 次），裝備「${incoming.name}」；下次製作彈藥包將重新計算次數。`,
+      "c-warn"
+    );
+  } else {
+    addLog(`【替換遺物】丟棄「${dropped.name}」，裝備了「${incoming.name}」（${incoming.desc}）。`, "c-relic");
+  }
+  onAcquireRelicEffect(incoming);
+  saveState();
+  render();
+}
+
+function discardIncomingRelic() {
+  if (state.relicQueue.length === 0) return;
+  const incoming = state.relicQueue.shift();
+  addLog(`【放棄遺物】你決定不攜帶「${incoming.name}」，保留現有 5 件遺物。`, "c-muted");
+  saveState();
+  render();
+}
+
+function toggleRelicDetail(id) {
+  state.selectedRelicId = (state.selectedRelicId === id) ? null : id;
+  render();
+}
+
 function resetGame() {
   state = defaultState();
   saveState();
@@ -515,18 +761,35 @@ function resetGame() {
 }
 
 function render() {
-  document.getElementById("locBadge").textContent = state.layer === 0 ? "地面城鎮" : `深淵第 ${state.layer} 層`;
+  document.getElementById("skillBadge").style.display = state.learnedCompression ? "inline-block" : "none";
+  document.getElementById("locBadge").textContent = state.layer === 0
+    ? `地面城鎮（第 ${state.trip} 趟）`
+    : `深淵第 ${state.layer} 層（第 ${state.trip} 趟）`;
   document.getElementById("layerVal").textContent = `${state.layer} / ${state.maxLayer} 層`;
   document.getElementById("hpVal").textContent = `${state.hp} / ${state.maxHp}${state.shield ? " (+" + state.shield + "盾)" : ""}`;
   document.getElementById("sanVal").textContent = `${state.san} / ${state.maxSan}`;
   document.getElementById("hpBar").style.width = `${(state.hp / state.maxHp) * 100}%`;
   document.getElementById("sanBar").style.width = `${(state.san / state.maxSan) * 100}%`;
 
+  document.getElementById("relicCount").textContent = `${state.relics.length} / ${MAX_RELIC_SLOTS}`;
   const relicList = document.getElementById("relicList");
+  const relicDetail = document.getElementById("relicDetail");
   if (state.relics.length === 0) {
     relicList.textContent = "無";
+    relicDetail.style.display = "none";
   } else {
-    relicList.innerHTML = state.relics.map(r => `<span class="relic-tag" title="${r.desc}">${r.name}</span>`).join("");
+    relicList.innerHTML = state.relics.map(r => {
+      const extra = r.id === "ammo_pack" ? ` (${r.charges}/${MAX_AMMO_CHARGES})` : "";
+      const cls = r.id === "ammo_pack" ? "relic-tag ammo" : "relic-tag";
+      return `<span class="${cls}" onclick="toggleRelicDetail('${r.id}')">[${r.cat}] ${r.name}${extra}</span>`;
+    }).join("");
+    const sel = state.relics.find(r => r.id === state.selectedRelicId);
+    if (sel) {
+      relicDetail.style.display = "block";
+      relicDetail.textContent = `【${sel.name}】${sel.desc}`;
+    } else {
+      relicDetail.style.display = "none";
+    }
   }
 
   const logBox = document.getElementById("logBox");
@@ -547,7 +810,38 @@ function render() {
     return;
   }
 
+  if (state.relicQueue.length > 0) {
+    const incoming = state.relicQueue[0];
+    const header = document.createElement("div");
+    header.style.cssText = "font-size:0.86rem;color:#f2cc60;padding:4px 2px;";
+    header.innerHTML = `🎒 遺物欄位已滿（5/5）！新獲得：<strong>${incoming.name}</strong>（${incoming.desc}），請選擇要丟棄的項目（含彈藥包）：`;
+    actionBox.appendChild(header);
+
+    state.relics.forEach((r, idx) => {
+      const btn = document.createElement("button");
+      btn.className = "danger";
+      const isAmmo = r.id === "ammo_pack";
+      const extra = isAmmo ? `（剩餘 ${r.charges}/${MAX_AMMO_CHARGES} 次｜丟棄後下次製作重算）` : "";
+      btn.innerHTML = `🗑️ 丟棄【${r.name}】${extra} → 換入「${incoming.name}」` +
+        `<span class="sub-hint">${r.desc}</span>`;
+      btn.onclick = () => replaceRelicAt(idx);
+      actionBox.appendChild(btn);
+    });
+
+    const skipBtn = document.createElement("button");
+    skipBtn.innerHTML = `❌ 放棄新遺物「${incoming.name}」（保留現有 5 件）`;
+    skipBtn.onclick = discardIncomingRelic;
+    actionBox.appendChild(skipBtn);
+    return;
+  }
+
   if (state.pendingEvent) {
+    if (state.pendingEvent.desc) {
+      const descDiv = document.createElement("div");
+      descDiv.style.cssText = "font-size:0.86rem;color:#d2a8ff;padding:4px 2px;";
+      descDiv.textContent = state.pendingEvent.desc;
+      actionBox.appendChild(descDiv);
+    }
     state.pendingEvent.choices.forEach((c, idx) => {
       const btn = document.createElement("button");
       btn.className = "primary";
@@ -559,29 +853,44 @@ function render() {
     return;
   }
 
-  // 下潛按鈕
   const downBtn = document.createElement("button");
   downBtn.className = "primary";
-  const passChance = Math.max(0, Math.min(90, (state.san - 1 + (hasRelic("jade_shard") ? 2 : 0)) * 10));
+  const bonus = getDescentBonus();
+  const passChance = Math.max(0, Math.min(90, (state.san - 1 + bonus) * 10));
   downBtn.innerHTML = `⬇️ 繼續下潛至第 ${state.layer + 1} 層` +
-    `<span class="sub-hint">進行 SAN 檢定（目前過檢定率約 ${passChance}%｜成功 -1 SAN，失敗 -1~${hasRelic("echo_flute") ? 4 : 6} SAN）</span>`;
+    `<span class="sub-hint">SAN 檢定（過檢定率約 ${passChance}%${bonus ? "，含遺物-" + bonus + "骰" : ""}｜成功 -1 SAN，失敗 -1~${hasRelic("echo_flute") ? 3 : 6} SAN）</span>`;
   downBtn.onclick = descend;
   actionBox.appendChild(downBtn);
 
   if (state.layer > 0) {
-    const upCost = getAscendCost(state.layer);
-    const totalBack = estimateTotalReturnCost(state.layer);
+    const rawUpCost = getRawAscendCost(state.layer);
+    const pack = getAmmoPack();
+    const curBlocked = (pack && pack.charges > 0) ? Math.min(pack.charges, rawUpCost) : 0;
+    const actualUpCost = rawUpCost - curBlocked;
+    const { totalHp, totalBlocked } = estimateTotalReturnCost(state.layer);
+
     const upBtn = document.createElement("button");
+    const blockHint = curBlocked > 0 ? `（彈藥包抵擋 ${curBlocked} 點）` : "";
+    const totalBlockHint = totalBlocked > 0 ? `，彈藥包共抵擋 ${totalBlocked} 點` : "";
     upBtn.innerHTML = `⬆️ 向上返回至${state.layer - 1 === 0 ? "地面城鎮" : "第 " + (state.layer - 1) + " 層"}` +
-      `<span class="sub-hint">本層返回扣 ${upCost} HP（一路回地面總計需 ${totalBack} HP）</span>`;
+      `<span class="sub-hint">本層返回扣 ${actualUpCost} HP${blockHint}（一路回地面總計需 ${totalHp} HP${totalBlockHint}）</span>`;
     upBtn.onclick = ascend;
     actionBox.appendChild(upBtn);
+
+    if (hasRelic("anchor_stone")) {
+      const anchorBtn = document.createElement("button");
+      anchorBtn.className = "anchor";
+      anchorBtn.innerHTML = `🔮 啟動【歸途錨石】直接返回地面` +
+        `<span class="sub-hint">消耗錨石，免除所有上升 HP 損耗直接回城</span>`;
+      anchorBtn.onclick = useAnchorStone;
+      actionBox.appendChild(anchorBtn);
+    }
   } else {
     const restBtn = document.createElement("button");
     restBtn.className = "success";
     restBtn.disabled = (state.hp === state.maxHp && state.san === state.maxSan);
     restBtn.innerHTML = `🏕️ 在城鎮休養整補` +
-      `<span class="sub-hint">完全回復 HP 與 SAN 至 10/10</span>`;
+      `<span class="sub-hint">完全回復 HP 與 SAN 至 10/10（保留已攜帶的遺物）</span>`;
     restBtn.onclick = restInTown;
     actionBox.appendChild(restBtn);
   }
