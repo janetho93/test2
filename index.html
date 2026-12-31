@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>深淵探索 — Abyss Descent v4</title>
+<title>深淵探索 — Abyss Descent v4.3</title>
 <style>
   :root {
     --bg: #0d1117;
@@ -251,10 +251,10 @@
 </div>
 
 <script>
-const SAVE_KEY = "abyss_descent_save_v4";
+const SAVE_KEY = "abyss_descent_save_v4_3";
 const MAX_RELIC_SLOTS = 5;
 const MAX_AMMO_CHARGES = 10;
-const AMMO_HP_PER_CHARGE = 2;
+const AMMO_HP_PER_CHARGE = 1;
 
 const RELIC_POOL = [
   { id: "jade_shard", name: "翡翠刻紋殘片", cat: "理智", desc: "下潛 SAN 檢定擲骰結果 -3" },
@@ -292,6 +292,7 @@ function defaultState() {
     shield: 0,
     relics: [],
     relicQueue: [],
+    eventQueue: [],
     compressionMet: false,
     learnedCompression: false,
     selectedRelicId: null,
@@ -311,7 +312,10 @@ function loadState() {
     const raw = localStorage.getItem(SAVE_KEY);
     if (raw) {
       const parsed = JSON.parse(raw);
-      if (parsed && typeof parsed.layer === "number") return parsed;
+      if (parsed && typeof parsed.layer === "number") {
+        if (!Array.isArray(parsed.eventQueue)) parsed.eventQueue = [];
+        return parsed;
+      }
     }
   } catch (e) {}
   return defaultState();
@@ -366,9 +370,13 @@ function applyDamage(hpLoss, sanLoss) {
 
   if (state.hp <= 0) {
     state.status = "DEAD_HP";
+    state.eventQueue = [];
+    state.pendingEvent = null;
     addLog("你的 HP 歸零，肉體無法承受深淵重壓而倒下……探索失敗。", "c-enemy");
   } else if (state.san <= 0) {
     state.status = "DEAD_SAN";
+    state.eventQueue = [];
+    state.pendingEvent = null;
     addLog("你的 SAN 歸零，意識徹底迷失在深淵低語中……探索失敗。", "c-enemy");
   }
 }
@@ -390,7 +398,7 @@ function estimateTotalReturnCost(fromLayer) {
   for (let l = fromLayer; l >= 1; l--) {
     let c = getRawAscendCost(l);
     if (c > 0 && charges > 0) {
-      const blk = Math.min(charges, c);
+      const blk = Math.min(c, charges * AMMO_HP_PER_CHARGE);
       charges -= blk;
       c -= blk;
       totalBlocked += blk;
@@ -440,10 +448,9 @@ function craftAmmoPack() {
   if (existing) {
     const before = existing.charges;
     existing.charges = Math.min(MAX_AMMO_CHARGES, existing.charges + gain);
-    existing.desc = `上升返回時自動消耗次數抵擋 HP 傷害（剩餘 ${existing.charges}/${MAX_AMMO_CHARGES} 次）`;
-    addLog(`【製作彈藥包】在既有彈藥包上追加 +${gain} 次（${before} → ${existing.charges}/${MAX_AMMO_CHARGES} 次）。`, "c-special");
+    existing.desc = `上升返回時自動消耗次數抵擋 HP 傷害（每消耗 1 次抵擋 ${AMMO_HP_PER_CHARGE} 點 HP，剩餘 ${existing.charges}/${MAX_AMMO_CHARGES} 次）`;
+    addLog(`【額外事件｜製作彈藥包】在既有彈藥包上追加 +${gain} 次（${before} → ${existing.charges}/${MAX_AMMO_CHARGES} 次）。`, "c-special");
   } else {
-    // 此前若曾丟棄彈藥包，此處不會有任何殘留次數，完全以本次 1d3 重新計算
     const charges = Math.min(MAX_AMMO_CHARGES, gain);
     const packObj = {
       id: "ammo_pack",
@@ -452,7 +459,7 @@ function craftAmmoPack() {
       charges: charges,
       desc: `上升返回時自動消耗次數抵擋 HP 傷害（每消耗 1 次抵擋 ${AMMO_HP_PER_CHARGE} 點 HP，剩餘 ${charges}/${MAX_AMMO_CHARGES} 次）`
     };
-    addLog(`【製作彈藥包】重新計算抵擋次數：1d3 擲出 ${gain} 次（上限 ${MAX_AMMO_CHARGES} 次）。`, "c-special");
+    addLog(`【額外事件｜製作彈藥包】重新計算抵擋次數：1d3 擲出 ${gain} 次（上限 ${MAX_AMMO_CHARGES} 次）。`, "c-special");
     enqueueRelicPickup(packObj);
   }
 }
@@ -463,38 +470,144 @@ function getLayerWeights(layer) {
   return { enemy: 0.55, relic: 0.35 };
 }
 
+function pumpEventQueue() {
+  if (!state.pendingEvent && state.eventQueue.length > 0 && state.status === "PLAYING") {
+    state.pendingEvent = state.eventQueue.shift();
+  }
+}
+
 function triggerLayerEvent(layer) {
-  if (layer >= 3 && !state.compressionMet && Math.random() < 0.65) {
-    state.compressionMet = true;
-    state.pendingEvent = {
-      title: "特殊機遇：深淵壓縮術殘卷",
-      desc: "你在岩壁裂隙中發現刻印著「空間與物質壓縮術」的古老石板（此機遇僅此一次）。是否耗費心神研習？",
-      choices: [
-        {
-          label: "學習「壓縮術」（解鎖低 SAN 時製作彈藥包的能力）",
-          run: () => {
-            state.learnedCompression = true;
-            addLog("✦ 你成功領悟了【壓縮術】！當 SAN 低於最大值一半（< 5）時，探索中將有機會製作「彈藥包」。", "c-special");
+  let triggeredCompressionScroll = false;
+
+  // 1. 方案 B：第 3 層 70% 觸發；若未遇到，第 4 層（或更深層）100% 保底觸發一次
+  if (layer >= 3 && !state.compressionMet) {
+    const chance = (layer === 3) ? 0.70 : 1.0;
+    if (Math.random() < chance) {
+      state.compressionMet = true;
+      triggeredCompressionScroll = true;
+      state.eventQueue.push({
+        title: "特殊機遇：深淵壓縮術殘卷",
+        desc: "你在岩壁裂隙中發現刻印著「空間與物質壓縮術」的古老石板（此機遇僅此一次）。是否耗費心神研習？",
+        choices: [
+          {
+            label: "學習「壓縮術」（解鎖 SAN ≤ 5 時額外製作彈藥包的能力）",
+            run: () => {
+              state.learnedCompression = true;
+              addLog("✦ 你成功領悟了【壓縮術】！當 SAN 低於或等於最大值一半（SAN ≤ 5）時，探索中將額外觸發製作「彈藥包」的機會。", "c-special");
+            }
+          },
+          {
+            label: "放棄學習，專注眼前的路",
+            run: () => addLog("你移開視線，未去研習石板上的壓縮術。", "c-muted")
           }
-        },
-        {
-          label: "放棄學習，專注眼前的路",
-          run: () => addLog("你移開視線，未去研習石板上的壓縮術。", "c-muted")
-        }
-      ]
-    };
-    addLog("★ 發現稀有傳承：深淵壓縮術殘卷！", "c-special");
-    return;
+        ]
+      });
+      addLog(layer === 3 ? "★ 發現稀有傳承：深淵壓縮術殘卷！" : "★ 發現稀有傳承：深淵壓縮術殘卷（第 4 層保底觸發）！", "c-special");
+    }
   }
 
-  if (state.learnedCompression && state.san < state.maxSan / 2 && Math.random() < 0.75) {
+  // 2. 常規層級事件（敵人 / 遺物 / 小機率特殊事件）
+  if (!triggeredCompressionScroll) {
+    const w = getLayerWeights(layer);
+    const roll = Math.random();
+
+    if (roll < w.enemy) {
+      const candidates = ENEMY_POOL.filter(e => layer >= e.min && layer <= e.max);
+      const enemy = candidates[randInt(0, candidates.length - 1)];
+      let eHp = enemy.hp;
+      let eSan = enemy.san;
+      let notes = [];
+      if (eHp > 0 && hasRelic("iron_boots")) {
+        eHp = 0;
+        notes.push("深淵鐵靴免疫 HP 傷害");
+      }
+      if (eSan > 0 && hasRelic("dream_catcher")) {
+        eSan = Math.floor(eSan / 2);
+        notes.push("捕夢網減半 SAN 傷害");
+      }
+      const noteStr = notes.length ? `（${notes.join("，")}）` : "";
+      addLog(`【遭遇敵人：${enemy.name}】${enemy.text}（HP -${eHp}，SAN -${eSan}）${noteStr}`, "c-enemy");
+      applyDamage(eHp, eSan);
+    } else if (roll < w.enemy + w.relic) {
+      grantRandomRelic(false);
+      if (hasRelic("greed_idol") && Math.random() < 0.25) {
+        grantRandomRelic(true);
+      }
+    } else {
+      if (hasRelic("blood_vial")) {
+        state.hp = Math.min(state.maxHp, state.hp + 2);
+        addLog("凝血聖瓶感應到異象，回復 2 點 HP。", "c-good");
+      }
+      const type = randInt(1, 3);
+      let evObj = null;
+      if (type === 1) {
+        evObj = {
+          title: "特殊事件：倒懸祭壇",
+          desc: "石壁嵌著一座倒懸祭壇，獻出鮮血可換取心智清明。",
+          choices: [
+            {
+              label: "獻祭 2 點 HP（回復 3 點 SAN）",
+              disabled: state.hp <= 2,
+              run: () => {
+                state.hp -= 2;
+                state.san = Math.min(state.maxSan, state.san + 3);
+                addLog("你以鮮血澆灌祭壇（HP -2），思緒頓時清澈（SAN +3）。", "c-special");
+              }
+            },
+            {
+              label: "無視祭壇繼續前進",
+              run: () => addLog("你克制好奇心，繞過了祭壇。", "c-muted")
+            }
+          ]
+        };
+      } else if (type === 2) {
+        evObj = {
+          title: "特殊事件：古鐘共鳴",
+          desc: "深淵岩縫傳來低沉古鐘餘音，暫時驅散了迷霧。",
+          choices: [
+            {
+              label: "駐足聆聽鐘聲（HP +2，SAN +2）",
+              run: () => {
+                state.hp = Math.min(state.maxHp, state.hp + 2);
+                state.san = Math.min(state.maxSan, state.san + 2);
+                addLog("古鐘共鳴撫平傷痛與恐懼（HP +2，SAN +2）。", "c-good");
+              }
+            }
+          ]
+        };
+      } else {
+        evObj = {
+          title: "特殊事件：前人遺留的繩梯",
+          desc: "你發現一條通往上方岩層的堅固繩梯，可免除上升負荷。",
+          choices: [
+            {
+              label: layer >= 2 ? `沿繩梯免費上升 1 層（無損返回第 ${layer - 1} 層）` : "沿繩梯免費返回地面城鎮",
+              run: () => {
+                state.layer = Math.max(0, state.layer - 1);
+                addLog(`你借力繩梯無損爬升至${state.layer === 0 ? "地面城鎮" : "第 " + state.layer + " 層"}！`, "c-good");
+              }
+            },
+            {
+              label: "留在原層繼續探索",
+              run: () => addLog("你決定不浪費已抵達的深度，繼續向下。", "c-muted")
+            }
+          ]
+        };
+      }
+      state.eventQueue.push(evObj);
+      addLog(`★ 觸發小機率${evObj.title}！`, "c-special");
+    }
+  }
+
+  // 3. 額外事件：若已學習「壓縮術」且目前 SAN <= 5（最大值一半），不佔用原本層級事件名額，額外觸發製作彈藥包
+  if (state.status === "PLAYING" && state.learnedCompression && state.san <= state.maxSan / 2 && Math.random() < 0.75) {
     const existing = getAmmoPack();
     const curText = existing
       ? `目前彈藥包 ${existing.charges}/${MAX_AMMO_CHARGES} 次（將追加 +1d3）`
       : "目前無彈藥包（將佔用 1 格遺物並以 1d3 重新計算次數）";
-    state.pendingEvent = {
-      title: "壓縮術靈感：製作彈藥包",
-      desc: `你的 SAN 低於一半（${state.san}/${state.maxSan}），${curText}。`,
+    state.eventQueue.push({
+      title: "額外事件｜壓縮術靈感：製作彈藥包",
+      desc: `你的 SAN 低於或等於一半（${state.san}/${state.maxSan}），施展壓縮術可額外製作彈藥包（每消耗 1 次抵擋 1 HP），${curText}。`,
       choices: [
         {
           label: `施展壓縮術製作彈藥包（+1d3 次，上限 ${MAX_AMMO_CHARGES}）`,
@@ -505,98 +618,11 @@ function triggerLayerEvent(layer) {
           run: () => addLog("你壓下製作衝動，繼續警戒四周。", "c-muted")
         }
       ]
-    };
-    addLog("★ 低理智觸發【壓縮術】靈感！", "c-special");
-    return;
+    });
+    addLog("✦ 額外事件觸發：低理智喚起【壓縮術】靈感！", "c-special");
   }
 
-  const w = getLayerWeights(layer);
-  const roll = Math.random();
-
-  if (roll < w.enemy) {
-    const candidates = ENEMY_POOL.filter(e => layer >= e.min && layer <= e.max);
-    const enemy = candidates[randInt(0, candidates.length - 1)];
-    let eHp = enemy.hp;
-    let eSan = enemy.san;
-    let notes = [];
-    if (eHp > 0 && hasRelic("iron_boots")) {
-      eHp = 0;
-      notes.push("深淵鐵靴免疫 HP 傷害");
-    }
-    if (eSan > 0 && hasRelic("dream_catcher")) {
-      eSan = Math.floor(eSan / 2);
-      notes.push("捕夢網減半 SAN 傷害");
-    }
-    const noteStr = notes.length ? `（${notes.join("，")}）` : "";
-    addLog(`【遭遇敵人：${enemy.name}】${enemy.text}（HP -${eHp}，SAN -${eSan}）${noteStr}`, "c-enemy");
-    applyDamage(eHp, eSan);
-  } else if (roll < w.enemy + w.relic) {
-    grantRandomRelic(false);
-    if (hasRelic("greed_idol") && Math.random() < 0.25) {
-      grantRandomRelic(true);
-    }
-  } else {
-    if (hasRelic("blood_vial")) {
-      state.hp = Math.min(state.maxHp, state.hp + 2);
-      addLog("凝血聖瓶感應到異象，回復 2 點 HP。", "c-good");
-    }
-    const type = randInt(1, 3);
-    if (type === 1) {
-      state.pendingEvent = {
-        title: "特殊事件：倒懸祭壇",
-        desc: "石壁嵌著一座倒懸祭壇，獻出鮮血可換取心智清明。",
-        choices: [
-          {
-            label: "獻祭 2 點 HP（回復 3 點 SAN）",
-            disabled: state.hp <= 2,
-            run: () => {
-              state.hp -= 2;
-              state.san = Math.min(state.maxSan, state.san + 3);
-              addLog("你以鮮血澆灌祭壇（HP -2），思緒頓時清澈（SAN +3）。", "c-special");
-            }
-          },
-          {
-            label: "無視祭壇繼續前進",
-            run: () => addLog("你克制好奇心，繞過了祭壇。", "c-muted")
-          }
-        ]
-      };
-    } else if (type === 2) {
-      state.pendingEvent = {
-        title: "特殊事件：古鐘共鳴",
-        desc: "深淵岩縫傳來低沉古鐘餘音，暫時驅散了迷霧。",
-        choices: [
-          {
-            label: "駐足聆聽鐘聲（HP +2，SAN +2）",
-            run: () => {
-              state.hp = Math.min(state.maxHp, state.hp + 2);
-              state.san = Math.min(state.maxSan, state.san + 2);
-              addLog("古鐘共鳴撫平傷痛與恐懼（HP +2，SAN +2）。", "c-good");
-            }
-          }
-        ]
-      };
-    } else {
-      state.pendingEvent = {
-        title: "特殊事件：前人遺留的繩梯",
-        desc: "你發現一條通往上方岩層的堅固繩梯，可免除上升負荷。",
-        choices: [
-          {
-            label: layer >= 2 ? `沿繩梯免費上升 1 層（無損返回第 ${layer - 1} 層）` : "沿繩梯免費返回地面城鎮",
-            run: () => {
-              state.layer = Math.max(0, state.layer - 1);
-              addLog(`你借力繩梯無損爬升至${state.layer === 0 ? "地面城鎮" : "第 " + state.layer + " 層"}！`, "c-good");
-            }
-          },
-          {
-            label: "留在原層繼續探索",
-            run: () => addLog("你決定不浪費已抵達的深度，繼續向下。", "c-muted")
-          }
-        ]
-      };
-    }
-    addLog(`★ 觸發小機率${state.pendingEvent.title}！`, "c-special");
-  }
+  pumpEventQueue();
 }
 
 function descend() {
@@ -656,13 +682,11 @@ function ascend() {
 
   const pack = getAmmoPack();
   if (cost > 0 && pack && pack.charges > 0) {
-    const maxBlock = pack.charges * AMMO_HP_PER_CHARGE;
-    blocked = Math.min(maxBlock, cost);
-    const used = Math.ceil(blocked / AMMO_HP_PER_CHARGE);
-    pack.charges = Math.max(0, pack.charges - used);
+    blocked = Math.min(pack.charges * AMMO_HP_PER_CHARGE, cost);
+    pack.charges -= blocked;
     cost -= blocked;
     if (pack.charges > 0) {
-      pack.desc = `上升返回時自動消耗次數抵擋 HP 傷害（剩餘 ${pack.charges}/${MAX_AMMO_CHARGES} 次）`;
+      pack.desc = `上升返回時自動消耗次數抵擋 HP 傷害（每消耗 1 次抵擋 ${AMMO_HP_PER_CHARGE} 點 HP，剩餘 ${pack.charges}/${MAX_AMMO_CHARGES} 次）`;
     } else {
       state.relics = state.relics.filter(r => r.id !== "ammo_pack");
     }
@@ -717,6 +741,7 @@ function choosePending(idx) {
   const choice = state.pendingEvent.choices[idx];
   state.pendingEvent = null;
   choice.run();
+  pumpEventQueue();
   saveState();
   render();
 }
@@ -737,6 +762,7 @@ function replaceRelicAt(dropIdx) {
     addLog(`【替換遺物】丟棄「${dropped.name}」，裝備了「${incoming.name}」（${incoming.desc}）。`, "c-relic");
   }
   onAcquireRelicEffect(incoming);
+  pumpEventQueue();
   saveState();
   render();
 }
@@ -745,6 +771,7 @@ function discardIncomingRelic() {
   if (state.relicQueue.length === 0) return;
   const incoming = state.relicQueue.shift();
   addLog(`【放棄遺物】你決定不攜帶「${incoming.name}」，保留現有 5 件遺物。`, "c-muted");
+  pumpEventQueue();
   saveState();
   render();
 }
@@ -865,7 +892,7 @@ function render() {
   if (state.layer > 0) {
     const rawUpCost = getRawAscendCost(state.layer);
     const pack = getAmmoPack();
-    const curBlocked = (pack && pack.charges > 0) ? Math.min(pack.charges, rawUpCost) : 0;
+    const curBlocked = (pack && pack.charges > 0) ? Math.min(pack.charges * AMMO_HP_PER_CHARGE, rawUpCost) : 0;
     const actualUpCost = rawUpCost - curBlocked;
     const { totalHp, totalBlocked } = estimateTotalReturnCost(state.layer);
 
