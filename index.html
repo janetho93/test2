@@ -1,9 +1,16 @@
 <!DOCTYPE html>
+<!--
+  Version: v8.0
+  Date: 2027-01-01
+  Changelog:
+    - v8.0: 彈藥包限抵消上升負荷；罪惡值 > 20 天使線需先戰勝卡倫再強制入隊；同步版本標頭與存檔鍵。
+    - v7.0: 新增隱藏第 8 層深淵之主、多結局與難度模式。
+-->
 <html lang="zh-Hant">
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>深淵探索 — Abyss Descent v7.0</title>
+<title>深淵探索 — Abyss Descent v8.0</title>
 <style>
   :root {
     --bg: #0d1117;
@@ -364,7 +371,7 @@
 </div>
 
 <script>
-const SAVE_KEY = "abyss_descent_save_v7_0";
+const SAVE_KEY = "abyss_descent_save_v8_0";
 const MAX_AMMO_CHARGES = 12;
 const AMMO_HP_PER_CHARGE = 1;
 const BOSS_MAX_HP = 20;
@@ -689,7 +696,7 @@ function craftAmmoPack() {
   if (existing) {
     const before = existing.charges;
     existing.charges = Math.min(MAX_AMMO_CHARGES, existing.charges + gain);
-    existing.desc = `上升返回時自動消耗次數抵擋 HP 傷害（每消耗 1 次抵擋 ${AMMO_HP_PER_CHARGE} 點 HP，剩餘 ${existing.charges}/${MAX_AMMO_CHARGES} 次；對深淵之主無效）`;
+    existing.desc = `僅可用來抵消上升負荷（上升的扣血，每消耗 1 次抵擋 ${AMMO_HP_PER_CHARGE} 點 HP，剩餘 ${existing.charges}/${MAX_AMMO_CHARGES} 次）`;
     addLog(`【製作彈藥包】在既有彈藥包上追加 +${gain} 次（${before} → ${existing.charges}/${MAX_AMMO_CHARGES} 次）。`, "c-special");
   } else {
     const charges = Math.min(MAX_AMMO_CHARGES, gain);
@@ -698,7 +705,7 @@ function craftAmmoPack() {
       name: "彈藥包",
       cat: "消耗",
       charges: charges,
-      desc: `上升返回時自動消耗次數抵擋 HP 傷害（每消耗 1 次抵擋 ${AMMO_HP_PER_CHARGE} 點 HP，剩餘 ${charges}/${MAX_AMMO_CHARGES} 次；對深淵之主無效）`
+      desc: `僅可用來抵消上升負荷（上升的扣血，每消耗 1 次抵擋 ${AMMO_HP_PER_CHARGE} 點 HP，剩餘 ${charges}/${MAX_AMMO_CHARGES} 次）`
     };
     addLog(`【製作彈藥包】製成彈藥包（2~4 次隨機獲得 ${gain} 次，上限 ${MAX_AMMO_CHARGES} 次）。`, "c-special");
     addRelicDirect(packObj);
@@ -750,27 +757,31 @@ function buildAngelEvent() {
     };
   }
 
-  // 罪惡值 > 20：強制成為黑色同伴，黑色狀態 SAN 固定 0（不會因此死亡），無 SAN 相關效果
+  // 罪惡值 > 20：需先戰勝卡倫（強制承受 5 點真實 HP 傷害，HP > 0 即勝利），戰勝後強制讓黑色卡倫入隊
   if (state.sin > 20) {
     return {
-      title: "天使線：光環亞人「卡倫」",
-      desc: "背生白翼、頭頂光環的亞人「卡倫」攔在你的面前，試圖舉起聖光審判你身上的深淵罪孽——然而你體內過度膨脹的空間壓縮威壓與濃烈罪惡感反過來吞噬了這片空間，純白光環在黑霧中寸寸龜裂、染成漆黑！",
+      title: "天使線：光環亞人「卡倫」的審判",
+      desc: "背生白翼、頭頂光環的亞人「卡倫」攔在你的面前，察覺到你身上深沉如淵的罪孽與禁忌「壓縮術」氣息，隨即展開羽翼發動淨化審判！",
       choices: [
         {
-          label: "以深淵威壓支配墮落的卡倫",
+          label: "迎戰卡倫的審判之光",
           run: () => {
-            state.companion = {
-              name: "卡倫",
-              alignment: "black",
-              hp: compBaseMax,
-              maxHp: compBaseMax,
-              san: 0,
-              maxSan: 0
-            };
-            addLog(
-              `🖤 【黑色同伴支配】光環徹底漆黑的「卡倫」在深淵威壓下被迫臣服（HP ${compBaseMax}/${compBaseMax}，SAN 固定為 0 且不會因 SAN 歸零死亡；無 SAN 加成效果，但會在遇敵時援護與犧牲）！`,
-              "c-angel-b"
-            );
+            addLog("⚔️ 【審判之戰】卡倫的光翼化作利刃貫穿防禦，你硬生生承受了 5 點真實 HP 傷害（無視所有遺物抵擋）！", "c-enemy");
+            applyDamage(5, 0, { trueDamage: true });
+            if (state.status === "PLAYING") {
+              state.companion = {
+                name: "卡倫",
+                alignment: "black",
+                hp: compBaseMax,
+                maxHp: compBaseMax,
+                san: 0,
+                maxSan: 0
+              };
+              addLog(
+                `🖤 【戰勝並支配】你在重創中反擊擊碎了卡倫的光環，體內濃烈的深淵罪孽趁勢侵蝕其身！純白光環染成漆黑，「卡倫」被迫臣服並強制加入隊伍（HP ${compBaseMax}/${compBaseMax}，SAN 固定為 0 且不會因 SAN 歸零死亡；無 SAN 加成效果，但會在遇敵時援護與犧牲）！`,
+                "c-angel-b"
+              );
+            }
           }
         }
       ]
@@ -1293,7 +1304,7 @@ function ascend() {
     pack.charges -= blocked;
     cost -= blocked;
     if (pack.charges > 0) {
-      pack.desc = `上升返回時自動消耗次數抵擋 HP 傷害（每消耗 1 次抵擋 ${AMMO_HP_PER_CHARGE} 點 HP，剩餘 ${pack.charges}/${MAX_AMMO_CHARGES} 次；對深淵之主無效）`;
+      pack.desc = `僅可用來抵消上升負荷（上升的扣血，每消耗 1 次抵擋 ${AMMO_HP_PER_CHARGE} 點 HP，剩餘 ${pack.charges}/${MAX_AMMO_CHARGES} 次）`;
     } else {
       state.relics = state.relics.filter(r => r.id !== "ammo_pack");
     }
