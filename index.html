@@ -199,8 +199,8 @@
     border: 1px solid var(--border);
     border-radius: 10px;
     padding: 12px;
-    height: 38vh;
-    min-height: 210px;
+    height: 40vh;
+    min-height: 220px;
     overflow-y: auto;
     margin-bottom: 10px;
     font-size: 0.92rem;
@@ -295,7 +295,11 @@
   </div>
 </header>
 
-<section class="stats">
+<main class="log" id="logBox"></main>
+
+<section class="actions" id="actionBox"></section>
+
+<section class="stats" style="margin-top: 10px;">
   <div class="stat">
     <div class="stat-label">目前深度</div>
     <div class="stat-val" id="layerVal">0 / 7 層</div>
@@ -354,10 +358,6 @@
   <div id="relicList">無</div>
   <div class="relic-detail" id="relicDetail"></div>
 </section>
-
-<main class="log" id="logBox"></main>
-
-<section class="actions" id="actionBox"></section>
 
 <div class="footer-tools">
   <button onclick="resetGame()">重新開始新局（重選難度）</button>
