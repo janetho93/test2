@@ -156,14 +156,16 @@
 
   <script>
     function makeArt(title, sub, c1, c2) {
-      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360" viewBox="0 0 640 360">
-        <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="${c1}"/><stop offset="100%" stop-color="${c2}"/></linearGradient></defs>
-        <rect width="640" height="360" fill="url(#g)"/>
-        <circle cx="520" cy="70" r="90" fill="rgba(255,255,255,0.05)"/>
-        <text x="50%" y="46%" dominant-baseline="middle" text-anchor="middle" fill="#eef4ff" font-size="28" font-weight="700" font-family="sans-serif">${title}</text>
-        <text x="50%" y="60%" dominant-baseline="middle" text-anchor="middle" fill="#9fb2cf" font-size="16" font-family="sans-serif">${sub}</text>
-      </svg>`;
-      return "data:image/svg+xml;utf8," + encodeURIComponent(svg);
+      const svg =
+        '<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360" viewBox="0 0 640 360">' +
+        '<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">' +
+        '<stop offset="0%" stop-color="' + c1 + '"/><stop offset="100%" stop-color="' + c2 + '"/></linearGradient></defs>' +
+        '<rect width="640" height="360" fill="url(#g)"/>' +
+        '<circle cx="520" cy="70" r="90" fill="rgba(255,255,255,0.05)"/>' +
+        '<text x="50%" y="46%" dominant-baseline="middle" text-anchor="middle" fill="#eef4ff" font-size="28" font-weight="700" font-family="sans-serif">' + title + '</text>' +
+        '<text x="50%" y="60%" dominant-baseline="middle" text-anchor="middle" fill="#9fb2cf" font-size="16" font-family="sans-serif">' + sub + '</text>' +
+        '</svg>';
+      return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
     }
 
     const IMAGES = {
@@ -209,7 +211,7 @@
     const state = {
       mode: "normal", maxHp: 10, maxSan: 10, hp: 10, san: 10, shield: 0,
       depth: 0, expedition: 1, guilt: 0, hasCompression: false, ammo: 0,
-      relics: [], xia: null, xiaMet: false, xiaDied: false, xiaWasBlack: false,
+      relics: [], xia: null, xiaMet: false, xiaDied: false,
       compressionOffered: false, bossHp: 0, bossDefeated: false,
       phase: "town", pendingEvent: null, queuedEvent: null, logs: [],
       currentView: { img: IMAGES.town, title: "地面基地整備", desc: "", badges: [] }
@@ -220,7 +222,7 @@
     const hasRelic = (name) => state.relics.includes(name);
 
     function addLog(title, detail) {
-      const tag = state.depth === 0 ? "地面" : `第${state.depth}層`;
+      const tag = state.depth === 0 ? "地面" : "第" + state.depth + "層";
       state.logs.push({ tag, title, detail });
     }
 
@@ -236,14 +238,14 @@
       state.hp = state.maxHp; state.san = state.maxSan; state.shield = 0;
       state.depth = 0; state.expedition = 1; state.guilt = 0;
       state.hasCompression = false; state.ammo = 0; state.relics = [];
-      state.xia = null; state.xiaMet = false; state.xiaDied = false; state.xiaWasBlack = false;
+      state.xia = null; state.xiaMet = false; state.xiaDied = false;
       state.compressionOffered = false; state.bossHp = 0; state.bossDefeated = false;
       state.phase = "town"; state.pendingEvent = null; state.queuedEvent = null; state.logs = [];
       setView(
         IMAGES.town,
-        `地面城鎮整補（${mode === "easy" ? "簡單模式" : "標準模式"}）`,
-        `主角與同伴上限為 HP ${state.maxHp} / SAN ${state.maxSan}。常規目標為抵達第 7 層；攜帶希亞可進入隱藏第 8 層挑戰深淵之主。`,
-        [{ cls: "ok", text: `上限 ${state.maxHp}/${state.maxSan}` }]
+        "地面城鎮整補（" + (mode === "easy" ? "簡單模式" : "標準模式") + "）",
+        "主角與同伴上限為 HP " + state.maxHp + " / SAN " + state.maxSan + "。常規目標為抵達第 7 層；攜帶希亞可進入隱藏第 8 層挑戰深淵之主。",
+        [{ cls: "ok", text: "上限 " + state.maxHp + "/" + state.maxSan }]
       );
       render();
     }
@@ -266,7 +268,7 @@
               state.ammo = Math.min(12, state.ammo + gain);
               state.guilt += 2;
               state.phase = state.bossDefeated ? "throne" : "explore";
-              setView(IMAGES.compression, "製作彈藥包", `你施展壓縮術將周遭殘骸壓縮為【彈藥包】（獲得 +${gain} 次抵傷充能，當前充能 ${state.ammo}/12 次）。`, [{ cls: "warn", text: `彈藥包 ${state.ammo}/12` }]);
+              setView(IMAGES.compression, "製作彈藥包", "你施展壓縮術將周遭殘骸壓縮為【彈藥包】（獲得 +" + gain + " 次抵傷充能，當前充能 " + state.ammo + "/12 次）。", [{ cls: "warn", text: "彈藥包 " + state.ammo + "/12" }]);
             }
           },
           {
@@ -305,7 +307,7 @@
         state.san = Math.max(0, state.san);
         state.phase = "gameover";
         const text = state.bossDefeated && state.depth === 8
-          ? `【隱藏結局】沒有歸途：${reason}——你雖擊敗了深淵之主，卻終究沒能活著走回地面城鎮……`
+          ? "【隱藏結局】沒有歸途：" + reason + "——你雖擊敗了深淵之主，卻終究沒能活著走回地面城鎮……"
           : reason;
         setView(IMAGES.ending, "探索失敗", text, [{ cls: "hp", text: "探索終止" }]);
         return true;
@@ -335,11 +337,10 @@
       if (d === 7) {
         if (!state.xia) {
           state.phase = "gameover";
-          const isSolo = state.xiaDied;
-          const title = isSolo ? "【第 7 層獨自通關】孤身結局｜染血的彈藥箱" : "【第 7 層獨自通關】常規結局｜深淵破曉";
-          const desc = isSolo
-            ? `第 ${state.expedition} 趟遠征成功！踏著希亞消逝後留下的痕跡，你獨自一人帶著 ${state.relics.length} 件遺物抵達深淵第 7 層。`
-            : `第 ${state.expedition} 趟遠征成功！你帶著 ${state.relics.length} 件遺物抵達深淵第 7 層，揭開了深淵底部的真相！`;
+          const title = state.xiaDied ? "【第 7 層獨自通關】孤身結局｜染血的彈藥箱" : "【第 7 層獨自通關】常規結局｜深淵破曉";
+          const desc = state.xiaDied
+            ? "第 " + state.expedition + " 趟遠征成功！踏著希亞消逝後留下的痕跡，你獨自一人帶著 " + state.relics.length + " 件遺物抵達深淵第 7 層。"
+            : "第 " + state.expedition + " 趟遠征成功！你帶著 " + state.relics.length + " 件遺物抵達深淵第 7 層，揭開了深淵底部的真相！";
           setView(IMAGES.ending, title, desc, [{ cls: "ok", text: "第 7 層通關" }]);
           return;
         }
@@ -347,7 +348,6 @@
         return;
       }
 
-      // 天使線（第 5-6 層，僅一次）
       if (!state.xiaMet && (d === 5 || d === 6)) {
         const chance = d === 5 ? 0.6 : 0.85;
         if (Math.random() < chance) {
@@ -387,7 +387,6 @@
                   if (checkDeath("你在希亞的淨化審判之光中倒下……", false)) return;
                   if (isDominate) {
                     state.xia = { state: "black", hp: state.maxHp, maxHp: state.maxHp, san: 0, maxSan: 0 };
-                    state.xiaWasBlack = true;
                     state.phase = "explore";
                     setView(IMAGES.xiaBlack, "戰勝並支配：黑希亞入隊", "你在重創中反擊擊碎了希亞的光環，體內洶湧的深淵氣息趁勢侵蝕其身！純白光環染成漆黑，希亞被迫臣服並強制加入隊伍（SAN 固定為 0）。", [{ cls: "hp", text: "HP -5" }, { cls: "warn", text: "黑希亞入隊" }]);
                   } else {
@@ -404,7 +403,6 @@
         }
       }
 
-      // 壓縮術殘卷（第 2-4 層）
       if (!state.compressionOffered && d >= 2 && d <= 4) {
         const rate = d === 2 ? 0.5 : d === 3 ? 0.8 : 1.0;
         if (Math.random() < rate) {
@@ -441,7 +439,6 @@
         }
       }
 
-      // 常規隨機事件
       const r = Math.random();
       const enemyRate = d <= 2 ? 0.45 : d <= 4 ? 0.55 : 0.65;
       const relicRate = d <= 2 ? 0.45 : d <= 4 ? 0.35 : 0.25;
@@ -456,7 +453,7 @@
         if (state.shield > 0 && hpDmg > 0) {
           const blocked = Math.min(state.shield, hpDmg);
           state.shield -= blocked; hpDmg -= blocked;
-          addLog("灰燼羅盤", `灰燼羅盤護盾破碎，抵擋了 ${blocked} 點 HP 傷害！`);
+          addLog("灰燼羅盤", "灰燼羅盤護盾破碎，抵擋了 " + blocked + " 點 HP 傷害！");
         }
         let xiaNote = "";
         if (state.xia && hpDmg > 0) {
@@ -477,13 +474,12 @@
           }
         }
         state.hp -= hpDmg; state.san -= sanDmg;
-        if (checkDeath(`你倒在了【${e.name}】的襲擊之下……`)) return;
+        if (checkDeath("你倒在了【" + e.name + "】的襲擊之下……")) return;
         const badges = [];
-        if (hpDmg > 0) badges.push({ cls: "hp", text: `HP -${hpDmg}` });
-        if (sanDmg > 0) badges.push({ cls: "san", text: `SAN -${sanDmg}` });
+        if (hpDmg > 0) badges.push({ cls: "hp", text: "HP -" + hpDmg });
+        if (sanDmg > 0) badges.push({ cls: "san", text: "SAN -" + sanDmg });
         if (!badges.length) badges.push({ cls: "ok", text: "無損化解" });
-        setView(IMAGES.enemy, `遭遇敵人：${e.name}`, `${e.text}${xiaNote ? "
-" + xiaNote : ""}`, badges);
+        setView(IMAGES.enemy, "遭遇敵人：" + e.name, e.text + (xiaNote ? "\n" + xiaNote : ""), badges);
         if (!consumeQueuedEventIfAny()) state.phase = "explore";
       } else if (r < enemyRate + relicRate) {
         const res = grantSingleRelic(true);
@@ -491,9 +487,8 @@
         if (!res.name) {
           setView(IMAGES.relic, "遺物探索", "你搜索了周遭的古老殘骸，但已沒有尚未發掘的新遺物。");
         } else {
-          const extraMsg = res.extra ? `
-【貪婪石像共鳴】貪婪石像的眼眸閃爍微光，引導你額外發現了【${res.extra}】！` : "";
-          setView(IMAGES.relic, `獲得遺物：【${res.name}】`, `你在深淵岩縫的殘骸中發現了【${res.name}】！${extraMsg}`, [{ cls: "ok", text: res.name }]);
+          const extraMsg = res.extra ? "\n【貪婪石像共鳴】貪婪石像的眼眸閃爍微光，引導你額外發現了【" + res.extra + "】！" : "";
+          setView(IMAGES.relic, "獲得遺物：【" + res.name + "】", "你在深淵岩縫的殘骸中發現了【" + res.name + "】！" + extraMsg, [{ cls: "ok", text: res.name }]);
         }
       } else {
         const pick = randInt(0, 2);
@@ -545,7 +540,7 @@
                   setView(IMAGES.town, "撤退至地面城鎮", "你順著繩梯平安回到地面城鎮，進入休養整補！", [{ cls: "ok", text: "無損回城" }]);
                 } else {
                   state.phase = "explore";
-                  setView(IMAGES.ladder, "繩梯攀升", `你順著前人遺留的繩梯穩步向上攀爬，順利抵達第 ${state.depth} 層（無損上升）。`);
+                  setView(IMAGES.ladder, "繩梯攀升", "你順著前人遺留的繩梯穩步向上攀爬，順利抵達第 " + state.depth + " 層（無損上升）。");
                 }
               }},
               { title: "留在原層繼續探索", sub: "不攀爬，繼續留守", img: IMAGES.descend, action: () => {
@@ -557,7 +552,6 @@
         }
       }
 
-      // 額外壓縮術靈感（85% 機率）
       if (state.phase === "explore" && state.hasCompression && state.san <= Math.floor(state.maxSan * 0.7) && state.ammo < 12 && Math.random() < 0.85) {
         queueAmmoCraftEvent(false);
         consumeQueuedEventIfAny();
@@ -578,15 +572,15 @@
       let roll = randInt(1, 10);
       if (hasRelic("翡翠刻紋殘片")) { roll -= 2; addLog("翡翠刻紋殘片", "翡翠刻紋殘片散發微光，穩定了你的心神（SAN 檢定擲骰 -2）。"); }
       const guideBonus = Math.floor(state.relics.length / 2);
-      if (hasRelic("先驅者手札") && guideBonus > 0) { roll -= guideBonus; addLog("先驅者手札", `翻閱先驅者手札的經驗記錄，下潛 SAN 檢定擲骰額外 -${guideBonus}。`); }
+      if (hasRelic("先驅者手札") && guideBonus > 0) { roll -= guideBonus; addLog("先驅者手札", "翻閱先驅者手札的經驗記錄，下潛 SAN 檢定擲骰額外 -" + guideBonus + "。"); }
       if (state.xia && state.xia.state === "white") roll -= 1;
 
       state.depth = nextDepth;
       if (roll < state.san) {
         state.san -= 1;
-        let香 = "";
-        if (hasRelic("凝神線香")) { state.hp = Math.min(state.maxHp, state.hp + 1); 香 = "凝神線香散發清幽香氣，撫平了疲憊（HP +1）。"; }
-        addLog(`下潛至第 ${state.depth} 層`, `【下潛至第 ${state.depth} 層】SAN 檢定成功（擲骰 ${roll} < 目前 SAN）：精神僅受輕微干擾，SAN -1。${香}`);
+        let incenseMsg = "";
+        if (hasRelic("凝神線香")) { state.hp = Math.min(state.maxHp, state.hp + 1); incenseMsg = "凝神線香散發清幽香氣，撫平了疲憊（HP +1）。"; }
+        addLog("下潛至第 " + state.depth + " 層", "【下潛至第 " + state.depth + " 層】SAN 檢定成功（擲骰 " + roll + " < 目前 SAN）：精神僅受輕微干擾，SAN -1。" + incenseMsg);
       } else {
         let loss = nextDepth >= 8 ? randInt(1, 3) + 3 : randInt(1, 6);
         if (hasRelic("共鳴骨笛") && loss > 4) { loss = 4; addLog("共鳴骨笛", "共鳴骨笛發出低沉嗚咽，緩衝了精神衝擊（SAN 損耗上限鎖定為 4）。"); }
@@ -594,9 +588,9 @@
         let xiaSync = "";
         if (nextDepth >= 5 && state.xia && state.xia.state === "white") {
           state.xia.san = Math.max(0, state.xia.san - loss);
-          xiaSync = `白色同伴希亞同樣受到深層精神侵蝕，SAN 同步 -${loss}。`;
+          xiaSync = "白色同伴希亞同樣受到深層精神侵蝕，SAN 同步 -" + loss + "。";
         }
-        addLog(`下潛至第 ${state.depth} 層`, `【下潛至第 ${state.depth} 層】SAN 檢定失敗（擲骰 ${roll} ≥ 目前 SAN）：深淵低語侵蝕心智，SAN -${loss}！${xiaSync}`);
+        addLog("下潛至第 " + state.depth + " 層", "【下潛至第 " + state.depth + " 層】SAN 檢定失敗（擲骰 " + roll + " ≥ 目前 SAN）：深淵低語侵蝕心智，SAN -" + loss + "！" + xiaSync);
       }
       if (checkDeath("心智或肉體在深淵中崩潰……")) return;
       triggerLayerEvent();
@@ -610,7 +604,7 @@
         if (state.bossDefeated) {
           state.phase = "gameover";
           const who = state.xia ? "你與希亞一同" : "你獨自一人";
-          setView(IMAGES.ending, "【隱藏結局】回歸日常？", `憑藉歸途錨石的空間折疊，${who}安然回到地面城鎮的陽光之下——表面一切如常，唯獨心底殘留著深淵底部的餘悸……`, [{ cls: "ok", text: "回歸日常？" }]);
+          setView(IMAGES.ending, "【隱藏結局】回歸日常？", "憑藉歸途錨石的空間折疊，" + who + "安然回到地面城鎮的陽光之下——表面一切如常，唯獨心底殘留著深淵底部的餘悸……", [{ cls: "ok", text: "回歸日常？" }]);
           return;
         }
         state.expedition += 1; state.phase = "town";
@@ -620,23 +614,23 @@
       const cur = state.depth;
       let dmg = cur >= 8 ? (hasRelic("餘燼提燈") ? cur * 2 - 1 : cur * 2) : (hasRelic("餘燼提燈") ? Math.max(0, cur - 1) : cur);
       if (hasRelic("餘燼提燈")) addLog("餘燼提燈", "餘燼提燈驅散了部分逆壓寒意，上升 HP 損耗已減免。");
-      let notes = [];
+      const notes = [];
       if (state.ammo > 0 && dmg > 0) {
         const used = Math.min(state.ammo, dmg); state.ammo -= used; dmg -= used;
-        notes.push(`彈藥包抵擋 ${used} 點（剩餘 ${state.ammo}/12）`);
+        notes.push("彈藥包抵擋 " + used + " 點（剩餘 " + state.ammo + "/12）");
       }
       if (state.shield > 0 && dmg > 0) {
         const blocked = Math.min(state.shield, dmg); state.shield -= blocked; dmg -= blocked;
-        notes.push(`灰燼羅盤抵擋 ${blocked} 點`);
+        notes.push("灰燼羅盤抵擋 " + blocked + " 點");
       }
       state.hp -= dmg; state.depth -= 1;
-      addLog(`撤退至第 ${state.depth} 層`, `【撤退至第 ${state.depth} 層】頂著深淵逆壓艱難攀升，承受上升負荷（HP -${dmg}${notes.length ? "；" + notes.join("、") : ""}）。`);
+      addLog("撤退至第 " + state.depth + " 層", "【撤退至第 " + state.depth + " 層】頂著深淵逆壓艱難攀升，承受上升負荷（HP -" + dmg + (notes.length ? "；" + notes.join("、") : "") + "）。");
       if (checkDeath("上升逆壓撕裂了你的軀體")) return;
       if (state.depth === 0) {
         if (state.bossDefeated) {
           state.phase = "gameover";
           const who = state.xia ? "你與希亞一同" : "你獨自一人拖著傷痕累累的身軀";
-          setView(IMAGES.ending, "【隱藏結局】回歸日常？", `${who}熬過了深淵的雙倍逆壓，重新踏上了地面城鎮的陽光之下——一切彷彿恢復了平靜，但深淵的陰影真的徹底結束了嗎？`, [{ cls: "ok", text: "回歸日常？" }]);
+          setView(IMAGES.ending, "【隱藏結局】回歸日常？", who + "熬過了深淵的雙倍逆壓，重新踏上了地面城鎮的陽光之下——一切彷彿恢復了平靜，但深淵的陰影真的徹底結束了嗎？", [{ cls: "ok", text: "回歸日常？" }]);
           return;
         }
         state.hp = state.maxHp; state.san = state.maxSan; state.shield = 0;
@@ -650,30 +644,29 @@
 
     function doBossRound() {
       const lines = [];
-      const nonAmmoIdx = state.relics.findIndex((r) => r !== "彈藥包");
+      const candidates = state.relics.map((r, i) => ({ r, i })).filter((x) => x.r !== "彈藥包");
       let burnedRelic = null;
-      if (nonAmmoIdx !== -1) {
-        const candidates = state.relics.map((r, i) => ({ r, i })).filter((x) => x.r !== "彈藥包");
+      if (candidates.length) {
         const pick = candidates[randInt(0, candidates.length - 1)];
         burnedRelic = pick.r;
         state.relics.splice(pick.i, 1);
         const dmg = randInt(1, 3);
         state.bossHp = Math.max(0, state.bossHp - dmg);
-        lines.push(`你引爆了【${burnedRelic}】的殘餘靈力轟向深淵之主，造成 ${dmg} 點傷害！`);
+        lines.push("你引爆了【" + burnedRelic + "】的殘餘靈力轟向深淵之主，造成 " + dmg + " 點傷害！");
       } else {
         lines.push("你已無可引爆的常規遺物，本回合主角未造成傷害。");
       }
       if (state.bossHp > 0 && state.xia && state.xia.hp > 0) {
         const xDmg = randInt(1, 3);
         state.bossHp = Math.max(0, state.bossHp - xDmg);
-        lines.push(`希亞發動攻擊，對深淵之主造成 ${xDmg} 點傷害！`);
+        lines.push("希亞發動攻擊，對深淵之主造成 " + xDmg + " 點傷害！");
       }
       if (state.bossHp > 0) {
         const bDmg = randInt(1, 3);
         const targetXia = state.xia && state.xia.hp > 0 && Math.random() < 0.5;
         if (targetXia) {
           state.xia.hp = Math.max(0, state.xia.hp - bDmg);
-          lines.push(`深淵之主鎖定希亞，造成 ${bDmg} 點 HP 傷害！`);
+          lines.push("深淵之主鎖定希亞，造成 " + bDmg + " 點 HP 傷害！");
           if (state.xia.hp <= 0) {
             state.xia = null; state.xiaDied = true;
             lines.push("希亞在深淵之主的攻擊下陣亡！");
@@ -683,10 +676,10 @@
           if (burnedRelic && Math.random() < 0.35) {
             const refDmg = randInt(1, 3);
             state.bossHp = Math.max(0, state.bossHp - refDmg);
-            lines.push(`深淵之主的攻擊擊中了【${burnedRelic}】！該遺物抵擋了本次傷害並當場損毀，同時反彈了 ${refDmg} 點傷害！`);
+            lines.push("深淵之主的攻擊擊中了【" + burnedRelic + "】！該遺物抵擋了本次傷害並當場損毀，同時反彈了 " + refDmg + " 點傷害！");
           } else {
             state.hp -= bDmg;
-            lines.push(`深淵之主鎖定主角，造成 ${bDmg} 點 HP 傷害！`);
+            lines.push("深淵之主鎖定主角，造成 " + bDmg + " 點 HP 傷害！");
           }
         }
       }
@@ -697,8 +690,7 @@
         setView(IMAGES.ending, "終局抉擇：深淵王座之前", "隨著最後一擊落下，盤踞在深淵最底層的巨影徹底崩解消散！無主的深淵王座在黑暗盡頭靜靜顯現……", [{ cls: "ok", text: "擊敗深淵之主" }]);
         return;
       }
-      setView(IMAGES.boss, `決戰深淵之主（剩餘 HP ${state.bossHp}/20）`, lines.join("
-"), [{ cls: "hp", text: `BOSS HP ${state.bossHp}/20` }]);
+      setView(IMAGES.boss, "決戰深淵之主（剩餘 HP " + state.bossHp + "/20）", lines.join("\n"), [{ cls: "hp", text: "BOSS HP " + state.bossHp + "/20" }]);
     }
 
     function getChoices() {
@@ -775,14 +767,14 @@
       const flute = hasRelic("共鳴骨笛") ? "，骨笛上限 4" : "";
       const downSub = nextD === 8 && state.xia
         ? "進入隱藏第 8 層挑戰深淵之主（HP 20）"
-        : `SAN 檢定：過檢定 -1 SAN｜失敗 ${deep ? "-1d3+3" : "-1d6"} SAN${flute}`;
-      const actions = [{ title: nextD === 8 && state.xia ? "踏入隱藏第 8 層" : `繼續向下潛入第 ${nextD} 層`, sub: downSub, img: nextD === 8 && state.xia ? IMAGES.boss : IMAGES.descend, onClick: () => { doDescend(); render(); } }];
+        : "SAN 檢定：過檢定 -1 SAN｜失敗 " + (deep ? "-1d3+3" : "-1d6") + " SAN" + flute;
+      const actions = [{ title: nextD === 8 && state.xia ? "踏入隱藏第 8 層" : "繼續向下潛入第 " + nextD + " 層", sub: downSub, img: nextD === 8 && state.xia ? IMAGES.boss : IMAGES.descend, onClick: () => { doDescend(); render(); } }];
 
       const cur = state.depth;
       const estDmg = cur >= 8 ? (hasRelic("餘燼提燈") ? cur * 2 - 1 : cur * 2) : (hasRelic("餘燼提燈") ? Math.max(0, cur - 1) : cur);
       actions.push({
-        title: cur === 1 ? "向上返回地面城鎮" : `向上返回第 ${cur - 1} 層`,
-        sub: `承受上升負荷：預計扣除 ${estDmg} 點 HP${state.ammo > 0 ? `（彈藥包 ${state.ammo}/12）` : ""}`,
+        title: cur === 1 ? "向上返回地面城鎮" : "向上返回第 " + (cur - 1) + " 層",
+        sub: "承受上升負荷：預計扣除 " + estDmg + " 點 HP" + (state.ammo > 0 ? "（彈藥包 " + state.ammo + "/12）" : ""),
         img: IMAGES.retreat,
         onClick: () => { doAscend(false); render(); }
       });
@@ -804,26 +796,26 @@
       badgeWrap.innerHTML = "";
       (v.badges || []).forEach((b) => {
         const span = document.createElement("span");
-        span.className = `badge ${b.cls || ""}`;
+        span.className = "badge " + (b.cls || "");
         span.textContent = b.text;
         badgeWrap.appendChild(span);
       });
 
-      $("depth-label").textContent = state.depth === 0 ? "地面城鎮（第 0 層）" : `第 ${state.depth} 層｜深淵層級`;
+      $("depth-label").textContent = state.depth === 0 ? "地面城鎮（第 0 層）" : "第 " + state.depth + " 層｜深淵層級";
       $("mode-label").textContent = state.mode === "easy" ? "簡單模式" : "標準模式";
-      $("expedition-label").textContent = `第 ${state.expedition} 趟遠征`;
-      $("hp-text").textContent = `${state.hp} / ${state.maxHp}${state.shield > 0 ? ` (+${state.shield}盾)` : ""}`;
-      $("san-text").textContent = `${state.san} / ${state.maxSan}`;
-      $("hp-bar").style.width = `${Math.max(0, Math.min(100, (state.hp / state.maxHp) * 100))}%`;
-      $("san-bar").style.width = `${Math.max(0, Math.min(100, (state.san / state.maxSan) * 100))}%`;
+      $("expedition-label").textContent = "第 " + state.expedition + " 趟遠征";
+      $("hp-text").textContent = state.hp + " / " + state.maxHp + (state.shield > 0 ? " (+" + state.shield + "盾)" : "");
+      $("san-text").textContent = state.san + " / " + state.maxSan;
+      $("hp-bar").style.width = Math.max(0, Math.min(100, (state.hp / state.maxHp) * 100)) + "%";
+      $("san-bar").style.width = Math.max(0, Math.min(100, (state.san / state.maxSan) * 100)) + "%";
 
       const compBox = $("companion-box");
       if (state.xia) {
         compBox.style.display = "flex";
-        compBox.className = `companion-bar ${state.xia.state === "black" ? "black" : ""}`;
+        compBox.className = "companion-bar " + (state.xia.state === "black" ? "black" : "");
         compBox.innerHTML = state.xia.state === "white"
-          ? `<strong>同伴：純白希亞</strong> <span style="color:#ff8e8e">HP ${state.xia.hp}/${state.xia.maxHp}</span> <span style="color:#7cd1ff">SAN ${state.xia.san}/${state.xia.maxSan}</span>`
-          : `<strong>同伴：漆黑希亞</strong> <span style="color:#ff8e8e">HP ${state.xia.hp}/${state.xia.maxHp}</span> <span>SAN 0（免疫崩潰）</span>`;
+          ? '<strong>同伴：純白希亞</strong> <span style="color:#ff8e8e">HP ' + state.xia.hp + '/' + state.xia.maxHp + '</span> <span style="color:#7cd1ff">SAN ' + state.xia.san + '/' + state.xia.maxSan + '</span>'
+          : '<strong>同伴：漆黑希亞</strong> <span style="color:#ff8e8e">HP ' + state.xia.hp + '/' + state.xia.maxHp + '</span> <span>SAN 0（免疫崩潰）</span>';
       } else {
         compBox.style.display = "none";
       }
@@ -833,13 +825,13 @@
       getChoices().forEach((c) => {
         const btn = document.createElement("button");
         btn.type = "button"; btn.className = "choice-btn";
-        btn.innerHTML = `<img class="choice-thumb" src="${c.img}" alt="${c.title}" /><div><div class="choice-title">${c.title}</div><div class="choice-sub">${c.sub}</div></div>`;
+        btn.innerHTML = '<img class="choice-thumb" src="' + c.img + '" alt="' + c.title + '" /><div><div class="choice-title">' + c.title + '</div><div class="choice-sub">' + c.sub + '</div></div>';
         btn.addEventListener("click", c.onClick);
         choicesWrap.appendChild(btn);
       });
 
       const relicItems = [...state.relics];
-      if (state.ammo > 0) relicItems.push(`彈藥包 (${state.ammo}/12)`);
+      if (state.ammo > 0) relicItems.push("彈藥包 (" + state.ammo + "/12)");
       $("relic-text").textContent = relicItems.length ? relicItems.join("、") : "無";
       $("log-count").textContent = state.logs.length;
     }
@@ -847,8 +839,8 @@
     function openLogDrawer() {
       const list = $("log-list");
       list.innerHTML = state.logs.length
-        ? state.logs.map((e, i) => `<div class="log-item"><div class="log-meta">#${i + 1} · ${e.tag} · ${e.title}</div><div>${e.detail}</div></div>`).join("")
-        : `<div class="log-item">尚無冒險紀錄。</div>`;
+        ? state.logs.map((e, i) => '<div class="log-item"><div class="log-meta">#' + (i + 1) + ' · ' + e.tag + ' · ' + e.title + '</div><div>' + e.detail + '</div></div>').join("")
+        : '<div class="log-item">尚無冒險紀錄。</div>';
       $("log-drawer").classList.add("open");
     }
 
@@ -857,8 +849,7 @@
     $("close-log-btn").addEventListener("click", () => $("log-drawer").classList.remove("open"));
     $("log-drawer").addEventListener("click", (e) => { if (e.target === $("log-drawer")) $("log-drawer").classList.remove("open"); });
     $("copy-log-btn").addEventListener("click", async () => {
-      const text = state.logs.map((l, i) => `[#${i + 1} ${l.tag}] ${l.title}：${l.detail}`).join("
-");
+      const text = state.logs.map((l, i) => "[#" + (i + 1) + " " + l.tag + "] " + l.title + "：" + l.detail).join("\n");
       if (text) await navigator.clipboard?.writeText(text);
     });
 
