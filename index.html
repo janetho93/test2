@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
-  <title>深淵探索 — ABYSS EXPEDITION (完整版 V5)</title>
+  <title>深淵探索 — ABYSS EXPEDITION (完整版 V6)</title>
   <style>
     :root {
       --bg: #0c1017;
@@ -139,7 +139,7 @@
     <header class="topbar">
       <div>
         <div class="brand-title">深淵探索</div>
-        <div class="brand-sub">ABYSS EXPEDITION · COMPLETE RULES (V5)</div>
+        <div class="brand-sub">ABYSS EXPEDITION · COMPLETE RULES (V6)</div>
       </div>
       <div class="menu-wrap">
         <button class="btn" id="more-menu-btn" type="button" aria-haspopup="menu" aria-expanded="false">...</button>
@@ -225,7 +225,7 @@
   </div>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <script>
-    const SAVE_KEY = "abyss_expedition_save_v5";
+    const SAVE_KEY = "abyss_expedition_save_v6";
 
     function makeArt(title, sub, c1, c2) {
       const svg =
@@ -259,20 +259,29 @@
 
     const DRIVE_THUMB_MAP = {
       town: "https://drive.google.com/thumbnail?id=1x5BFa4NInlrjKpkzeK4BVkrbuMpp8SNl&sz=w1600",
+      descend: "https://drive.google.com/thumbnail?id=1Sj2XXPDB64zLfoR4hwNrahWJy8wJ9-4A&sz=w1600",
+      retreat: "https://drive.google.com/thumbnail?id=1c9Yb-zxHtMhK2tH2N23m3Pfim0PXuOov&sz=w1600",
+      enemy: "https://drive.google.com/thumbnail?id=1zB5a5rGIrdTR7RALU59_gEwWWJNzY6me&sz=w1600",
+      relic: "https://drive.google.com/thumbnail?id=1VlNaeCMGryZvWerCNrkGFHgUvo4HIr8L&sz=w1600",
+      altar: "https://drive.google.com/thumbnail?id=1c7OUeCZdOASvbw140zjV_rWaqrigMdqS&sz=w1600",
+      bell: "https://drive.google.com/thumbnail?id=1LTI8Xn2fFRlAhOYfLeamkZtCWVD0biLl&sz=w1600",
+      ladder: "https://drive.google.com/thumbnail?id=1Rrjo1PZ2wkRQOgvbxCqJXc3QZi269B7I&sz=w1600",
+      compression: "https://drive.google.com/thumbnail?id=1QUT5mgghaszHhq3n8IdEXKHhoOiwuBXz&sz=w1600",
       xiaWhite: "https://drive.google.com/thumbnail?id=1IMo2XJ6LdK7VNzzWTxiURAk0SApqvDFP&sz=w1600",
       xiaAvatar: ""
     };
 
     const IMAGES = {
+
       town: DRIVE_THUMB_MAP.town || FALLBACK_IMAGES.town,
-      descend: FALLBACK_IMAGES.descend,
-      retreat: FALLBACK_IMAGES.retreat,
-      enemy: FALLBACK_IMAGES.enemy,
-      relic: FALLBACK_IMAGES.relic,
-      altar: FALLBACK_IMAGES.altar,
-      bell: FALLBACK_IMAGES.bell,
-      ladder: FALLBACK_IMAGES.ladder,
-      compression: FALLBACK_IMAGES.compression,
+      descend: DRIVE_THUMB_MAP.descend || FALLBACK_IMAGES.descend,
+      retreat: DRIVE_THUMB_MAP.retreat || FALLBACK_IMAGES.retreat,
+      enemy: DRIVE_THUMB_MAP.enemy || FALLBACK_IMAGES.enemy,
+      relic: DRIVE_THUMB_MAP.relic || FALLBACK_IMAGES.relic,
+      altar: DRIVE_THUMB_MAP.altar || FALLBACK_IMAGES.altar,
+      bell: DRIVE_THUMB_MAP.bell || FALLBACK_IMAGES.bell,
+      ladder: DRIVE_THUMB_MAP.ladder || FALLBACK_IMAGES.ladder,
+      compression: DRIVE_THUMB_MAP.compression || FALLBACK_IMAGES.compression,
       xiaWhite: DRIVE_THUMB_MAP.xiaWhite || FALLBACK_IMAGES.xiaWhite,
       xiaBlack: FALLBACK_IMAGES.xiaBlack,
       xiaAvatar: DRIVE_THUMB_MAP.xiaAvatar || FALLBACK_IMAGES.xiaAvatar,
