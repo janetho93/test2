@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
-  <title>深淵探索 — ABYSS EXPEDITION (無劇透版 V7.3)</title>
+  <title>深淵探索 — ABYSS EXPEDITION (無劇透版 V7.4)</title>
   <style>
     :root {
       --bg: #0c1017; --panel: #141a24; --panel-2: #1a2230; --card: #1e2738;
@@ -97,7 +97,7 @@
     <header class="topbar">
       <div>
         <div class="brand-title">深淵探索</div>
-        <div class="brand-sub">ABYSS EXPEDITION · NO SPOILER (V7.3)</div>
+        <div class="brand-sub">ABYSS EXPEDITION · NO SPOILER (V7.4)</div>
       </div>
       <div class="menu-wrap">
         <button class="btn" id="more-menu-btn" type="button" aria-haspopup="menu" aria-expanded="false">...</button>
@@ -183,7 +183,7 @@
   </div>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <script>
-    const SAVE_KEY = "abyss_expedition_save_v7_3";
+    const SAVE_KEY = "abyss_expedition_save_v7_4";
     function makeArt(title, sub, c1, c2) {
       const svg =
         '<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360" viewBox="0 0 640 360">' +
@@ -801,7 +801,9 @@
       const compBox = $("companion-box");
       if (state.xia) {
         compBox.style.display = "flex"; compBox.className = "companion-btn " + (state.xia.state === "black" ? "black" : "");
-        compBox.innerHTML = '<img class="companion-avatar" id="comp-avatar" alt="希亞" referrerpolicy="no-referrer" decoding="async" /><strong>同伴：' + (state.xia.state === "white" ? "純白希亞" : "漆黑希亞") + '</strong>';
+        compBox.innerHTML = state.xia.state === "white"
+          ? '<img class="companion-avatar" id="comp-avatar" alt="純白希亞" referrerpolicy="no-referrer" decoding="async" /><strong>同伴：純白希亞</strong> <span style="color:#ff8e8e">HP ' + state.xia.hp + '/' + state.xia.maxHp + '</span> <span style="color:#7cd1ff">SAN ' + state.xia.san + '/' + state.xia.maxSan + '</span>'
+          : '<img class="companion-avatar" id="comp-avatar" alt="漆黑希亞" referrerpolicy="no-referrer" decoding="async" /><strong>同伴：漆黑希亞</strong> <span style="color:#ff8e8e">HP ' + state.xia.hp + '/' + state.xia.maxHp + '</span> <span>SAN 0（免疫崩潰）</span>';
         attachImgFallback($("comp-avatar"), IMAGES.xiaAvatar, FALLBACK_IMAGES.xiaAvatar);
       } else compBox.style.display = "none";
       const choicesWrap = $("choices"); choicesWrap.innerHTML = "";
