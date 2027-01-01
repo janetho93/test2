@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
-  <title>深淵探索 — ABYSS EXPEDITION (無劇透版 V7.5)</title>
+  <title>深淵探索 — ABYSS EXPEDITION (無劇透版 V7.6)</title>
   <style>
     :root {
       --bg: #0c1017; --panel: #141a24; --panel-2: #1a2230; --card: #1e2738;
@@ -97,7 +97,7 @@
     <header class="topbar">
       <div>
         <div class="brand-title">深淵探索</div>
-        <div class="brand-sub">ABYSS EXPEDITION · NO SPOILER (V7.5)</div>
+        <div class="brand-sub">ABYSS EXPEDITION · NO SPOILER (V7.6)</div>
       </div>
       <div class="menu-wrap">
         <button class="btn" id="more-menu-btn" type="button" aria-haspopup="menu" aria-expanded="false">...</button>
@@ -183,7 +183,7 @@
   </div>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <script>
-    const SAVE_KEY = "abyss_expedition_save_v7_5";
+    const SAVE_KEY = "abyss_expedition_save_v7_6";
     function makeArt(title, sub, c1, c2) {
       const svg =
         '<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360" viewBox="0 0 640 360">' +
@@ -245,13 +245,13 @@
       { name: "翡翠刻紋殘片", desc: "每次下潛時，SAN 檢定擲骰值 -2。", uses: null },
       { name: "共鳴骨笛", desc: "下潛 SAN 檢定失敗時，單次扣除的 SAN 上限為 4 點。", uses: null },
       { name: "捕夢網殘環", desc: "遭遇敵人時，受到的 SAN 傷害減半（無條件捨去）。", uses: null },
-      { name: "先驅者手札", desc: "每次下潛時，SAN 檢定擲骰值額外降低 floor(持有遺物數 / 2)。", uses: null },
+      { name: "先驅者手札", desc: "每次下潛時，每持有 2 件遺物，SAN 檢定擲骰值額外 -1（無條件捨去）。", uses: null },
       { name: "凝神線香", desc: "下潛 SAN 檢定成功時，回復 1 點 HP（不超過上限）。", uses: null },
       { name: "凝血聖瓶", desc: "每次拾取新遺物（不含本道具）或觸發特殊事件時，回復 2 點 HP（不超過上限）。", uses: null },
-      { name: "餘燼提燈", desc: "向上撤退承受上升負荷時，HP 傷害減免 1 點（最低 0 點）。", uses: null },
+      { name: "餘燼提燈", desc: "向上撤退承受上升負荷時，HP 傷害 -1（最低 0 點）。", uses: null },
       { name: "灰燼羅盤", desc: "從地面出發進入第 1 層時，獲得 2 點護盾。", uses: null },
       { name: "歸途錨石", desc: "主動啟動後立即返回地面城鎮（第 0 層），免除上升負荷並回復 HP/SAN 至上限；消耗後移除（限 1 次）。", uses: "限 1 次" },
-      { name: "深淵鐵靴", desc: "遭遇敵人時，免疫物理 HP 傷害（0 點）。", uses: null },
+      { name: "深淵鐵靴", desc: "遭遇敵人時，受到的物理 HP 傷害降為 0 點。", uses: null },
       { name: "貪婪石像", desc: "拾取遺物時，有 20% 機率額外獲得 1 件未持有遺物（不連鎖觸發）。", uses: null },
       { name: "潮汐懷錶", desc: "HP 或 SAN 歸零瀕死時自動碎裂並移除，將歸零項鎖定為 2 點（限 1 次）。", uses: "限 1 次" }
     ];
@@ -435,7 +435,7 @@
       const name = isWhite ? "純白希亞" : "漆黑希亞";
       const sanText = isWhite ? (state.xia.san + " / " + state.xia.maxSan) : "0（免疫崩潰）";
       const funcText = isWhite
-        ? "同行時下潛 SAN 檢定擲骰 -1；遭遇物理傷害時可代為承擔（致命傷可能觸發犧牲）。"
+        ? "同行時，每次下潛 SAN 檢定擲骰值 -1；遭遇物理傷害時可代為承擔（致命傷可能觸發犧牲）。"
         : "受深淵侵蝕支配的同伴，SAN 固定為 0 免疫崩潰；可代為承擔傷害並於第 8 層協戰深淵之主。";
       $("detail-modal-title").textContent = "同伴詳情";
       $("detail-modal-body").innerHTML =
