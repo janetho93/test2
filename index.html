@@ -20,10 +20,13 @@
     .btn { cursor: pointer; border: 1px solid var(--border); background: var(--panel-2); color: var(--text); border-radius: 10px; padding: 8px 12px; font-size: 13px; font-weight: 600; }
     .btn:hover { border-color: var(--accent); background: var(--card); }
     .btn-sm { padding: 5px 10px; font-size: 12px; }
-    .menu-popover { position: absolute; right: 0; top: calc(100% + 6px); min-width: 196px; background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 6px; display: none; flex-direction: column; gap: 4px; z-index: 90; box-shadow: 0 10px 24px rgba(0,0,0,.45); }
+    .btn-danger { border-color: rgba(224,90,90,.55); color: #ff9c9c; background: rgba(224,90,90,.12); }
+    .btn-danger:hover { border-color: #ff8e8e; background: rgba(224,90,90,.22); }
+    .menu-popover { position: absolute; right: 0; top: calc(100% + 6px); min-width: 212px; background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 6px; display: none; flex-direction: column; gap: 4px; z-index: 90; box-shadow: 0 10px 24px rgba(0,0,0,.45); }
     .menu-popover.open { display: flex; }
     .menu-item { cursor: pointer; border: none; background: transparent; color: var(--text); text-align: left; padding: 9px 11px; border-radius: 8px; font-size: 13px; font-weight: 600; }
     .menu-item:hover:not(:disabled) { background: var(--panel-2); color: var(--accent); }
+    .menu-item.danger:hover:not(:disabled) { background: rgba(224,90,90,.16); color: #ff9c9c; }
     .menu-item:disabled { opacity: .45; cursor: not-allowed; }
     .menu-divider { height: 1px; background: var(--border); margin: 2px 4px; }
     .toast { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); background: var(--panel-2); color: var(--text); border: 1px solid var(--accent); border-radius: 999px; padding: 8px 14px; font-size: 12px; font-weight: 600; opacity: 0; pointer-events: none; transition: opacity .2s ease; z-index: 200; }
@@ -79,13 +82,27 @@
     .log-meta { font-size: 11px; color: var(--muted); margin-bottom: 2px; }
     .modal-backdrop { position: fixed; inset: 0; background: rgba(4,7,12,.74); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 150; }
     .modal-backdrop.open { display: flex; }
-    .modal-card { width: min(460px, 100%); background: var(--panel); border: 1px solid var(--border); border-radius: 14px; overflow: hidden; display: grid; }
+    .modal-card { width: min(520px, 100%); max-height: 84vh; background: var(--panel); border: 1px solid var(--border); border-radius: 14px; overflow: hidden; display: flex; flex-direction: column; }
     .modal-head { display: flex; align-items: center; justify-content: space-between; padding: 12px 16px; border-bottom: 1px solid var(--border); }
-    .modal-body { padding: 16px; display: grid; gap: 12px; font-size: 14px; }
+    .modal-body { padding: 16px; overflow-y: auto; display: grid; gap: 12px; font-size: 14px; }
     .modal-avatar-row { display: flex; align-items: center; gap: 12px; }
     .modal-avatar { width: 64px; height: 64px; border-radius: 12px; object-fit: cover; border: 1px solid var(--border); background: #0f1520; flex-shrink: 0; }
     .modal-stats { display: flex; flex-wrap: wrap; gap: 8px; font-size: 12px; font-weight: 700; }
     .modal-desc { color: #d7e0ee; line-height: 1.6; white-space: pre-line; }
+    .codex-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 10px; }
+    .codex-card { background: var(--panel-2); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; display: grid; }
+    .codex-card.locked { opacity: .68; }
+    .codex-img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; background: #0f1520; display: block; }
+    .codex-img.locked-img { filter: grayscale(1) brightness(.45); }
+    .codex-body { padding: 10px; display: grid; gap: 4px; }
+    .codex-title { font-size: 13px; font-weight: 800; color: #f3f7ff; }
+    .codex-sub { font-size: 11px; color: var(--muted); }
+    .lb-row { display: grid; grid-template-columns: 44px 1fr auto; gap: 10px; align-items: center; padding: 10px 12px; border-radius: 10px; background: var(--panel-2); border: 1px solid var(--border); }
+    .lb-rank { font-size: 15px; font-weight: 800; color: var(--accent); text-align: center; }
+    .lb-main { display: grid; gap: 2px; }
+    .lb-title { font-size: 13px; font-weight: 700; color: #f3f7ff; }
+    .lb-meta { font-size: 11px; color: var(--muted); }
+    .lb-score { font-size: 12px; font-weight: 700; color: #72e2b0; text-align: right; }
   </style>
 </head>
 <body>
@@ -103,6 +120,11 @@
           <div class="menu-divider"></div>
           <button class="menu-item" id="menu-save" type="button" role="menuitem">存檔</button>
           <button class="menu-item" id="menu-load" type="button" role="menuitem">讀檔</button>
+          <div class="menu-divider"></div>
+          <button class="menu-item" id="menu-codex" type="button" role="menuitem">結局圖鑑</button>
+          <button class="menu-item" id="menu-leaderboard" type="button" role="menuitem">挑戰紀錄</button>
+          <div class="menu-divider"></div>
+          <button class="menu-item danger" id="menu-clear-all" type="button" role="menuitem">清除所有紀錄</button>
         </div>
       </div>
     </header>
@@ -180,6 +202,9 @@
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <script>
     const SAVE_KEY = "abyss_expedition_save_v7_9";
+    const CODEX_KEY = "abyss_expedition_codex_v7_9";
+    const LEADERBOARD_KEY = "abyss_expedition_leaderboard_v7_9";
+
     function makeArt(title, sub, c1, c2) {
       const svg =
         '<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360" viewBox="0 0 640 360">' +
@@ -192,6 +217,7 @@
         '</svg>';
       return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
     }
+
     const FALLBACK_IMAGES = {
       town: makeArt("地面城鎮基地", "SURFACE OUTPOST", "#1a2940", "#0e1522"),
       descend: makeArt("向下潛入深淵", "DESCEND INTO THE ABYSS", "#15253b", "#0b111c"),
@@ -208,6 +234,7 @@
       boss: makeArt("隱藏第 8 層 · 深淵之主", "LORD OF THE ABYSS", "#3b151e", "#0c0d12"),
       ending: makeArt("探索終局結算", "EXPEDITION ENDING", "#1e324a", "#0d1420")
     };
+
     const DRIVE_THUMB_MAP = {
       town: "https://drive.google.com/thumbnail?id=1x5BFa4NInlrjKpkzeK4BVkrbuMpp8SNl&sz=w1600",
       descend: "https://drive.google.com/thumbnail?id=1Sj2XXPDB64zLfoR4hwNrahWJy8wJ9-4A&sz=w1600",
@@ -218,9 +245,12 @@
       bell: "https://drive.google.com/thumbnail?id=1LTI8Xn2fFRlAhOYfLeamkZtCWVD0biLl&sz=w1600",
       ladder: "https://drive.google.com/thumbnail?id=1Rrjo1PZ2wkRQOgvbxCqJXc3QZi269B7I&sz=w1600",
       compression: "https://drive.google.com/thumbnail?id=1QUT5mgghaszHhq3n8IdEXKHhoOiwuBXz&sz=w1600",
-      xiaWhite: "https://drive.google.com/thumbnail?id=1IMo2XJ6LdK7VNzzWTxiURAk0SApqvDFP&sz=w1600",
+      xiaWhite: "https://drive.google.com/thumbnail?id=12OUkLOz4oZvGieeW-IpHBoIY3b5mYAc1&sz=w1600",
+      xiaBlack: "https://drive.google.com/thumbnail?id=1sSEFFjC35ak8sm6bEbKHnk3ngXsi_TDZ&sz=w1600",
+      boss: "https://drive.google.com/thumbnail?id=1g2QEqcnUrdB3d7eP6l6Ue8qCyydyBAO4&sz=w1600",
       xiaAvatar: ""
     };
+
     const IMAGES = {
       town: DRIVE_THUMB_MAP.town || FALLBACK_IMAGES.town,
       descend: DRIVE_THUMB_MAP.descend || FALLBACK_IMAGES.descend,
@@ -232,11 +262,23 @@
       ladder: DRIVE_THUMB_MAP.ladder || FALLBACK_IMAGES.ladder,
       compression: DRIVE_THUMB_MAP.compression || FALLBACK_IMAGES.compression,
       xiaWhite: DRIVE_THUMB_MAP.xiaWhite || FALLBACK_IMAGES.xiaWhite,
-      xiaBlack: FALLBACK_IMAGES.xiaBlack,
+      xiaBlack: DRIVE_THUMB_MAP.xiaBlack || FALLBACK_IMAGES.xiaBlack,
       xiaAvatar: DRIVE_THUMB_MAP.xiaAvatar || FALLBACK_IMAGES.xiaAvatar,
-      boss: FALLBACK_IMAGES.boss,
+      boss: DRIVE_THUMB_MAP.boss || FALLBACK_IMAGES.boss,
       ending: FALLBACK_IMAGES.ending
     };
+
+    const ENDING_CATALOG = [
+      { id: "normal_dawn", title: "【第 7 層獨自通關】常規結局｜深淵破曉", tag: "常規結局", img: IMAGES.ending, fallback: FALLBACK_IMAGES.ending },
+      { id: "solo_bloody", title: "【第 7 層獨自通關】孤身結局｜染血的彈藥箱", tag: "孤身結局", img: IMAGES.ending, fallback: FALLBACK_IMAGES.ending },
+      { id: "white_world", title: "【隱藏結局】純白新世界", tag: "隱藏結局", img: IMAGES.xiaWhite, fallback: FALLBACK_IMAGES.xiaWhite },
+      { id: "new_lord", title: "【隱藏結局】新深淵之主", tag: "隱藏結局", img: IMAGES.boss, fallback: FALLBACK_IMAGES.boss },
+      { id: "abyss_rhapsody", title: "【隱藏結局】深淵狂想", tag: "隱藏結局", img: IMAGES.xiaBlack, fallback: FALLBACK_IMAGES.xiaBlack },
+      { id: "eternal_stillness", title: "【隱藏結局】永恆寧靜", tag: "隱藏結局", img: IMAGES.ending, fallback: FALLBACK_IMAGES.ending },
+      { id: "return_daily", title: "【隱藏結局】回歸日常？", tag: "隱藏結局", img: IMAGES.ending, fallback: FALLBACK_IMAGES.ending },
+      { id: "no_return", title: "【隱藏結局】沒有歸途", tag: "隱藏結局", img: IMAGES.ending, fallback: FALLBACK_IMAGES.ending }
+    ];
+
     const RELIC_POOL = [
       { name: "翡翠刻紋殘片", desc: "每次下潛時，SAN 檢定擲骰值 -2。", uses: null },
       { name: "共鳴骨笛", desc: "下潛 SAN 檢定失敗時，單次扣除的 SAN 上限為 4 點。", uses: null },
@@ -251,6 +293,7 @@
       { name: "貪婪石像", desc: "拾取遺物時，有 20% 機率額外獲得 1 件未持有遺物（不連鎖觸發）。", uses: null },
       { name: "潮汐懷錶", desc: "HP 或 SAN 歸零瀕死時自動碎裂並移除，將歸零項鎖定為 2 點（限 1 次）。", uses: "限 1 次" }
     ];
+
     const ENEMIES = [
       { name: "霧語拾荒者", layers: [1, 2], hp: 0, san: 1, text: "黑霧中竄出拾荒者搶奪補給，精神受到驚嚇！" },
       { name: "石殼守衛", layers: [1, 4], hp: 2, san: 0, text: "岩壁剝落化為石殼守衛揮擊而來，你硬扛下一擊。" },
@@ -259,21 +302,82 @@
       { name: "蛇首哨兵", layers: [5, 7], hp: 3, san: 1, text: "刻滿古紋的蛇首哨兵攔住去路，沉重尾擊震傷內腑！" },
       { name: "深淵凝視者", layers: [6, 7], hp: 1, san: 3, text: "無數瞳孔在深處同時睜開，直視深淵令精神劇烈撕裂！" }
     ];
+
     const state = {
       mode: "normal", maxHp: 10, maxSan: 10, hp: 10, san: 10, shield: 0,
-      depth: 0, expedition: 1, guilt: 0, hasCompression: false, ammo: 0,
+      depth: 0, expedition: 1, steps: 0, guilt: 0, hasCompression: false, ammo: 0,
       relics: [], xia: null, xiaMet: false, xiaDied: false,
       compressionOffered: false, bossHp: 0, bossDefeated: false,
       phase: "town", pendingEvent: null, queuedEvent: null, logs: [], statLogs: [],
+      runRecorded: false,
       currentView: { img: IMAGES.town, fallback: FALLBACK_IMAGES.town, title: "地面基地整備", desc: "", badges: [] }
     };
+
     const $ = (id) => document.getElementById(id);
     const randInt = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
     const hasRelic = (name) => state.relics.includes(name);
 
+    function loadCodex() {
+      try {
+        const raw = localStorage.getItem(CODEX_KEY);
+        const arr = raw ? JSON.parse(raw) : [];
+        return Array.isArray(arr) ? arr.filter((x) => typeof x === "string") : [];
+      } catch (e) { return []; }
+    }
+
+    function saveCodex(arr) {
+      try { localStorage.setItem(CODEX_KEY, JSON.stringify([...new Set(arr)])); } catch (e) {}
+    }
+
+    function unlockEnding(endingId) {
+      const codex = loadCodex();
+      if (!codex.includes(endingId)) {
+        codex.push(endingId);
+        saveCodex(codex);
+      }
+    }
+
+    function loadLeaderboard() {
+      try {
+        const raw = localStorage.getItem(LEADERBOARD_KEY);
+        const arr = raw ? JSON.parse(raw) : [];
+        return Array.isArray(arr) ? arr : [];
+      } catch (e) { return []; }
+    }
+
+    function saveLeaderboard(arr) {
+      try { localStorage.setItem(LEADERBOARD_KEY, JSON.stringify(arr.slice(0, 5))); } catch (e) {}
+    }
+
+    function recordRunResult(outcomeTitle, endingId = null) {
+      if (endingId) unlockEnding(endingId);
+      if (state.runRecorded) return;
+      state.runRecorded = true;
+      const list = loadLeaderboard();
+      list.push({
+        maxDepth: state.depth,
+        steps: state.steps,
+        mode: state.mode === "easy" ? "簡單" : "標準",
+        outcome: outcomeTitle,
+        timestamp: Date.now()
+      });
+      list.sort((a, b) => {
+        if (b.maxDepth !== a.maxDepth) return b.maxDepth - a.maxDepth;
+        if (a.steps !== b.steps) return a.steps - b.steps;
+        return a.timestamp - b.timestamp;
+      });
+      saveLeaderboard(list.slice(0, 5));
+    }
+
+    function formatTime(ts) {
+      try {
+        return new Date(ts).toLocaleString("zh-Hant", { hour12: false });
+      } catch (e) { return ""; }
+    }
+
     function takeStatSnapshot() {
       return {
-        depth: state.depth, expedition: state.expedition, hp: state.hp, maxHp: state.maxHp,
+        depth: state.depth, expedition: state.expedition, steps: state.steps, hp: state.hp, maxHp: state.maxHp,
         san: state.san, maxSan: state.maxSan, shield: state.shield, ammo: state.ammo,
         bossHp: state.bossHp, guilt: state.guilt, hasCompression: state.hasCompression,
         xiaMet: state.xiaMet, xiaDied: state.xiaDied, compressionOffered: state.compressionOffered,
@@ -281,17 +385,20 @@
         xiaState: state.xia ? state.xia.state : "none", xiaHp: state.xia ? state.xia.hp : 0, xiaSan: state.xia ? state.xia.san : 0
       };
     }
+
     function getSnapshotString(s) {
       const xiaStr = s.xiaState === "none" ? "無" : (s.xiaState === "white" ? "純白(HP " + s.xiaHp + "/SAN " + s.xiaSan + ")" : "漆黑(HP " + s.xiaHp + "/SAN 0)");
-      return "HP " + s.hp + "/" + s.maxHp + " | SAN " + s.san + "/" + s.maxSan + " | 護盾 " + s.shield + " | 罪惡值 guilt: " + s.guilt + " | 壓縮術: " + s.hasCompression + " | 彈藥: " + s.ammo + "/12 | 希亞: " + xiaStr + " | 遇希亞: " + s.xiaMet + " | 希亞亡: " + s.xiaDied + (s.bossHp > 0 ? " | BOSS HP: " + s.bossHp : "");
+      return "步數 " + s.steps + " | HP " + s.hp + "/" + s.maxHp + " | SAN " + s.san + "/" + s.maxSan + " | 護盾 " + s.shield + " | 罪惡值 guilt: " + s.guilt + " | 壓縮術: " + s.hasCompression + " | 彈藥: " + s.ammo + "/12 | 希亞: " + xiaStr + " | 遇希亞: " + s.xiaMet + " | 希亞亡: " + s.xiaDied + (s.bossHp > 0 ? " | BOSS HP: " + s.bossHp : "");
     }
+
     function recordStatDiff(actionLabel, beforeSnap) {
       const after = takeStatSnapshot();
       const diffs = [];
       const numKeys = [
         { k: "hp", name: "HP" }, { k: "san", name: "SAN" }, { k: "shield", name: "護盾" },
-        { k: "depth", name: "層數" }, { k: "expedition", name: "遠征次數" }, { k: "ammo", name: "彈藥" },
-        { k: "bossHp", name: "BOSS HP" }, { k: "guilt", name: "罪惡值 (guilt)" }, { k: "relicsCount", name: "遺物數" }
+        { k: "depth", name: "層數" }, { k: "expedition", name: "遠征次數" }, { k: "steps", name: "步數" },
+        { k: "ammo", name: "彈藥" }, { k: "bossHp", name: "BOSS HP" }, { k: "guilt", name: "罪惡值 (guilt)" },
+        { k: "relicsCount", name: "遺物數" }
       ];
       numKeys.forEach((item) => {
         if (beforeSnap[item.k] !== after[item.k]) {
@@ -304,37 +411,44 @@
       const tag = state.depth === 0 ? "地面" : "第" + state.depth + "層";
       state.statLogs.push({ step: state.statLogs.length + 1, tag, action: actionLabel, diffs, snapshot: getSnapshotString(after) });
     }
-    function executeWithStatTracking(actionLabel, fn) {
+
+    function executeWithStatTracking(actionLabel, fn, countStep = true) {
+      if (countStep) state.steps += 1;
       const before = takeStatSnapshot();
       const res = fn();
       recordStatDiff(actionLabel, before);
       return res;
     }
+
     let toastTimer = null;
     function showToast(msg) {
       const el = $("toast"); el.textContent = msg; el.classList.add("show");
       clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove("show"), 2000);
     }
+
     function addLog(title, detail) {
       const tag = state.depth === 0 ? "地面" : "第" + state.depth + "層";
       state.logs.push({ tag, title, detail });
     }
+
     function setView(img, title, desc, badges = [], logIt = true, fallback = FALLBACK_IMAGES.ending) {
       state.currentView = { img, fallback, title, desc, badges };
       if (logIt) addLog(title, desc);
     }
+
     function attachImgFallback(imgEl, primarySrc, fallbackSrc) {
       imgEl.referrerPolicy = "no-referrer"; imgEl.decoding = "async";
       imgEl.onerror = () => { if (imgEl.src !== fallbackSrc) imgEl.src = fallbackSrc; };
       imgEl.src = primarySrc || fallbackSrc;
     }
+
     function startNewRun(mode) {
       state.mode = mode; state.maxHp = mode === "easy" ? 20 : 10; state.maxSan = mode === "easy" ? 20 : 10;
       state.hp = state.maxHp; state.san = state.maxSan; state.shield = 0; state.depth = 0; state.expedition = 1;
-      state.guilt = 0; state.hasCompression = false; state.ammo = 0; state.relics = []; state.xia = null;
+      state.steps = 0; state.guilt = 0; state.hasCompression = false; state.ammo = 0; state.relics = []; state.xia = null;
       state.xiaMet = false; state.xiaDied = false; state.compressionOffered = false; state.bossHp = 0;
       state.bossDefeated = false; state.phase = "town"; state.pendingEvent = null; state.queuedEvent = null;
-      state.logs = []; state.statLogs = [];
+      state.logs = []; state.statLogs = []; state.runRecorded = false;
       const initSnap = takeStatSnapshot();
       state.statLogs.push({
         step: 1, tag: "地面", action: "開局初始化（" + (mode === "easy" ? "簡單模式" : "標準模式") + "）",
@@ -346,31 +460,35 @@
         [{ cls: "ok", text: "上限 " + state.maxHp + "/" + state.maxSan }], true, FALLBACK_IMAGES.town);
       render();
     }
+
     function confirmAndRestart(mode) {
       const label = mode === "easy" ? "簡單模式（20/20）" : "標準模式（10/10）";
       if (state.logs.length > 1 && !window.confirm("確定要放棄目前進度，並以" + label + "重新開始嗎？")) return;
       startNewRun(mode);
       showToast("已重新開始（" + (mode === "easy" ? "簡單模式" : "標準模式") + "）");
     }
+
     function saveGame() {
       try {
         const payload = {
           savedAt: Date.now(), mode: state.mode, maxHp: state.maxHp, maxSan: state.maxSan,
           hp: state.hp, san: state.san, shield: state.shield, depth: state.depth, expedition: state.expedition,
-          guilt: state.guilt, hasCompression: state.hasCompression, ammo: state.ammo, relics: [...state.relics],
+          steps: state.steps, guilt: state.guilt, hasCompression: state.hasCompression, ammo: state.ammo, relics: [...state.relics],
           xia: state.xia ? { ...state.xia } : null, xiaMet: state.xiaMet, xiaDied: state.xiaDied,
           compressionOffered: state.compressionOffered, bossHp: state.bossHp, bossDefeated: state.bossDefeated,
-          phase: state.phase, logs: [...state.logs], statLogs: [...state.statLogs], currentView: { ...state.currentView }
+          phase: state.phase, runRecorded: state.runRecorded, logs: [...state.logs], statLogs: [...state.statLogs], currentView: { ...state.currentView }
         };
         localStorage.setItem(SAVE_KEY, JSON.stringify(payload));
         refreshMenuLoadState();
         showToast("已存檔");
       } catch (e) { showToast("存檔失敗：瀏覽器限制儲存空間"); }
     }
+
     function parseSafeNum(val, fallback, minVal = 0) {
       const n = Number(val);
       return Number.isFinite(n) ? Math.max(minVal, n) : fallback;
     }
+
     function loadGame() {
       try {
         const raw = localStorage.getItem(SAVE_KEY);
@@ -386,8 +504,9 @@
           hp: Math.min(maxHp, parseSafeNum(p.hp, maxHp, 0)),
           san: Math.min(maxSan, parseSafeNum(p.san, maxSan, 0)),
           shield: parseSafeNum(p.shield, 0, 0), depth: parseSafeNum(p.depth, 0, 0),
-          expedition: parseSafeNum(p.expedition, 1, 1), guilt: parseSafeNum(p.guilt, 0, 0),
-          hasCompression: !!p.hasCompression, ammo: Math.min(12, parseSafeNum(p.ammo, 0, 0)),
+          expedition: parseSafeNum(p.expedition, 1, 1), steps: parseSafeNum(p.steps, 0, 0),
+          guilt: parseSafeNum(p.guilt, 0, 0), hasCompression: !!p.hasCompression,
+          ammo: Math.min(12, parseSafeNum(p.ammo, 0, 0)),
           relics: Array.isArray(p.relics) ? [...p.relics] : [],
           xia: (p.xia && typeof p.xia === "object") ? {
             state: p.xia.state === "black" ? "black" : "white",
@@ -398,7 +517,7 @@
           xiaMet: !!p.xiaMet, xiaDied: !!p.xiaDied, compressionOffered: !!p.compressionOffered,
           bossHp: parseSafeNum(p.bossHp, 0, 0), bossDefeated: !!p.bossDefeated,
           phase: p.phase === "event" ? "explore" : (p.phase || "town"),
-          pendingEvent: null, queuedEvent: null,
+          runRecorded: !!p.runRecorded, pendingEvent: null, queuedEvent: null,
           logs: Array.isArray(p.logs) ? [...p.logs] : [],
           statLogs: Array.isArray(p.statLogs) ? [...p.statLogs] : [],
           currentView: p.currentView ? { ...p.currentView } : state.currentView
@@ -408,9 +527,60 @@
         showToast("已讀取存檔");
       } catch (e) { showToast("讀檔失敗：存檔資料損毀"); }
     }
+
     function refreshMenuLoadState() {
       try { $("menu-load").disabled = !localStorage.getItem(SAVE_KEY); } catch (e) { $("menu-load").disabled = true; }
     }
+
+    function openCodexModal() {
+      const unlocked = loadCodex();
+      $("detail-modal-title").textContent = "結局圖鑑（已解鎖 " + unlocked.length + " / " + ENDING_CATALOG.length + "）";
+      const cards = ENDING_CATALOG.map((item) => {
+        const isUnlocked = unlocked.includes(item.id);
+        const title = isUnlocked ? item.title : "???";
+        const sub = isUnlocked ? item.tag : "尚未解鎖";
+        const imgSrc = isUnlocked ? item.img : item.fallback;
+        return (
+          '<div class="codex-card ' + (isUnlocked ? "" : "locked") + '">' +
+          '<img class="codex-img ' + (isUnlocked ? "" : "locked-img") + '" src="' + imgSrc + '" alt="' + title + '" referrerpolicy="no-referrer" decoding="async" />' +
+          '<div class="codex-body"><div class="codex-title">' + title + '</div><div class="codex-sub">' + sub + '</div></div>' +
+          '</div>'
+        );
+      }).join("");
+      $("detail-modal-body").innerHTML = '<div class="codex-grid">' + cards + '</div>';
+      $("detail-modal").classList.add("open");
+    }
+
+    function openLeaderboardModal() {
+      const list = loadLeaderboard();
+      $("detail-modal-title").textContent = "挑戰紀錄（前 5 名）";
+      if (!list.length) {
+        $("detail-modal-body").innerHTML = '<div class="log-item">尚無通關或結算紀錄。完成一趟遠征後將自動登錄。</div>';
+      } else {
+        const rows = list.map((item, idx) => (
+          '<div class="lb-row">' +
+          '<div class="lb-rank">#' + (idx + 1) + '</div>' +
+          '<div class="lb-main"><div class="lb-title">' + item.outcome + '</div><div class="lb-meta">' + item.mode + '模式 · 總步數 ' + item.steps + ' · ' + formatTime(item.timestamp) + '</div></div>' +
+          '<div class="lb-score">最深第 ' + item.maxDepth + ' 層</div>' +
+          '</div>'
+        )).join("");
+        $("detail-modal-body").innerHTML = '<div style="display:grid;gap:8px;">' + rows + '</div>';
+      }
+      $("detail-modal").classList.add("open");
+    }
+
+    function clearAllRecords() {
+      if (!window.confirm("確定要清除所有紀錄嗎？這會一併刪除「結局圖鑑」、「挑戰紀錄」與「既有存檔（SAVE_KEY）」。")) return;
+      if (!window.confirm("再次確認：清除後無法復原，確定繼續嗎？")) return;
+      try {
+        localStorage.removeItem(CODEX_KEY);
+        localStorage.removeItem(LEADERBOARD_KEY);
+        localStorage.removeItem(SAVE_KEY);
+      } catch (e) {}
+      refreshMenuLoadState();
+      showToast("已清除所有紀錄與存檔");
+    }
+
     function openCompanionModal() {
       if (!state.xia) return;
       const isWhite = state.xia.state === "white";
@@ -429,6 +599,7 @@
       attachImgFallback($("modal-avatar-img"), IMAGES.xiaAvatar, FALLBACK_IMAGES.xiaAvatar);
       $("detail-modal").classList.add("open");
     }
+
     function openRelicModal(relicName) {
       if (relicName === "彈藥包") {
         $("detail-modal-title").textContent = "遺物／道具詳情";
@@ -449,6 +620,7 @@
         '<div class="modal-desc"><strong>功能：</strong>' + descText + '</div>';
       $("detail-modal").classList.add("open");
     }
+
     function queueAmmoCraftEvent(forcedByXiaDeath = false) {
       if (!state.hasCompression || state.ammo >= 12) return;
       state.queuedEvent = {
@@ -476,10 +648,12 @@
         ]
       };
     }
+
     function consumeQueuedEventIfAny() {
       if (state.queuedEvent) { state.pendingEvent = state.queuedEvent; state.queuedEvent = null; state.phase = "event"; return true; }
       return false;
     }
+
     function checkDeath(reason, allowWatch = true) {
       if (state.hp <= 0 || state.san <= 0) {
         if (allowWatch && hasRelic("潮汐懷錶")) {
@@ -490,12 +664,15 @@
           return false;
         }
         state.hp = Math.max(0, state.hp); state.san = Math.max(0, state.san); state.phase = "gameover";
-        const text = state.bossDefeated && state.depth === 8 ? "【隱藏結局】沒有歸途：" + reason : reason;
+        const isNoReturn = state.bossDefeated && state.depth === 8;
+        const text = isNoReturn ? "【隱藏結局】沒有歸途：" + reason : reason;
         setView(IMAGES.ending, "探索失敗", text, [{ cls: "hp", text: "探索終止" }], true, FALLBACK_IMAGES.ending);
+        recordRunResult(isNoReturn ? "【隱藏結局】沒有歸途" : "探索失敗", isNoReturn ? "no_return" : null);
         return true;
       }
       return false;
     }
+
     function grantSingleRelic(allowChain = true) {
       const unowned = RELIC_POOL.filter((item) => !hasRelic(item.name));
       if (!unowned.length) return { name: null, extra: null };
@@ -512,14 +689,17 @@
       }
       return { name: picked.name, extra: extraName };
     }
+
     function triggerLayerEvent() {
       const d = state.depth;
       if (d === 7) {
         if (!state.xia) {
           state.phase = "gameover";
-          const title = state.xiaDied ? "【第 7 層獨自通關】孤身結局｜染血的彈藥箱" : "【第 7 層獨自通關】常規結局｜深淵破曉";
+          const isSoloBloody = state.xiaDied;
+          const title = isSoloBloody ? "【第 7 層獨自通關】孤身結局｜染血的彈藥箱" : "【第 7 層獨自通關】常規結局｜深淵破曉";
           const desc = "第 " + state.expedition + " 趟遠征成功！你帶著 " + state.relics.length + " 件遺物抵達深淵第 7 層。";
           setView(IMAGES.ending, title, desc, [{ cls: "ok", text: "第 7 層通關" }], true, FALLBACK_IMAGES.ending);
+          recordRunResult(title, isSoloBloody ? "solo_bloody" : "normal_dawn");
           return;
         }
         state.phase = "explore";
@@ -660,6 +840,7 @@
         queueAmmoCraftEvent(false); consumeQueuedEventIfAny();
       }
     }
+
     function doDescend() {
       if (state.depth === 0 && hasRelic("灰燼羅盤")) state.shield = 2;
       const nextDepth = state.depth + 1;
@@ -688,6 +869,7 @@
       if (checkDeath("心智或肉體在深淵中崩潰……")) return;
       triggerLayerEvent();
     }
+
     function doAscend(useAnchor = false) {
       if (useAnchor) {
         state.relics = state.relics.filter((r) => r !== "歸途錨石");
@@ -699,6 +881,7 @@
             ? "憑藉歸途錨石的空間折疊，你與希亞一同安然回到地面城鎮的陽光之下——表面一切如常，唯獨心底殘留著深淵底部的餘悸……"
             : "憑藉歸途錨石的空間折疊，你獨自一人安然回到地面城鎮的陽光之下——表面一切如常，唯獨心底殘留著深淵底部的餘悸……";
           setView(IMAGES.ending, "【隱藏結局】回歸日常？", desc, [{ cls: "ok", text: "回歸日常？" }], true, FALLBACK_IMAGES.ending);
+          recordRunResult("【隱藏結局】回歸日常？", "return_daily");
           return;
         }
         state.expedition += 1; state.phase = "town";
@@ -719,6 +902,7 @@
             ? "你與希亞一同熬過了深淵的雙倍逆壓，重新踏上了地面城鎮的陽光之下——一切彷彿恢復了平靜，但深淵的陰影真的徹底結束了嗎？"
             : "你獨自一人拖著傷痕累累的身軀熬過了深淵的雙倍逆壓，重新踏上了地面城鎮的陽光之下——一切彷彿恢復了平靜，但深淵的陰影真的徹底結束了嗎？";
           setView(IMAGES.ending, "【隱藏結局】回歸日常？", desc, [{ cls: "ok", text: "回歸日常？" }], true, FALLBACK_IMAGES.ending);
+          recordRunResult("【隱藏結局】回歸日常？", "return_daily");
           return;
         }
         state.hp = state.maxHp; state.san = state.maxSan; state.shield = 0;
@@ -729,8 +913,8 @@
       }
       if (!state.bossDefeated) triggerLayerEvent();
     }
+
     function doBossRound() {
-      // 第 8 層 BOSS 戰：遺物抵傷與反傷皆無效（彈藥包亦無效）
       const lines = [];
       const candidates = state.relics.map((r, i) => ({ r, i })).filter((x) => x.r !== "彈藥包");
       let burnedRelic = null;
@@ -759,6 +943,7 @@
       }
       setView(IMAGES.boss, "決戰深淵之主（剩餘 HP " + state.bossHp + "/20）", lines.join("\n"), [{ cls: "hp", text: "BOSS HP " + state.bossHp + "/20" }], true, FALLBACK_IMAGES.boss);
     }
+
     function getChoices() {
       if (state.phase === "gameover") return [
         { title: "重新開始（標準模式）", sub: "HP 10 / SAN 10", img: IMAGES.town, fallback: FALLBACK_IMAGES.town, onClick: () => startNewRun("normal") },
@@ -798,6 +983,7 @@
                   true,
                   FALLBACK_IMAGES.xiaWhite
                 );
+                recordRunResult("【隱藏結局】純白新世界", "white_world");
               });
               render();
             }
@@ -827,8 +1013,9 @@
                   throneDesc,
                   [{ cls: "warn", text: "新深淵之主" }],
                   true,
-                  hasBlackXia ? FALLBACK_IMAGES.xiaBlack : FALLBACK_IMAGES.boss
+                  hasBlackXia ? IMAGES.xiaBlack : FALLBACK_IMAGES.boss
                 );
+                recordRunResult("【隱藏結局】新深淵之主", "new_lord");
               });
               render();
             }
@@ -852,6 +1039,7 @@
                   true,
                   FALLBACK_IMAGES.xiaBlack
                 );
+                recordRunResult("【隱藏結局】深淵狂想", "abyss_rhapsody");
               });
               render();
             }
@@ -875,6 +1063,7 @@
                   true,
                   FALLBACK_IMAGES.ending
                 );
+                recordRunResult("【隱藏結局】永恆寧靜", "eternal_stillness");
               });
               render();
             }
@@ -904,6 +1093,7 @@
       if (hasRelic("歸途錨石")) actions.push({ title: "啟動【歸途錨石】", sub: "立即傳送回地面城鎮", img: IMAGES.relic, fallback: FALLBACK_IMAGES.relic, onClick: () => { executeWithStatTracking("啟動歸途錨石", () => doAscend(true)); render(); } });
       return actions;
     }
+
     function render() {
       const v = state.phase === "event" && state.pendingEvent ? state.pendingEvent : state.currentView;
       attachImgFallback($("event-img"), v.img, v.fallback || FALLBACK_IMAGES.ending);
@@ -912,7 +1102,7 @@
       (v.badges || []).forEach((b) => { const span = document.createElement("span"); span.className = "badge " + (b.cls || ""); span.textContent = b.text; badgeWrap.appendChild(span); });
       $("depth-label").textContent = state.depth === 0 ? "地面城鎮（第 0 層）" : "第 " + state.depth + " 層｜深淵層級";
       $("mode-label").textContent = state.mode === "easy" ? "簡單模式" : "標準模式";
-      $("expedition-label").textContent = "第 " + state.expedition + " 趟遠征";
+      $("expedition-label").textContent = "第 " + state.expedition + " 趟遠征 · " + state.steps + " 步";
       $("hp-text").textContent = state.hp + " / " + state.maxHp + (state.shield > 0 ? " (+" + state.shield + "盾)" : "");
       $("san-text").textContent = state.san + " / " + state.maxSan;
       $("hp-bar").style.width = Math.max(0, Math.min(100, (state.hp / state.maxHp) * 100)) + "%";
@@ -944,16 +1134,19 @@
       });
       $("log-count").textContent = state.logs.length; $("stat-log-count").textContent = state.statLogs.length; refreshMenuLoadState();
     }
+
     function openLogDrawer() {
       const list = $("log-list");
       list.innerHTML = state.logs.length ? state.logs.map((e, i) => '<div class="log-item"><div class="log-meta">#' + (i + 1) + ' · ' + e.tag + ' · ' + e.title + '</div><div>' + e.detail + '</div></div>').join("") : '<div class="log-item">尚無冒險紀錄。</div>';
       $("log-drawer").classList.add("open");
     }
+
     function openStatLogDrawer() {
       const list = $("stat-log-list");
       list.innerHTML = state.statLogs.length ? state.statLogs.map((entry) => '<div class="log-item"><div class="log-meta">#' + entry.step + ' · ' + entry.tag + ' · ' + entry.action + '</div><div>快照: ' + entry.snapshot + '</div></div>').join("") : '<div class="log-item">尚無數值變化紀錄。</div>';
       $("stat-log-drawer").classList.add("open");
     }
+
     function closeMoreMenu() { $("more-menu").classList.remove("open"); $("more-menu-btn").setAttribute("aria-expanded", "false"); }
     $("more-menu-btn").addEventListener("click", (e) => { e.stopPropagation(); const open = !$("more-menu").classList.contains("open"); $("more-menu").classList.toggle("open", open); $("more-menu-btn").setAttribute("aria-expanded", String(open)); refreshMenuLoadState(); });
     document.addEventListener("click", () => closeMoreMenu());
@@ -961,6 +1154,9 @@
     $("menu-restart-easy").addEventListener("click", () => { closeMoreMenu(); confirmAndRestart("easy"); });
     $("menu-save").addEventListener("click", () => { closeMoreMenu(); saveGame(); });
     $("menu-load").addEventListener("click", () => { closeMoreMenu(); loadGame(); });
+    $("menu-codex").addEventListener("click", () => { closeMoreMenu(); openCodexModal(); });
+    $("menu-leaderboard").addEventListener("click", () => { closeMoreMenu(); openLeaderboardModal(); });
+    $("menu-clear-all").addEventListener("click", () => { closeMoreMenu(); clearAllRecords(); });
     $("companion-box").addEventListener("click", openCompanionModal);
     $("close-detail-btn").addEventListener("click", () => $("detail-modal").classList.remove("open"));
     $("detail-modal").addEventListener("click", (e) => { if (e.target === $("detail-modal")) $("detail-modal").classList.remove("open"); });
@@ -974,4 +1170,3 @@
   </script>
 </body>
 </html>
-
