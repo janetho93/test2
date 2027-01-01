@@ -104,13 +104,14 @@
     .choice-title { font-size: 14px; font-weight: 700; margin-bottom: 3px; color: #f1f5fc; }
     .choice-sub { font-size: 12px; color: var(--muted); line-height: 1.4; }
     .footer-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 12px; background: var(--panel); border: 1px solid var(--border); border-radius: 12px; font-size: 12px; color: var(--muted); }
+    .footer-buttons { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
     .relic-wrap { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; color: #cfd8e6; }
     .relic-chip {
       cursor: pointer; border: 1px solid var(--border); background: var(--panel-2); color: #e8eef7;
       border-radius: 999px; padding: 2px 9px; font-size: 12px; font-weight: 600;
     }
     .relic-chip:hover { border-color: var(--accent); color: var(--accent); }
-    .link-btn { background: none; border: none; color: var(--accent); font-size: 12px; font-weight: 600; cursor: pointer; padding: 0; }
+    .link-btn { background: none; border: none; color: var(--accent); font-size: 12px; font-weight: 600; cursor: pointer; padding: 0; text-align: right; }
     .drawer-backdrop { position: fixed; inset: 0; background: rgba(4,7,12,.72); display: none; align-items: flex-end; justify-content: center; z-index: 100; }
     .drawer-backdrop.open { display: flex; }
     .drawer { width: min(680px, 100%); max-height: 82vh; background: var(--panel); border: 1px solid var(--border); border-radius: 16px 16px 0 0; display: flex; flex-direction: column; overflow: hidden; }
@@ -118,6 +119,10 @@
     .drawer-body { padding: 14px 16px; overflow-y: auto; display: grid; gap: 8px; font-size: 13px; }
     .log-item { padding: 8px 10px; border-radius: 8px; background: var(--panel-2); border: 1px solid var(--border); color: #d7e0ee; white-space: pre-line; }
     .log-meta { font-size: 11px; color: var(--muted); margin-bottom: 2px; }
+    .stat-diff-tag { display: inline-block; padding: 1px 6px; border-radius: 4px; font-size: 11px; margin-right: 4px; margin-top: 3px; font-family: monospace; }
+    .stat-diff-tag.pos { background: rgba(63,185,132,.18); color: #72e2b0; border: 1px solid rgba(63,185,132,.35); }
+    .stat-diff-tag.neg { background: rgba(224,90,90,.18); color: #ff8e8e; border: 1px solid rgba(224,90,90,.35); }
+    .stat-diff-tag.neutral { background: rgba(147,161,184,.15); color: #cfd8e6; border: 1px solid rgba(147,161,184,.3); }
     .modal-backdrop { position: fixed; inset: 0; background: rgba(4,7,12,.74); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 150; }
     .modal-backdrop.open { display: flex; }
     .modal-card { width: min(460px, 100%); background: var(--panel); border: 1px solid var(--border); border-radius: 14px; overflow: hidden; display: grid; }
@@ -179,7 +184,10 @@
     <section class="choices" id="choices"></section>
     <footer class="footer-bar">
       <div class="relic-wrap"><span>持有遺物：</span><span id="relic-text">無</span></div>
-      <button class="link-btn" id="open-log-bottom" type="button">▾ 查看完整冒險日誌（<span id="log-count">0</span> 筆）</button>
+      <div class="footer-buttons">
+        <button class="link-btn" id="open-log-bottom" type="button">▾ 查看完整冒險日誌（<span id="log-count">0</span> 筆）</button>
+        <button class="link-btn" id="open-stat-log-bottom" type="button">▾ 查看詳細數值變化日誌（<span id="stat-log-count">0</span> 筆）</button>
+      </div>
     </footer>
   </div>
   <div class="drawer-backdrop" id="log-drawer" role="dialog" aria-modal="true" aria-labelledby="log-drawer-title">
@@ -192,6 +200,18 @@
         </div>
       </div>
       <div class="drawer-body" id="log-list"></div>
+    </div>
+  </div>
+  <div class="drawer-backdrop" id="stat-log-drawer" role="dialog" aria-modal="true" aria-labelledby="stat-log-drawer-title">
+    <div class="drawer">
+      <div class="drawer-head">
+        <strong id="stat-log-drawer-title">詳細數值變化日誌</strong>
+        <div style="display:flex;gap:8px;">
+          <button class="btn btn-sm" id="copy-stat-log-btn" type="button">複製全部</button>
+          <button class="btn btn-sm" id="close-stat-log-btn" type="button">關閉</button>
+        </div>
+      </div>
+      <div class="drawer-body" id="stat-log-list"></div>
     </div>
   </div>
   <div class="modal-backdrop" id="detail-modal" role="dialog" aria-modal="true" aria-labelledby="detail-modal-title">
@@ -244,9 +264,7 @@
     };
 
     const IMAGES = {
-
       town: DRIVE_THUMB_MAP.town || FALLBACK_IMAGES.town,
-
       descend: FALLBACK_IMAGES.descend,
       retreat: FALLBACK_IMAGES.retreat,
       enemy: FALLBACK_IMAGES.enemy,
@@ -291,13 +309,103 @@
       depth: 0, expedition: 1, guilt: 0, hasCompression: false, ammo: 0,
       relics: [], xia: null, xiaMet: false, xiaDied: false,
       compressionOffered: false, bossHp: 0, bossDefeated: false,
-      phase: "town", pendingEvent: null, queuedEvent: null, logs: [],
+      phase: "town", pendingEvent: null, queuedEvent: null, logs: [], statLogs: [],
       currentView: { img: IMAGES.town, fallback: FALLBACK_IMAGES.town, title: "地面基地整備", desc: "", badges: [] }
     };
 
     const $ = (id) => document.getElementById(id);
     const randInt = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
     const hasRelic = (name) => state.relics.includes(name);
+
+    function takeStatSnapshot() {
+      return {
+        depth: state.depth,
+        expedition: state.expedition,
+        hp: state.hp,
+        maxHp: state.maxHp,
+        san: state.san,
+        maxSan: state.maxSan,
+        shield: state.shield,
+        ammo: state.ammo,
+        bossHp: state.bossHp,
+        guilt: state.guilt,
+        hasCompression: state.hasCompression,
+        xiaMet: state.xiaMet,
+        xiaDied: state.xiaDied,
+        compressionOffered: state.compressionOffered,
+        bossDefeated: state.bossDefeated,
+        relicsCount: state.relics.length,
+        relicsList: [...state.relics],
+        xiaState: state.xia ? state.xia.state : "none",
+        xiaHp: state.xia ? state.xia.hp : 0,
+        xiaSan: state.xia ? state.xia.san : 0
+      };
+    }
+
+    function getSnapshotString(s) {
+      const xiaStr = s.xiaState === "none" ? "無" : (s.xiaState === "white" ? "純白(HP " + s.xiaHp + "/SAN " + s.xiaSan + ")" : "漆黑(HP " + s.xiaHp + "/SAN 0)");
+      return "HP " + s.hp + "/" + s.maxHp + " | SAN " + s.san + "/" + s.maxSan + " | 護盾 " + s.shield + " | 罪惡值 guilt: " + s.guilt + " | 壓縮術: " + s.hasCompression + " | 彈藥: " + s.ammo + "/12 | 希亞: " + xiaStr + " | 遇希亞: " + s.xiaMet + " | 希亞亡: " + s.xiaDied + (s.bossHp > 0 ? " | BOSS HP: " + s.bossHp : "");
+    }
+
+    function recordStatDiff(actionLabel, beforeSnap) {
+      const after = takeStatSnapshot();
+      const diffs = [];
+      const numKeys = [
+        { k: "hp", name: "HP" },
+        { k: "san", name: "SAN" },
+        { k: "shield", name: "護盾" },
+        { k: "depth", name: "層數" },
+        { k: "expedition", name: "遠征次數" },
+        { k: "ammo", name: "彈藥" },
+        { k: "bossHp", name: "BOSS HP" },
+        { k: "guilt", name: "罪惡值 (guilt)" },
+        { k: "relicsCount", name: "遺物數" }
+      ];
+      numKeys.forEach((item) => {
+        if (beforeSnap[item.k] !== after[item.k]) {
+          const delta = after[item.k] - beforeSnap[item.k];
+          const deltaStr = delta > 0 ? "+" + delta : String(delta);
+          const type = (item.k === "guilt" || item.k === "bossHp")
+            ? (delta > 0 ? "neg" : "pos")
+            : (delta > 0 ? "pos" : "neg");
+          diffs.push({ label: item.name + " " + beforeSnap[item.k] + " → " + after[item.k] + " (" + deltaStr + ")", type });
+        }
+      });
+      const boolKeys = [
+        { k: "hasCompression", name: "習得壓縮術" },
+        { k: "xiaMet", name: "已遇希亞" },
+        { k: "xiaDied", name: "希亞陣亡" },
+        { k: "compressionOffered", name: "壓縮術觸發過" },
+        { k: "bossDefeated", name: "深淵之主擊敗" }
+      ];
+      boolKeys.forEach((item) => {
+        if (beforeSnap[item.k] !== after[item.k]) {
+          diffs.push({ label: item.name + " " + beforeSnap[item.k] + " → " + after[item.k], type: "neutral" });
+        }
+      });
+      if (beforeSnap.xiaState !== after.xiaState || beforeSnap.xiaHp !== after.xiaHp || beforeSnap.xiaSan !== after.xiaSan) {
+        const bDesc = beforeSnap.xiaState === "none" ? "無" : (beforeSnap.xiaState + " HP:" + beforeSnap.xiaHp + "/SAN:" + beforeSnap.xiaSan);
+        const aDesc = after.xiaState === "none" ? "無" : (after.xiaState + " HP:" + after.xiaHp + "/SAN:" + after.xiaSan);
+        diffs.push({ label: "同伴希亞 " + bDesc + " → " + aDesc, type: "neutral" });
+      }
+      const tag = state.depth === 0 ? "地面" : "第" + state.depth + "層";
+      const snapshotText = getSnapshotString(after);
+      const step = state.statLogs.length + 1;
+      state.statLogs.push({
+        step,
+        tag,
+        action: actionLabel,
+        diffs,
+        snapshot: snapshotText
+      });
+    }
+
+    function executeWithStatTracking(actionLabel, fn) {
+      const before = takeStatSnapshot();
+      const res = fn();
+      recordStatDiff(actionLabel, before);
+      return res;
+    }
 
     let toastTimer = null;
     function showToast(msg) {
@@ -338,7 +446,15 @@
       state.hasCompression = false; state.ammo = 0; state.relics = [];
       state.xia = null; state.xiaMet = false; state.xiaDied = false;
       state.compressionOffered = false; state.bossHp = 0; state.bossDefeated = false;
-      state.phase = "town"; state.pendingEvent = null; state.queuedEvent = null; state.logs = [];
+      state.phase = "town"; state.pendingEvent = null; state.queuedEvent = null; state.logs = []; state.statLogs = [];
+      const initSnap = takeStatSnapshot();
+      state.statLogs.push({
+        step: 1,
+        tag: "地面",
+        action: "開局初始化（" + (mode === "easy" ? "簡單模式" : "標準模式") + "）",
+        diffs: [{ label: "初始數值建立 (HP " + state.hp + " / SAN " + state.san + ")", type: "pos" }],
+        snapshot: getSnapshotString(initSnap)
+      });
       setView(
         IMAGES.town,
         "地面城鎮整補（" + (mode === "easy" ? "簡單模式" : "標準模式") + "）",
@@ -371,7 +487,7 @@
           xiaMet: state.xiaMet, xiaDied: state.xiaDied,
           compressionOffered: state.compressionOffered, bossHp: state.bossHp,
           bossDefeated: state.bossDefeated, phase: state.phase,
-          logs: [...state.logs], currentView: { ...state.currentView }
+          logs: [...state.logs], statLogs: [...state.statLogs], currentView: { ...state.currentView }
         };
         localStorage.setItem(SAVE_KEY, JSON.stringify(payload));
         refreshMenuLoadState();
@@ -379,6 +495,12 @@
       } catch (e) {
         showToast("存檔失敗：瀏覽器限制儲存空間");
       }
+    }
+
+    function parseSafeNum(val, fallback, minVal = 0) {
+      const n = Number(val);
+      if (Number.isFinite(n)) return Math.max(minVal, n);
+      return fallback;
     }
 
     function loadGame() {
@@ -389,31 +511,44 @@
           return;
         }
         const p = JSON.parse(raw);
+        const before = takeStatSnapshot();
+        const safeMode = p.mode === "easy" ? "easy" : "normal";
+        const defaultCap = safeMode === "easy" ? 20 : 10;
+        const maxHp = parseSafeNum(p.maxHp, defaultCap, 1);
+        const maxSan = parseSafeNum(p.maxSan, defaultCap, 1);
         Object.assign(state, {
-          mode: p.mode || "normal",
-          maxHp: p.maxHp || 10,
-          maxSan: p.maxSan || 10,
-          hp: p.hp ?? 10,
-          san: p.san ?? 10,
-          shield: p.shield ?? 0,
-          depth: p.depth ?? 0,
-          expedition: p.expedition ?? 1,
-          guilt: p.guilt ?? 0,
+          mode: safeMode,
+          maxHp,
+          maxSan,
+          hp: Math.min(maxHp, parseSafeNum(p.hp, maxHp, 0)),
+          san: Math.min(maxSan, parseSafeNum(p.san, maxSan, 0)),
+          shield: parseSafeNum(p.shield, 0, 0),
+          depth: parseSafeNum(p.depth, 0, 0),
+          expedition: parseSafeNum(p.expedition, 1, 1),
+          guilt: Number.isFinite(Number(p.guilt)) ? Math.max(0, Number(p.guilt)) : 0,
           hasCompression: !!p.hasCompression,
-          ammo: p.ammo ?? 0,
+          ammo: Math.min(12, parseSafeNum(p.ammo, 0, 0)),
           relics: Array.isArray(p.relics) ? [...p.relics] : [],
-          xia: p.xia ? { ...p.xia } : null,
+          xia: (p.xia && typeof p.xia === "object") ? {
+            state: p.xia.state === "black" ? "black" : "white",
+            hp: parseSafeNum(p.xia.hp, maxHp, 0),
+            maxHp: parseSafeNum(p.xia.maxHp, maxHp, 1),
+            san: p.xia.state === "black" ? 0 : parseSafeNum(p.xia.san, maxSan, 0),
+            maxSan: p.xia.state === "black" ? 0 : parseSafeNum(p.xia.maxSan, maxSan, 1)
+          } : null,
           xiaMet: !!p.xiaMet,
           xiaDied: !!p.xiaDied,
           compressionOffered: !!p.compressionOffered,
-          bossHp: p.bossHp ?? 0,
+          bossHp: parseSafeNum(p.bossHp, 0, 0),
           bossDefeated: !!p.bossDefeated,
           phase: p.phase === "event" ? "explore" : (p.phase || "town"),
           pendingEvent: null,
           queuedEvent: null,
           logs: Array.isArray(p.logs) ? [...p.logs] : [],
+          statLogs: Array.isArray(p.statLogs) ? [...p.statLogs] : [],
           currentView: p.currentView ? { ...p.currentView } : state.currentView
         });
+        recordStatDiff("讀取存檔", before);
         render();
         showToast("已讀取存檔");
       } catch (e) {
@@ -932,7 +1067,7 @@
         ];
       }
       if (state.phase === "town") {
-        const list = [{ title: "向深淵第 1 層出發", sub: "進行 SAN 檢定：過檢定 -1 SAN｜失敗 -1d6 SAN", img: IMAGES.descend, fallback: FALLBACK_IMAGES.descend, onClick: () => { doDescend(); render(); } }];
+        const list = [{ title: "向深淵第 1 層出發", sub: "進行 SAN 檢定：過檢定 -1 SAN｜失敗 -1d6 SAN", img: IMAGES.descend, fallback: FALLBACK_IMAGES.descend, onClick: () => { executeWithStatTracking("下潛出發", () => doDescend()); render(); } }];
         if (state.expedition === 1 && state.logs.length <= 1) {
           list.push({
             title: state.mode === "normal" ? "切換為簡單模式（上限 20）" : "切換為標準模式（上限 10）",
@@ -943,17 +1078,30 @@
         return list;
       }
       if (state.phase === "event" && state.pendingEvent) {
-        return state.pendingEvent.options.map((o) => ({ title: o.title, sub: o.sub, img: o.img, fallback: o.fallback || FALLBACK_IMAGES.ending, onClick: () => { o.action(); render(); } }));
+        return state.pendingEvent.options.map((o) => ({
+          title: o.title,
+          sub: o.sub,
+          img: o.img,
+          fallback: o.fallback || FALLBACK_IMAGES.ending,
+          onClick: () => {
+            executeWithStatTracking("事件選擇：" + o.title, () => {
+              o.action();
+            });
+            render();
+          }
+        }));
       }
       if (state.phase === "boss") {
-        return [{ title: "發動本回合決戰攻勢", sub: "隨機消耗 1 件常規遺物造成 1d3 傷害，與希亞合力迎擊", img: IMAGES.boss, fallback: FALLBACK_IMAGES.boss, onClick: () => { doBossRound(); render(); } }];
+        return [{ title: "發動本回合決戰攻勢", sub: "隨機消耗 1 件常規遺物造成 1d3 傷害，與希亞合力迎擊", img: IMAGES.boss, fallback: FALLBACK_IMAGES.boss, onClick: () => { executeWithStatTracking("BOSS決戰回合", () => doBossRound()); render(); } }];
       }
       if (state.phase === "throne") {
         const opts = [];
         if (state.xia && state.xia.state === "white") {
           opts.push({ title: "與希亞合力淨化深淵", sub: "觸發【隱藏結局】純白新世界", img: IMAGES.xiaWhite, fallback: FALLBACK_IMAGES.xiaWhite, onClick: () => {
-            state.phase = "gameover";
-            setView(IMAGES.xiaWhite, "【隱藏結局】純白新世界", "你與希亞緊握雙手，純白光環綻放出貫穿八層深淵的聖潔光芒，無盡黑霧在光輝中化為生機盎然的純白新世界！", [{ cls: "ok", text: "純白新世界" }], true, FALLBACK_IMAGES.xiaWhite);
+            executeWithStatTracking("結局：純白新世界", () => {
+              state.phase = "gameover";
+              setView(IMAGES.xiaWhite, "【隱藏結局】純白新世界", "你與希亞緊握雙手，純白光環綻放出貫穿八層深淵的聖潔光芒，無盡黑霧在光輝中化為生機盎然的純白新世界！", [{ cls: "ok", text: "純白新世界" }], true, FALLBACK_IMAGES.xiaWhite);
+            });
             render();
           }});
         }
@@ -965,22 +1113,28 @@
               : "你沒有選擇淨化，而是以深不可測的深淵力量強行駕馭了王座。希亞在微光中沉默注視著加冕為新深淵之主的你……")
             : "你獨自走上深淵最底層的王座，體內沸騰的深淵力量回應了這片無主之地，你加冕成為新的深淵之主！";
           opts.push({ title: label, sub: "觸發【隱藏結局】新深淵之主", img: IMAGES.boss, fallback: FALLBACK_IMAGES.boss, onClick: () => {
-            state.phase = "gameover";
-            setView(IMAGES.boss, "【隱藏結局】新深淵之主", text, [{ cls: "warn", text: "新深淵之主" }], true, FALLBACK_IMAGES.boss);
+            executeWithStatTracking("結局：新深淵之主", () => {
+              state.phase = "gameover";
+              setView(IMAGES.boss, "【隱藏結局】新深淵之主", text, [{ cls: "warn", text: "新深淵之主" }], true, FALLBACK_IMAGES.boss);
+            });
             render();
           }});
         }
         if (state.xia && state.xia.state === "black" && state.guilt <= 30) {
           opts.push({ title: "留在深淵底層", sub: "觸發【隱藏結局】深淵狂想", img: IMAGES.xiaBlack, fallback: FALLBACK_IMAGES.xiaBlack, onClick: () => {
-            state.phase = "gameover";
-            setView(IMAGES.xiaBlack, "【隱藏結局】深淵狂想", "你試圖留在深淵底層，卻因自身承載的力量尚不足以駕馭王座而遭到無主深淵反噬。在漆黑光環的希亞陪伴下，你的意識融入無窮低語，陷入永無止境的深淵狂想……", [{ cls: "warn", text: "深淵狂想" }], true, FALLBACK_IMAGES.xiaBlack);
+            executeWithStatTracking("結局：深淵狂想", () => {
+              state.phase = "gameover";
+              setView(IMAGES.xiaBlack, "【隱藏結局】深淵狂想", "你試圖留在深淵底層，卻因自身承載的力量尚不足以駕馭王座而遭到無主深淵反噬。在漆黑光環的希亞陪伴下，你的意識融入無窮低語，陷入永無止境的深淵狂想……", [{ cls: "warn", text: "深淵狂想" }], true, FALLBACK_IMAGES.xiaBlack);
+            });
             render();
           }});
         }
         if (!state.xia && state.guilt <= 30) {
           opts.push({ title: "原地休息", sub: "觸發【隱藏結局】永恆寧靜", img: IMAGES.ending, fallback: FALLBACK_IMAGES.ending, onClick: () => {
-            state.phase = "gameover";
-            setView(IMAGES.ending, "【隱藏結局】永恆寧靜", "擊敗深淵之主後，你耗盡了最後一絲氣力，在再無低語的深淵最底層靜靜閉上雙眼，迎來了再無波瀾的永恆寧靜。", [{ cls: "ok", text: "永恆寧靜" }], true, FALLBACK_IMAGES.ending);
+            executeWithStatTracking("結局：永恆寧靜", () => {
+              state.phase = "gameover";
+              setView(IMAGES.ending, "【隱藏結局】永恆寧靜", "擊敗深淵之主後，你耗盡了最後一絲氣力，在再無低語的深淵最底層靜靜閉上雙眼，迎來了再無波瀾的永恆寧靜。", [{ cls: "ok", text: "永恆寧靜" }], true, FALLBACK_IMAGES.ending);
+            });
             render();
           }});
         }
@@ -989,7 +1143,7 @@
           sub: "你決定離開深淵最底層，轉身踏上漫長而險惡的返程之路（第 8 層返回將承受兩倍上升負荷）！",
           img: IMAGES.retreat,
           fallback: FALLBACK_IMAGES.retreat,
-          onClick: () => { doAscend(false); render(); }
+          onClick: () => { executeWithStatTracking("第8層啟程返航", () => doAscend(false)); render(); }
         });
         return opts;
       }
@@ -999,7 +1153,7 @@
       const downSub = nextD === 8 && state.xia
         ? "進入隱藏第 8 層挑戰深淵之主（HP 20）"
         : "SAN 檢定：過檢定 -1 SAN｜失敗 " + (deep ? "-1d3+3" : "-1d6") + " SAN" + flute;
-      const actions = [{ title: nextD === 8 && state.xia ? "踏入隱藏第 8 層" : "繼續向下潛入第 " + nextD + " 層", sub: downSub, img: nextD === 8 && state.xia ? IMAGES.boss : IMAGES.descend, fallback: nextD === 8 && state.xia ? FALLBACK_IMAGES.boss : FALLBACK_IMAGES.descend, onClick: () => { doDescend(); render(); } }];
+      const actions = [{ title: nextD === 8 && state.xia ? "踏入隱藏第 8 層" : "繼續向下潛入第 " + nextD + " 層", sub: downSub, img: nextD === 8 && state.xia ? IMAGES.boss : IMAGES.descend, fallback: nextD === 8 && state.xia ? FALLBACK_IMAGES.boss : FALLBACK_IMAGES.descend, onClick: () => { executeWithStatTracking("下潛至第" + nextD + "層", () => doDescend()); render(); } }];
       const cur = state.depth;
       const estDmg = cur >= 8 ? (hasRelic("餘燼提燈") ? cur * 2 - 1 : cur * 2) : (hasRelic("餘燼提燈") ? Math.max(0, cur - 1) : cur);
       actions.push({
@@ -1007,10 +1161,10 @@
         sub: "承受上升負荷：預計扣除 " + estDmg + " 點 HP" + (state.ammo > 0 ? "（彈藥包 " + state.ammo + "/12）" : ""),
         img: IMAGES.retreat,
         fallback: FALLBACK_IMAGES.retreat,
-        onClick: () => { doAscend(false); render(); }
+        onClick: () => { executeWithStatTracking("攀升返航", () => doAscend(false)); render(); }
       });
       if (hasRelic("歸途錨石")) {
-        actions.push({ title: "啟動【歸途錨石】", sub: "立即傳送回地面城鎮，免除上升負荷（一次性消耗）", img: IMAGES.relic, fallback: FALLBACK_IMAGES.relic, onClick: () => { doAscend(true); render(); } });
+        actions.push({ title: "啟動【歸途錨石】", sub: "立即傳送回地面城鎮，免除上升負荷（一次性消耗）", img: IMAGES.relic, fallback: FALLBACK_IMAGES.relic, onClick: () => { executeWithStatTracking("啟動歸途錨石", () => doAscend(true)); render(); } });
       }
       return actions;
     }
@@ -1086,6 +1240,7 @@
         });
       }
       $("log-count").textContent = state.logs.length;
+      $("stat-log-count").textContent = state.statLogs.length;
       refreshMenuLoadState();
     }
 
@@ -1095,6 +1250,25 @@
         ? state.logs.map((e, i) => '<div class="log-item"><div class="log-meta">#' + (i + 1) + ' · ' + e.tag + ' · ' + e.title + '</div><div>' + e.detail + '</div></div>').join("")
         : '<div class="log-item">尚無冒險紀錄。</div>';
       $("log-drawer").classList.add("open");
+    }
+
+    function openStatLogDrawer() {
+      const list = $("stat-log-list");
+      if (!state.statLogs.length) {
+        list.innerHTML = '<div class="log-item">尚無數值變化紀錄。</div>';
+      } else {
+        list.innerHTML = state.statLogs.map((entry) => {
+          const diffBadges = entry.diffs.length
+            ? entry.diffs.map((d) => '<span class="stat-diff-tag ' + d.type + '">' + d.label + '</span>').join("")
+            : '<span class="stat-diff-tag neutral">數值無變動</span>';
+          return '<div class="log-item">' +
+            '<div class="log-meta">#' + entry.step + ' · ' + entry.tag + ' · ' + entry.action + '</div>' +
+            '<div style="margin-bottom:4px;">' + diffBadges + '</div>' +
+            '<div style="font-size:11px;color:var(--muted);word-break:break-all;font-family:monospace;">快照: ' + entry.snapshot + '</div>' +
+            '</div>';
+        }).join("");
+      }
+      $("stat-log-drawer").classList.add("open");
     }
 
     function closeMoreMenu() {
@@ -1127,6 +1301,20 @@
       if (text) {
         await navigator.clipboard?.writeText(text);
         showToast("已複製冒險日誌");
+      }
+    });
+
+    $("open-stat-log-bottom").addEventListener("click", openStatLogDrawer);
+    $("close-stat-log-btn").addEventListener("click", () => $("stat-log-drawer").classList.remove("open"));
+    $("stat-log-drawer").addEventListener("click", (e) => { if (e.target === $("stat-log-drawer")) $("stat-log-drawer").classList.remove("open"); });
+    $("copy-stat-log-btn").addEventListener("click", async () => {
+      const text = state.statLogs.map((entry) => {
+        const diffStr = entry.diffs.map((d) => d.label).join(" | ") || "無變動";
+        return "[#" + entry.step + " " + entry.tag + "] " + entry.action + "\n變動: " + diffStr + "\n快照: " + entry.snapshot;
+      }).join("\n\n");
+      if (text) {
+        await navigator.clipboard?.writeText(text);
+        showToast("已複製詳細數值變化日誌");
       }
     });
 
