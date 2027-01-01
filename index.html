@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
-  <title>深淵探索 — ABYSS EXPEDITION (完整版 V4)</title>
+  <title>深淵探索 — ABYSS EXPEDITION (完整版 V5)</title>
   <style>
     :root {
       --bg: #0c1017;
@@ -134,7 +134,7 @@
     <header class="topbar">
       <div>
         <div class="brand-title">深淵探索</div>
-        <div class="brand-sub">ABYSS EXPEDITION · COMPLETE RULES (V4)</div>
+        <div class="brand-sub">ABYSS EXPEDITION · COMPLETE RULES (V5)</div>
       </div>
       <div class="menu-wrap">
         <button class="btn" id="more-menu-btn" type="button" aria-haspopup="menu" aria-expanded="false">...</button>
@@ -205,7 +205,7 @@
   </div>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <script>
-    const SAVE_KEY = "abyss_expedition_save_v4";
+    const SAVE_KEY = "abyss_expedition_save_v5";
 
     function makeArt(title, sub, c1, c2) {
       const svg =
@@ -232,18 +232,21 @@
       compression: makeArt("深淵壓縮術殘卷", "FORBIDDEN COMPRESSION", "#23203d", "#0e121c"),
       xiaWhite: makeArt("純白光環 · 希亞", "HALOED DEMI-HUMAN XIA", "#23364d", "#131b29"),
       xiaBlack: makeArt("漆黑光環 · 希亞", "CORRUPTED XIA", "#24192e", "#0c0d14"),
+      xiaAvatar: makeArt("希亞頭像", "XIA AVATAR", "#203047", "#111824"),
       boss: makeArt("隱藏第 8 層 · 深淵之主", "LORD OF THE ABYSS", "#3b151e", "#0c0d12"),
       ending: makeArt("探索終局結算", "EXPEDITION ENDING", "#1e324a", "#0d1420")
     };
 
     const DRIVE_THUMB_MAP = {
       town: "https://drive.google.com/thumbnail?id=1x5BFa4NInlrjKpkzeK4BVkrbuMpp8SNl&sz=w1600",
-      xiaWhite: "https://drive.google.com/thumbnail?id=1IMo2XJ6LdK7VNzzWTxiURAk0SApqvDFP&sz=w1600"
+      xiaWhite: "https://drive.google.com/thumbnail?id=1IMo2XJ6LdK7VNzzWTxiURAk0SApqvDFP&sz=w1600",
+      xiaAvatar: ""
     };
 
     const IMAGES = {
+
       town: DRIVE_THUMB_MAP.town || FALLBACK_IMAGES.town,
-      descend: FALLBACK_IMAGES.descend,
+|---|
       retreat: FALLBACK_IMAGES.retreat,
       enemy: FALLBACK_IMAGES.enemy,
       relic: FALLBACK_IMAGES.relic,
@@ -253,6 +256,7 @@
       compression: FALLBACK_IMAGES.compression,
       xiaWhite: DRIVE_THUMB_MAP.xiaWhite || FALLBACK_IMAGES.xiaWhite,
       xiaBlack: FALLBACK_IMAGES.xiaBlack,
+      xiaAvatar: DRIVE_THUMB_MAP.xiaAvatar || FALLBACK_IMAGES.xiaAvatar,
       boss: FALLBACK_IMAGES.boss,
       ending: FALLBACK_IMAGES.ending
     };
@@ -271,6 +275,7 @@
       { name: "貪婪石像", desc: "每當發現遺物時，有 20% 機率額外再發現 1 件遺物", uses: null },
       { name: "潮汐懷錶", desc: "HP 或 SAN 歸零時消耗並鎖定在 2（一次性保命）", uses: "剩餘 1 次" }
     ];
+
     const ENEMIES = [
       { name: "霧語拾荒者", layers: [1, 2], hp: 0, san: 1, text: "黑霧中竄出拾荒者搶奪補給，精神受到驚嚇！" },
       { name: "石殼守衛", layers: [1, 4], hp: 2, san: 0, text: "岩壁剝落化為石殼守衛揮擊而來，你硬扛下一擊。" },
@@ -279,6 +284,7 @@
       { name: "蛇首哨兵", layers: [5, 7], hp: 3, san: 1, text: "刻滿古紋的蛇首哨兵攔住去路，沉重尾擊震傷內腑！" },
       { name: "深淵凝視者", layers: [6, 7], hp: 1, san: 3, text: "無數瞳孔在深處同時睜開，直視深淵令精神劇烈撕裂！" }
     ];
+
     const state = {
       mode: "normal", maxHp: 10, maxSan: 10, hp: 10, san: 10, shield: 0,
       depth: 0, expedition: 1, guilt: 0, hasCompression: false, ammo: 0,
@@ -287,6 +293,7 @@
       phase: "town", pendingEvent: null, queuedEvent: null, logs: [],
       currentView: { img: IMAGES.town, fallback: FALLBACK_IMAGES.town, title: "地面基地整備", desc: "", badges: [] }
     };
+
     const $ = (id) => document.getElementById(id);
     const randInt = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
     const hasRelic = (name) => state.relics.includes(name);
@@ -304,10 +311,12 @@
       const tag = state.depth === 0 ? "地面" : "第" + state.depth + "層";
       state.logs.push({ tag, title, detail });
     }
+
     function setView(img, title, desc, badges = [], logIt = true, fallback = FALLBACK_IMAGES.ending) {
       state.currentView = { img, fallback, title, desc, badges };
       if (logIt) addLog(title, desc);
     }
+
     function attachImgFallback(imgEl, primarySrc, fallbackSrc) {
       imgEl.referrerPolicy = "no-referrer";
       imgEl.decoding = "async";
@@ -318,6 +327,7 @@
       };
       imgEl.src = primarySrc || fallbackSrc;
     }
+
     function startNewRun(mode) {
       state.mode = mode;
       state.maxHp = mode === "easy" ? 20 : 10;
@@ -338,6 +348,7 @@
       );
       render();
     }
+
     function confirmAndRestart(mode) {
       const label = mode === "easy" ? "簡單模式（20/20）" : "標準模式（10/10）";
       if (state.logs.length > 1 && !window.confirm("確定要放棄目前進度，並以" + label + "重新開始嗎？")) {
@@ -346,6 +357,7 @@
       startNewRun(mode);
       showToast("已重新開始（" + (mode === "easy" ? "簡單模式" : "標準模式") + "）");
     }
+
     function saveGame() {
       try {
         const payload = {
@@ -367,6 +379,7 @@
         showToast("存檔失敗：瀏覽器限制儲存空間");
       }
     }
+
     function loadGame() {
       try {
         const raw = localStorage.getItem(SAVE_KEY);
@@ -406,6 +419,7 @@
         showToast("讀檔失敗：存檔資料損毀");
       }
     }
+
     function refreshMenuLoadState() {
       try {
         $("menu-load").disabled = !localStorage.getItem(SAVE_KEY);
@@ -413,12 +427,13 @@
         $("menu-load").disabled = true;
       }
     }
+
     function openCompanionModal() {
       if (!state.xia) return;
       const isWhite = state.xia.state === "white";
       const name = isWhite ? "純白希亞" : "漆黑希亞";
-      const avatar = isWhite ? IMAGES.xiaWhite : IMAGES.xiaBlack;
-      const fallback = isWhite ? FALLBACK_IMAGES.xiaWhite : FALLBACK_IMAGES.xiaBlack;
+      const avatar = IMAGES.xiaAvatar;
+      const fallback = FALLBACK_IMAGES.xiaAvatar;
       const sanText = isWhite ? (state.xia.san + " / " + state.xia.maxSan) : "0（免疫崩潰）";
       const funcText = isWhite
         ? "同行時下潛 SAN 檢定擲骰 -1；遭遇物理傷害時可代為承擔（致命傷可能觸發犧牲）。"
@@ -435,6 +450,7 @@
       attachImgFallback($("modal-avatar-img"), avatar, fallback);
       $("detail-modal").classList.add("open");
     }
+
     function openRelicModal(relicName) {
       if (relicName === "彈藥包") {
         $("detail-modal-title").textContent = "遺物／道具詳情";
@@ -455,6 +471,7 @@
         '<div class="modal-desc"><strong>功能：</strong>' + descText + '</div>';
       $("detail-modal").classList.add("open");
     }
+
     function queueAmmoCraftEvent(forcedByXiaDeath = false) {
       if (!state.hasCompression || state.ammo >= 12) return;
       state.queuedEvent = {
@@ -491,6 +508,7 @@
         ]
       };
     }
+
     function consumeQueuedEventIfAny() {
       if (state.queuedEvent) {
         state.pendingEvent = state.queuedEvent;
@@ -500,6 +518,7 @@
       }
       return false;
     }
+
     function checkDeath(reason, allowWatch = true) {
       if (state.hp <= 0 || state.san <= 0) {
         if (allowWatch && hasRelic("潮汐懷錶")) {
@@ -520,6 +539,7 @@
       }
       return false;
     }
+
     function grantSingleRelic(allowChain = true) {
       const unowned = RELIC_POOL.filter((item) => !hasRelic(item.name));
       if (!unowned.length) return { name: null, extra: null };
@@ -536,6 +556,7 @@
       }
       return { name: picked.name, extra: extraName };
     }
+
     function triggerLayerEvent() {
       const d = state.depth;
       if (d === 7) {
@@ -551,6 +572,7 @@
         state.phase = "explore";
         return;
       }
+
       if (!state.xiaMet && (d === 5 || d === 6)) {
         const chance = d === 5 ? 0.6 : 0.85;
         if (Math.random() < chance) {
@@ -609,6 +631,7 @@
           return;
         }
       }
+
       if (!state.compressionOffered && d >= 2 && d <= 4) {
         const rate = d === 2 ? 0.5 : d === 3 ? 0.8 : 1.0;
         if (Math.random() < rate) {
@@ -647,6 +670,7 @@
           return;
         }
       }
+
       const r = Math.random();
       const enemyRate = d <= 2 ? 0.45 : d <= 4 ? 0.55 : 0.65;
       const relicRate = d <= 2 ? 0.45 : d <= 4 ? 0.35 : 0.25;
@@ -758,11 +782,13 @@
           };
         }
       }
+
       if (state.phase === "explore" && state.hasCompression && state.san <= Math.floor(state.maxSan * 0.7) && state.ammo < 12 && Math.random() < 0.85) {
         queueAmmoCraftEvent(false);
         consumeQueuedEventIfAny();
       }
     }
+
     function doDescend() {
       if (state.depth === 0 && hasRelic("灰燼羅盤")) {
         state.shield = 2;
@@ -799,6 +825,7 @@
       if (checkDeath("心智或肉體在深淵中崩潰……")) return;
       triggerLayerEvent();
     }
+
     function doAscend(useAnchor = false) {
       if (useAnchor) {
         state.relics = state.relics.filter((r) => r !== "歸途錨石");
@@ -844,6 +871,7 @@
       }
       if (!state.bossDefeated) triggerLayerEvent();
     }
+
     function doBossRound() {
       const lines = [];
       const candidates = state.relics.map((r, i) => ({ r, i })).filter((x) => x.r !== "彈藥包");
@@ -894,6 +922,7 @@
       }
       setView(IMAGES.boss, "決戰深淵之主（剩餘 HP " + state.bossHp + "/20）", lines.join("\n"), [{ cls: "hp", text: "BOSS HP " + state.bossHp + "/20" }], true, FALLBACK_IMAGES.boss);
     }
+
     function getChoices() {
       if (state.phase === "gameover") {
         return [
@@ -984,6 +1013,7 @@
       }
       return actions;
     }
+
     function render() {
       const v = state.phase === "event" && state.pendingEvent
         ? { img: state.pendingEvent.img, fallback: state.pendingEvent.fallback || FALLBACK_IMAGES.ending, title: state.pendingEvent.title, desc: state.pendingEvent.desc, badges: [] }
@@ -1006,12 +1036,13 @@
       $("san-text").textContent = state.san + " / " + state.maxSan;
       $("hp-bar").style.width = Math.max(0, Math.min(100, (state.hp / state.maxHp) * 100)) + "%";
       $("san-bar").style.width = Math.max(0, Math.min(100, (state.san / state.maxSan) * 100)) + "%";
+
       const compBox = $("companion-box");
       if (state.xia) {
         compBox.style.display = "flex";
         compBox.className = "companion-btn " + (state.xia.state === "black" ? "black" : "");
-        const avatarSrc = state.xia.state === "white" ? IMAGES.xiaWhite : IMAGES.xiaBlack;
-        const avatarFallback = state.xia.state === "white" ? FALLBACK_IMAGES.xiaWhite : FALLBACK_IMAGES.xiaBlack;
+        const avatarSrc = IMAGES.xiaAvatar;
+        const avatarFallback = FALLBACK_IMAGES.xiaAvatar;
         compBox.innerHTML = state.xia.state === "white"
           ? '<img class="companion-avatar" id="comp-avatar" alt="純白希亞" referrerpolicy="no-referrer" decoding="async" /><strong>同伴：純白希亞</strong> <span style="color:#ff8e8e">HP ' + state.xia.hp + '/' + state.xia.maxHp + '</span> <span style="color:#7cd1ff">SAN ' + state.xia.san + '/' + state.xia.maxSan + '</span>'
           : '<img class="companion-avatar" id="comp-avatar" alt="漆黑希亞" referrerpolicy="no-referrer" decoding="async" /><strong>同伴：漆黑希亞</strong> <span style="color:#ff8e8e">HP ' + state.xia.hp + '/' + state.xia.maxHp + '</span> <span>SAN 0（免疫崩潰）</span>';
@@ -1019,6 +1050,7 @@
       } else {
         compBox.style.display = "none";
       }
+
       const choicesWrap = $("choices");
       choicesWrap.innerHTML = "";
       getChoices().forEach((c) => {
@@ -1035,6 +1067,7 @@
         btn.addEventListener("click", c.onClick);
         choicesWrap.appendChild(btn);
       });
+
       const relicWrap = $("relic-text");
       relicWrap.innerHTML = "";
       const relicEntries = [...state.relics];
@@ -1054,6 +1087,7 @@
       $("log-count").textContent = state.logs.length;
       refreshMenuLoadState();
     }
+
     function openLogDrawer() {
       const list = $("log-list");
       list.innerHTML = state.logs.length
@@ -1061,10 +1095,12 @@
         : '<div class="log-item">尚無冒險紀錄。</div>';
       $("log-drawer").classList.add("open");
     }
+
     function closeMoreMenu() {
       $("more-menu").classList.remove("open");
       $("more-menu-btn").setAttribute("aria-expanded", "false");
     }
+
     $("more-menu-btn").addEventListener("click", (e) => {
       e.stopPropagation();
       const open = !$("more-menu").classList.contains("open");
@@ -1092,6 +1128,7 @@
         showToast("已複製冒險日誌");
       }
     });
+
     startNewRun("normal");
   </script>
 </body>
