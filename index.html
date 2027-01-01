@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
-  <title>深淵探索 — ABYSS EXPEDITION (無劇透版 V7.6)</title>
+  <title>深淵探索 — ABYSS EXPEDITION (無劇透版 V7.9)</title>
   <style>
     :root {
       --bg: #0c1017; --panel: #141a24; --panel-2: #1a2230; --card: #1e2738;
@@ -77,10 +77,6 @@
     .drawer-body { padding: 14px 16px; overflow-y: auto; display: grid; gap: 8px; font-size: 13px; }
     .log-item { padding: 8px 10px; border-radius: 8px; background: var(--panel-2); border: 1px solid var(--border); color: #d7e0ee; white-space: pre-line; }
     .log-meta { font-size: 11px; color: var(--muted); margin-bottom: 2px; }
-    .stat-diff-tag { display: inline-block; padding: 1px 6px; border-radius: 4px; font-size: 11px; margin-right: 4px; margin-top: 3px; font-family: monospace; }
-    .stat-diff-tag.pos { background: rgba(63,185,132,.18); color: #72e2b0; border: 1px solid rgba(63,185,132,.35); }
-    .stat-diff-tag.neg { background: rgba(224,90,90,.18); color: #ff8e8e; border: 1px solid rgba(224,90,90,.35); }
-    .stat-diff-tag.neutral { background: rgba(147,161,184,.15); color: #cfd8e6; border: 1px solid rgba(147,161,184,.3); }
     .modal-backdrop { position: fixed; inset: 0; background: rgba(4,7,12,.74); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 150; }
     .modal-backdrop.open { display: flex; }
     .modal-card { width: min(460px, 100%); background: var(--panel); border: 1px solid var(--border); border-radius: 14px; overflow: hidden; display: grid; }
@@ -97,7 +93,7 @@
     <header class="topbar">
       <div>
         <div class="brand-title">深淵探索</div>
-        <div class="brand-sub">ABYSS EXPEDITION · NO SPOILER (V7.6)</div>
+        <div class="brand-sub">ABYSS EXPEDITION · NO SPOILER (V7.9)</div>
       </div>
       <div class="menu-wrap">
         <button class="btn" id="more-menu-btn" type="button" aria-haspopup="menu" aria-expanded="false">...</button>
@@ -183,7 +179,7 @@
   </div>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <script>
-    const SAVE_KEY = "abyss_expedition_save_v7_6";
+    const SAVE_KEY = "abyss_expedition_save_v7_9";
     function makeArt(title, sub, c1, c2) {
       const svg =
         '<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360" viewBox="0 0 640 360">' +
@@ -274,6 +270,7 @@
     const $ = (id) => document.getElementById(id);
     const randInt = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
     const hasRelic = (name) => state.relics.includes(name);
+
     function takeStatSnapshot() {
       return {
         depth: state.depth, expedition: state.expedition, hp: state.hp, maxHp: state.maxHp,
@@ -304,21 +301,6 @@
           diffs.push({ label: item.name + " " + beforeSnap[item.k] + " → " + after[item.k] + " (" + deltaStr + ")", type });
         }
       });
-      const boolKeys = [
-        { k: "hasCompression", name: "習得壓縮術" }, { k: "xiaMet", name: "已遇希亞" },
-        { k: "xiaDied", name: "希亞陣亡" }, { k: "compressionOffered", name: "壓縮術觸發過" },
-        { k: "bossDefeated", name: "深淵之主擊敗" }
-      ];
-      boolKeys.forEach((item) => {
-        if (beforeSnap[item.k] !== after[item.k]) {
-          diffs.push({ label: item.name + " " + beforeSnap[item.k] + " → " + after[item.k], type: "neutral" });
-        }
-      });
-      if (beforeSnap.xiaState !== after.xiaState || beforeSnap.xiaHp !== after.xiaHp || beforeSnap.xiaSan !== after.xiaSan) {
-        const bDesc = beforeSnap.xiaState === "none" ? "無" : (beforeSnap.xiaState + " HP:" + beforeSnap.xiaHp + "/SAN:" + beforeSnap.xiaSan);
-        const aDesc = after.xiaState === "none" ? "無" : (after.xiaState + " HP:" + after.xiaHp + "/SAN:" + after.xiaSan);
-        diffs.push({ label: "同伴希亞 " + bDesc + " → " + aDesc, type: "neutral" });
-      }
       const tag = state.depth === 0 ? "地面" : "第" + state.depth + "層";
       state.statLogs.push({ step: state.statLogs.length + 1, tag, action: actionLabel, diffs, snapshot: getSnapshotString(after) });
     }
@@ -453,7 +435,7 @@
         $("detail-modal-body").innerHTML =
           '<div style="font-size:17px;font-weight:800;">彈藥包</div>' +
           '<div class="modal-stats"><span class="badge warn">剩餘使用次數：' + state.ammo + ' / 12</span></div>' +
-          '<div class="modal-desc"><strong>功能：</strong>向上撤退承受上升負荷時，自動消耗充能抵擋等量 HP 傷害（上限 12 次）。</div>';
+          '<div class="modal-desc"><strong>功能：</strong>向上撤退承受上升負荷時，自動消耗充能抵擋等量 HP 傷害（上限 12 次；對第 8 層 BOSS 無效）。</div>';
         $("detail-modal").classList.add("open");
         return;
       }
@@ -549,24 +531,24 @@
           state.xiaMet = true; state.phase = "event";
           if (state.guilt < 5) {
             state.pendingEvent = {
-              img: IMAGES.xiaWhite, fallback: FALLBACK_IMAGES.xiaWhite, title: "天使線：光環亞人希亞",
+              img: IMAGES.xiaWhite, fallback: FALLBACK_IMAGES.xiaWhite, title: "天使線",
               desc: "幽暗的深淵裂隙中灑下一道微光，背生潔白羽翼的亞人希亞向你伸出了手。",
               options: [{
-                title: "與希亞同行", sub: "全隊回復 2 點 SAN，後續下潛 SAN 檢定擲骰 -1", img: IMAGES.xiaWhite, fallback: FALLBACK_IMAGES.xiaWhite,
+                title: "與希亞同行", sub: "主角回復 2 點 SAN（希亞維持滿狀態），後續下潛 SAN 檢定擲骰 -1", img: IMAGES.xiaWhite, fallback: FALLBACK_IMAGES.xiaWhite,
                 action: () => {
                   state.xia = { state: "white", hp: state.maxHp, maxHp: state.maxHp, san: state.maxSan, maxSan: state.maxSan };
                   state.san = Math.min(state.maxSan, state.san + 2); state.phase = "explore";
-                  setView(IMAGES.xiaWhite, "希亞加入隊伍", "希亞展開潔白雙翼與你並肩同行！", [{ cls: "san", text: "全隊 SAN +2" }], true, FALLBACK_IMAGES.xiaWhite);
+                  setView(IMAGES.xiaWhite, "希亞加入隊伍", "希亞展開潔白雙翼與你並肩同行！", [{ cls: "san", text: "主角 SAN +2" }], true, FALLBACK_IMAGES.xiaWhite);
                 }
               }]
             };
           } else {
             const isDominate = state.guilt > 20;
             state.pendingEvent = {
-              img: IMAGES.xiaWhite, fallback: FALLBACK_IMAGES.xiaWhite, title: "天使線：光環亞人希亞的審判",
+              img: IMAGES.xiaWhite, fallback: FALLBACK_IMAGES.xiaWhite, title: "天使線",
               desc: "背生白翼的亞人希亞攔在前方，隨即發動淨化審判！",
               options: [{
-                title: "迎戰審判之光", sub: "承受 5 點真實 HP 傷害", img: IMAGES.enemy, fallback: FALLBACK_IMAGES.enemy,
+                title: "迎戰審判之光", sub: "承受 5 點真實 HP 傷害（不扣盾、不觸發遺物）", img: IMAGES.enemy, fallback: FALLBACK_IMAGES.enemy,
                 action: () => {
                   state.hp -= 5;
                   if (checkDeath("你在淨化審判之光中倒下……", false)) return;
@@ -574,9 +556,13 @@
                     state.xia = { state: "black", hp: state.maxHp, maxHp: state.maxHp, san: 0, maxSan: 0 }; state.phase = "explore";
                     setView(IMAGES.xiaBlack, "支配：黑希亞入隊", "純白光環染成漆黑，希亞被迫臣服並加入隊伍。", [{ cls: "hp", text: "HP -5" }, { cls: "warn", text: "黑希亞入隊" }], true, FALLBACK_IMAGES.xiaBlack);
                   } else {
-                    state.xiaDied = true; queueAmmoCraftEvent(true);
-                    if (!consumeQueuedEventIfAny()) state.phase = "explore";
-                    setView(IMAGES.compression, "擊碎光環", "白翼亞人希亞墜落消逝……", [{ cls: "hp", text: "HP -5" }], true, FALLBACK_IMAGES.compression);
+                    state.xiaDied = true;
+                    addLog("擊碎光環", "白翼亞人希亞墜落消逝……");
+                    queueAmmoCraftEvent(true);
+                    if (!consumeQueuedEventIfAny()) {
+                      state.phase = "explore";
+                      setView(IMAGES.compression, "擊碎光環", "白翼亞人希亞墜落消逝……", [{ cls: "hp", text: "HP -5" }], false, FALLBACK_IMAGES.compression);
+                    }
                   }
                 }
               }]
@@ -679,7 +665,7 @@
       const nextDepth = state.depth + 1;
       if (nextDepth === 8 && state.xia) {
         state.depth = 8; state.bossHp = 20; state.phase = "boss";
-        setView(IMAGES.boss, "隱藏第 8 層：深淵之主降臨", "深淵之主（HP 20）降臨！", [{ cls: "hp", text: "BOSS HP 20" }], true, FALLBACK_IMAGES.boss);
+        setView(IMAGES.boss, "隱藏第 8 層：深淵之主降臨", "無邊黑暗在最深處凝聚成不可名狀的巨影——深淵之主（HP 20）降臨！", [{ cls: "hp", text: "BOSS HP 20" }], true, FALLBACK_IMAGES.boss);
         return;
       }
       let roll = randInt(1, 10);
@@ -707,7 +693,14 @@
         state.relics = state.relics.filter((r) => r !== "歸途錨石");
         state.depth = 0; state.hp = state.maxHp; state.san = state.maxSan; state.shield = 0;
         if (state.xia) { state.xia.hp = state.xia.maxHp; if (state.xia.state === "white") state.xia.san = state.xia.maxSan; }
-        if (state.bossDefeated) { state.phase = "gameover"; setView(IMAGES.ending, "【隱藏結局】回歸日常？", "安然回到地面城鎮。", [{ cls: "ok", text: "回歸日常？" }], true, FALLBACK_IMAGES.ending); return; }
+        if (state.bossDefeated) {
+          state.phase = "gameover";
+          const desc = state.xia
+            ? "憑藉歸途錨石的空間折疊，你與希亞一同安然回到地面城鎮的陽光之下——表面一切如常，唯獨心底殘留著深淵底部的餘悸……"
+            : "憑藉歸途錨石的空間折疊，你獨自一人安然回到地面城鎮的陽光之下——表面一切如常，唯獨心底殘留著深淵底部的餘悸……";
+          setView(IMAGES.ending, "【隱藏結局】回歸日常？", desc, [{ cls: "ok", text: "回歸日常？" }], true, FALLBACK_IMAGES.ending);
+          return;
+        }
         state.expedition += 1; state.phase = "town";
         setView(IMAGES.town, "啟動歸途錨石", "免除上升負荷回到地面城鎮。", [{ cls: "ok", text: "無傷回城" }], true, FALLBACK_IMAGES.town);
         return;
@@ -720,7 +713,14 @@
       addLog("撤退至第 " + state.depth + " 層", "承受上升負荷 HP -" + dmg + "。");
       if (checkDeath("上升逆壓撕裂了你的軀體")) return;
       if (state.depth === 0) {
-        if (state.bossDefeated) { state.phase = "gameover"; setView(IMAGES.ending, "【隱藏結局】回歸日常？", "重新踏上地面城鎮。", [{ cls: "ok", text: "回歸日常？" }], true, FALLBACK_IMAGES.ending); return; }
+        if (state.bossDefeated) {
+          state.phase = "gameover";
+          const desc = state.xia
+            ? "你與希亞一同熬過了深淵的雙倍逆壓，重新踏上了地面城鎮的陽光之下——一切彷彿恢復了平靜，但深淵的陰影真的徹底結束了嗎？"
+            : "你獨自一人拖著傷痕累累的身軀熬過了深淵的雙倍逆壓，重新踏上了地面城鎮的陽光之下——一切彷彿恢復了平靜，但深淵的陰影真的徹底結束了嗎？";
+          setView(IMAGES.ending, "【隱藏結局】回歸日常？", desc, [{ cls: "ok", text: "回歸日常？" }], true, FALLBACK_IMAGES.ending);
+          return;
+        }
         state.hp = state.maxHp; state.san = state.maxSan; state.shield = 0;
         if (state.xia) { state.xia.hp = state.xia.maxHp; if (state.xia.state === "white") state.xia.san = state.xia.maxSan; }
         state.expedition += 1; state.phase = "town";
@@ -730,6 +730,7 @@
       if (!state.bossDefeated) triggerLayerEvent();
     }
     function doBossRound() {
+      // 第 8 層 BOSS 戰：遺物抵傷與反傷皆無效（彈藥包亦無效）
       const lines = [];
       const candidates = state.relics.map((r, i) => ({ r, i })).filter((x) => x.r !== "彈藥包");
       let burnedRelic = null;
@@ -748,10 +749,14 @@
         if (state.xia && state.xia.hp > 0 && Math.random() < 0.5) {
           state.xia.hp = Math.max(0, state.xia.hp - bDmg); lines.push("深淵之主攻擊希亞 " + bDmg + " 點！");
           if (state.xia.hp <= 0) { state.xia = null; state.xiaDied = true; queueAmmoCraftEvent(true); }
-        } else { state.hp -= bDmg; lines.push("深淵之主攻擊主角 " + bDmg + " 點！"); }
+        } else { state.hp -= bDmg; lines.push("深淵之主攻擊主角 " + bDmg + " 點（遺物抵傷/反傷無效）！"); }
       }
       if (checkDeath("你倒在了深淵之主的無盡黑暗之中……")) return;
-      if (state.bossHp <= 0) { state.bossDefeated = true; state.phase = "throne"; setView(IMAGES.ending, "終局抉擇：深淵王座之前", "深淵之主崩解消散。", [{ cls: "ok", text: "擊敗深淵之主" }], true, FALLBACK_IMAGES.ending); return; }
+      if (state.bossHp <= 0) {
+        state.bossDefeated = true; state.phase = "throne";
+        setView(IMAGES.ending, "終局抉擇：深淵王座之前", "隨著最後一擊落下，盤踞在深淵最底層的巨影徹底崩解消散！無主的深淵王座在黑暗盡頭靜靜顯現……\n深淵之主已滅，無主的王座靜靜佇立在黑暗盡頭。請決定你與深淵的最終命運：", [{ cls: "ok", text: "擊敗深淵之主" }], true, FALLBACK_IMAGES.ending);
+        return;
+      }
       setView(IMAGES.boss, "決戰深淵之主（剩餘 HP " + state.bossHp + "/20）", lines.join("\n"), [{ cls: "hp", text: "BOSS HP " + state.bossHp + "/20" }], true, FALLBACK_IMAGES.boss);
     }
     function getChoices() {
@@ -769,12 +774,126 @@
       if (state.phase === "event" && state.pendingEvent) {
         return state.pendingEvent.options.map((o) => ({ title: o.title, sub: o.sub, img: o.img, fallback: o.fallback || FALLBACK_IMAGES.ending, onClick: () => { executeWithStatTracking("事件選擇：" + o.title, () => o.action()); render(); } }));
       }
-      if (state.phase === "boss") return [{ title: "發動本回合決戰攻勢", sub: "隨機消耗 1 件常規遺物造成 1d3 傷害", img: IMAGES.boss, fallback: FALLBACK_IMAGES.boss, onClick: () => { executeWithStatTracking("BOSS決戰回合", () => doBossRound()); render(); } }];
+      if (state.phase === "boss") return [{ title: "發動本回合決戰攻勢", sub: "隨機消耗 1 件常規遺物造成 1d3 傷害（BOSS 戰遺物抵傷/反傷無效）", img: IMAGES.boss, fallback: FALLBACK_IMAGES.boss, onClick: () => { executeWithStatTracking("BOSS決戰回合", () => doBossRound()); render(); } }];
       if (state.phase === "throne") {
         const opts = [];
-        if (state.xia && state.xia.state === "white") opts.push({ title: "與希亞合力淨化深淵", sub: "觸發【隱藏結局】純白新世界", img: IMAGES.xiaWhite, fallback: FALLBACK_IMAGES.xiaWhite, onClick: () => { executeWithStatTracking("結局：純白新世界", () => { state.phase = "gameover"; setView(IMAGES.xiaWhite, "【隱藏結局】純白新世界", "純白新世界。", [{ cls: "ok", text: "純白新世界" }], true, FALLBACK_IMAGES.xiaWhite); }); render(); } });
-        if (state.guilt > 30) opts.push({ title: "坐上深淵王座", sub: "觸發【隱藏結局】新深淵之主", img: IMAGES.boss, fallback: FALLBACK_IMAGES.boss, onClick: () => { executeWithStatTracking("結局：新深淵之主", () => { state.phase = "gameover"; setView(IMAGES.boss, "【隱藏結局】新深淵之主", "新深淵之主。", [{ cls: "warn", text: "新深淵之主" }], true, FALLBACK_IMAGES.boss); }); render(); } });
-        opts.push({ title: "轉身向上返回地面城鎮", sub: "承受上升負荷", img: IMAGES.retreat, fallback: FALLBACK_IMAGES.retreat, onClick: () => { executeWithStatTracking("第8層啟程返航", () => doAscend(false)); render(); } });
+        const hasWhiteXia = !!(state.xia && state.xia.state === "white");
+        const hasBlackXia = !!(state.xia && state.xia.state === "black");
+        const lostXia = !state.xia;
+
+        if (hasWhiteXia) {
+          opts.push({
+            title: "與希亞合力淨化深淵",
+            sub: "觸發【隱藏結局】純白新世界",
+            img: IMAGES.xiaWhite,
+            fallback: FALLBACK_IMAGES.xiaWhite,
+            onClick: () => {
+              executeWithStatTracking("結局：純白新世界", () => {
+                state.phase = "gameover";
+                setView(
+                  IMAGES.xiaWhite,
+                  "【隱藏結局】純白新世界",
+                  "你與希亞緊握雙手，純白光環綻放出貫穿八層深淵的聖潔光芒，無盡黑霧在光輝中化為生機盎然的純白新世界！",
+                  [{ cls: "ok", text: "純白新世界" }],
+                  true,
+                  FALLBACK_IMAGES.xiaWhite
+                );
+              });
+              render();
+            }
+          });
+        }
+
+        if (state.guilt > 30) {
+          const throneTitle = hasBlackXia
+            ? "與黑希亞一同坐上深淵王座"
+            : (hasWhiteXia ? "坐上深淵王座" : "獨自坐上深淵王座");
+          const throneDesc = hasBlackXia
+            ? "你體內深不可測的深淵氣息與王座權柄完美契合。你踏上骸骨王座，漆黑光環的希亞單膝跪侍於側，深淵迎來了新的主宰！"
+            : (hasWhiteXia
+              ? "你沒有選擇淨化，而是以深不可測的深淵力量強行駕馭了王座。希亞在微光中沉默注視著加冕為新深淵之主的你……"
+              : "你獨自走上深淵最底層的王座，體內沸騰的深淵力量回應了這片無主之地，你加冕成為新的深淵之主！");
+          opts.push({
+            title: throneTitle,
+            sub: "觸發【隱藏結局】新深淵之主",
+            img: hasBlackXia ? IMAGES.xiaBlack : IMAGES.boss,
+            fallback: hasBlackXia ? FALLBACK_IMAGES.xiaBlack : FALLBACK_IMAGES.boss,
+            onClick: () => {
+              executeWithStatTracking("結局：新深淵之主", () => {
+                state.phase = "gameover";
+                setView(
+                  hasBlackXia ? IMAGES.xiaBlack : IMAGES.boss,
+                  "【隱藏結局】新深淵之主",
+                  throneDesc,
+                  [{ cls: "warn", text: "新深淵之主" }],
+                  true,
+                  hasBlackXia ? FALLBACK_IMAGES.xiaBlack : FALLBACK_IMAGES.boss
+                );
+              });
+              render();
+            }
+          });
+        }
+
+        if (hasBlackXia && state.guilt <= 30) {
+          opts.push({
+            title: "留在深淵底層",
+            sub: "觸發【隱藏結局】深淵狂想",
+            img: IMAGES.xiaBlack,
+            fallback: FALLBACK_IMAGES.xiaBlack,
+            onClick: () => {
+              executeWithStatTracking("結局：深淵狂想", () => {
+                state.phase = "gameover";
+                setView(
+                  IMAGES.xiaBlack,
+                  "【隱藏結局】深淵狂想",
+                  "你試圖留在深淵底層，卻因自身承載的力量尚不足以駕馭王座而遭到無主深淵反噬。在漆黑光環的希亞陪伴下，你的意識融入無窮低語，陷入永無止境的深淵狂想……",
+                  [{ cls: "warn", text: "深淵狂想" }],
+                  true,
+                  FALLBACK_IMAGES.xiaBlack
+                );
+              });
+              render();
+            }
+          });
+        }
+
+        if (lostXia && state.guilt <= 30) {
+          opts.push({
+            title: "原地休息",
+            sub: "觸發【隱藏結局】永恆寧靜",
+            img: IMAGES.ending,
+            fallback: FALLBACK_IMAGES.ending,
+            onClick: () => {
+              executeWithStatTracking("結局：永恆寧靜", () => {
+                state.phase = "gameover";
+                setView(
+                  IMAGES.ending,
+                  "【隱藏結局】永恆寧靜",
+                  "擊敗深淵之主後，你耗盡了最後一絲氣力，在再無低語的深淵最底層靜靜閉上雙眼，迎來了再無波瀾的永恆寧靜。",
+                  [{ cls: "ok", text: "永恆寧靜" }],
+                  true,
+                  FALLBACK_IMAGES.ending
+                );
+              });
+              render();
+            }
+          });
+        }
+
+        opts.push({
+          title: "轉身向上返回地面城鎮",
+          sub: "你決定離開深淵最底層，轉身踏上漫長而險惡的返程之路（第 8 層返回將承受兩倍上升負荷）！",
+          img: IMAGES.retreat,
+          fallback: FALLBACK_IMAGES.retreat,
+          onClick: () => {
+            executeWithStatTracking("第8層啟程返航", () => {
+              addLog("啟程返航", "你決定離開深淵最底層，轉身踏上漫長而險惡的返程之路（第 8 層返回將承受兩倍上升負荷）！");
+              doAscend(false);
+            });
+            render();
+          }
+        });
         return opts;
       }
       const nextD = state.depth + 1;
@@ -802,8 +921,8 @@
       if (state.xia) {
         compBox.style.display = "flex"; compBox.className = "companion-btn " + (state.xia.state === "black" ? "black" : "");
         compBox.innerHTML = state.xia.state === "white"
-          ? '<img class="companion-avatar" id="comp-avatar" alt="純白希亞" referrerpolicy="no-referrer" decoding="async" /><strong>同伴：純白希亞</strong> <span style="color:#ff8e8e">HP ' + state.xia.hp + '/' + state.xia.maxHp + '</span> <span style="color:#7cd1ff">SAN ' + state.xia.san + '/' + state.xia.maxSan + '</span>'
-          : '<img class="companion-avatar" id="comp-avatar" alt="漆黑希亞" referrerpolicy="no-referrer" decoding="async" /><strong>同伴：漆黑希亞</strong> <span style="color:#ff8e8e">HP ' + state.xia.hp + '/' + state.xia.maxHp + '</span> <span>SAN 0（免疫崩潰）</span>';
+          ? '<img class="companion-avatar" id="comp-avatar" alt="希亞頭像" referrerpolicy="no-referrer" decoding="async" /><span><strong>同伴：純白希亞</strong> · HP ' + state.xia.hp + '/' + state.xia.maxHp + ' · SAN ' + state.xia.san + '/' + state.xia.maxSan + '</span>'
+          : '<img class="companion-avatar" id="comp-avatar" alt="希亞頭像" referrerpolicy="no-referrer" decoding="async" /><span><strong>同伴：漆黑希亞</strong> · HP ' + state.xia.hp + '/' + state.xia.maxHp + ' · SAN 0（免疫崩潰）</span>';
         attachImgFallback($("comp-avatar"), IMAGES.xiaAvatar, FALLBACK_IMAGES.xiaAvatar);
       } else compBox.style.display = "none";
       const choicesWrap = $("choices"); choicesWrap.innerHTML = "";
@@ -832,7 +951,7 @@
     }
     function openStatLogDrawer() {
       const list = $("stat-log-list");
-      list.innerHTML = state.statLogs.length ? state.statLogs.map((entry) => '<div class="log-item"><div class="log-meta">#' + entry.step + ' · ' + entry.tag + ' · ' + entry.action + '</div><div style="font-size:11px;color:var(--muted);font-family:monospace;">快照: ' + entry.snapshot + '</div></div>').join("") : '<div class="log-item">尚無數值變化紀錄。</div>';
+      list.innerHTML = state.statLogs.length ? state.statLogs.map((entry) => '<div class="log-item"><div class="log-meta">#' + entry.step + ' · ' + entry.tag + ' · ' + entry.action + '</div><div>快照: ' + entry.snapshot + '</div></div>').join("") : '<div class="log-item">尚無數值變化紀錄。</div>';
       $("stat-log-drawer").classList.add("open");
     }
     function closeMoreMenu() { $("more-menu").classList.remove("open"); $("more-menu-btn").setAttribute("aria-expanded", "false"); }
