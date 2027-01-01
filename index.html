@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
-  <title>深淵探索 — ABYSS EXPEDITION (無劇透版 V7.9)</title>
+  <title>深淵探索 — ABYSS EXPEDITION (無劇透版 V8.0)</title>
   <style>
     :root {
       --bg: #0c1017; --panel: #141a24; --panel-2: #1a2230; --card: #1e2738;
@@ -20,8 +20,6 @@
     .btn { cursor: pointer; border: 1px solid var(--border); background: var(--panel-2); color: var(--text); border-radius: 10px; padding: 8px 12px; font-size: 13px; font-weight: 600; }
     .btn:hover { border-color: var(--accent); background: var(--card); }
     .btn-sm { padding: 5px 10px; font-size: 12px; }
-    .btn-danger { border-color: rgba(224,90,90,.55); color: #ff9c9c; background: rgba(224,90,90,.12); }
-    .btn-danger:hover { border-color: #ff8e8e; background: rgba(224,90,90,.22); }
     .menu-popover { position: absolute; right: 0; top: calc(100% + 6px); min-width: 212px; background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 6px; display: none; flex-direction: column; gap: 4px; z-index: 90; box-shadow: 0 10px 24px rgba(0,0,0,.45); }
     .menu-popover.open { display: flex; }
     .menu-item { cursor: pointer; border: none; background: transparent; color: var(--text); text-align: left; padding: 9px 11px; border-radius: 8px; font-size: 13px; font-weight: 600; }
@@ -110,7 +108,7 @@
     <header class="topbar">
       <div>
         <div class="brand-title">深淵探索</div>
-        <div class="brand-sub">ABYSS EXPEDITION · NO SPOILER (V7.9)</div>
+        <div class="brand-sub">ABYSS EXPEDITION · NO SPOILER (V8.0)</div>
       </div>
       <div class="menu-wrap">
         <button class="btn" id="more-menu-btn" type="button" aria-haspopup="menu" aria-expanded="false">...</button>
@@ -201,9 +199,9 @@
   </div>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <script>
-    const SAVE_KEY = "abyss_expedition_save_v7_9";
-    const CODEX_KEY = "abyss_expedition_codex_v7_9";
-    const LEADERBOARD_KEY = "abyss_expedition_leaderboard_v7_9";
+    const SAVE_KEY = "abyss_expedition_save_v8_0";
+    const CODEX_KEY = "abyss_expedition_codex_v8_0";
+    const LEADERBOARD_KEY = "abyss_expedition_leaderboard_v8_0";
 
     function makeArt(title, sub, c1, c2) {
       const svg =
@@ -305,8 +303,9 @@
 
     const state = {
       mode: "normal", maxHp: 10, maxSan: 10, hp: 10, san: 10, shield: 0,
-      depth: 0, expedition: 1, steps: 0, guilt: 0, hasCompression: false, ammo: 0,
-      relics: [], xia: null, xiaMet: false, xiaDied: false,
+      depth: 0, expedition: 1, steps: 0, guilt: 0, affection: 0,
+      hasCompression: false, ammo: 0, relics: [],
+      xia: null, xiaMet: false, xiaDied: false, xiaLeft: false, riftLocked: false,
       compressionOffered: false, bossHp: 0, bossDefeated: false,
       phase: "town", pendingEvent: null, queuedEvent: null, logs: [], statLogs: [],
       runRecorded: false,
@@ -379,16 +378,18 @@
       return {
         depth: state.depth, expedition: state.expedition, steps: state.steps, hp: state.hp, maxHp: state.maxHp,
         san: state.san, maxSan: state.maxSan, shield: state.shield, ammo: state.ammo,
-        bossHp: state.bossHp, guilt: state.guilt, hasCompression: state.hasCompression,
-        xiaMet: state.xiaMet, xiaDied: state.xiaDied, compressionOffered: state.compressionOffered,
-        bossDefeated: state.bossDefeated, relicsCount: state.relics.length, relicsList: [...state.relics],
+        bossHp: state.bossHp, guilt: state.guilt, affection: state.affection,
+        hasCompression: state.hasCompression, xiaMet: state.xiaMet, xiaDied: state.xiaDied,
+        xiaLeft: state.xiaLeft, riftLocked: state.riftLocked,
+        compressionOffered: state.compressionOffered, bossDefeated: state.bossDefeated,
+        relicsCount: state.relics.length, relicsList: [...state.relics],
         xiaState: state.xia ? state.xia.state : "none", xiaHp: state.xia ? state.xia.hp : 0, xiaSan: state.xia ? state.xia.san : 0
       };
     }
 
     function getSnapshotString(s) {
       const xiaStr = s.xiaState === "none" ? "無" : (s.xiaState === "white" ? "純白(HP " + s.xiaHp + "/SAN " + s.xiaSan + ")" : "漆黑(HP " + s.xiaHp + "/SAN 0)");
-      return "步數 " + s.steps + " | HP " + s.hp + "/" + s.maxHp + " | SAN " + s.san + "/" + s.maxSan + " | 護盾 " + s.shield + " | 罪惡值 guilt: " + s.guilt + " | 壓縮術: " + s.hasCompression + " | 彈藥: " + s.ammo + "/12 | 希亞: " + xiaStr + " | 遇希亞: " + s.xiaMet + " | 希亞亡: " + s.xiaDied + (s.bossHp > 0 ? " | BOSS HP: " + s.bossHp : "");
+      return "步數 " + s.steps + " | HP " + s.hp + "/" + s.maxHp + " | SAN " + s.san + "/" + s.maxSan + " | 護盾 " + s.shield + " | 罪惡值 guilt: " + s.guilt + " | 好感度 aff: " + s.affection + " | 壓縮術: " + s.hasCompression + " | 彈藥: " + s.ammo + "/12 | 希亞: " + xiaStr + " | 遇希亞: " + s.xiaMet + " | 希亞亡: " + s.xiaDied + " | 離隊: " + s.xiaLeft + " | 鎖決裂: " + s.riftLocked + (s.bossHp > 0 ? " | BOSS HP: " + s.bossHp : "");
     }
 
     function recordStatDiff(actionLabel, beforeSnap) {
@@ -398,7 +399,7 @@
         { k: "hp", name: "HP" }, { k: "san", name: "SAN" }, { k: "shield", name: "護盾" },
         { k: "depth", name: "層數" }, { k: "expedition", name: "遠征次數" }, { k: "steps", name: "步數" },
         { k: "ammo", name: "彈藥" }, { k: "bossHp", name: "BOSS HP" }, { k: "guilt", name: "罪惡值 (guilt)" },
-        { k: "relicsCount", name: "遺物數" }
+        { k: "affection", name: "好感度 (aff)" }, { k: "relicsCount", name: "遺物數" }
       ];
       numKeys.forEach((item) => {
         if (beforeSnap[item.k] !== after[item.k]) {
@@ -445,9 +446,11 @@
     function startNewRun(mode) {
       state.mode = mode; state.maxHp = mode === "easy" ? 20 : 10; state.maxSan = mode === "easy" ? 20 : 10;
       state.hp = state.maxHp; state.san = state.maxSan; state.shield = 0; state.depth = 0; state.expedition = 1;
-      state.steps = 0; state.guilt = 0; state.hasCompression = false; state.ammo = 0; state.relics = []; state.xia = null;
-      state.xiaMet = false; state.xiaDied = false; state.compressionOffered = false; state.bossHp = 0;
-      state.bossDefeated = false; state.phase = "town"; state.pendingEvent = null; state.queuedEvent = null;
+      state.steps = 0; state.guilt = 0; state.affection = 0;
+      state.hasCompression = false; state.ammo = 0; state.relics = [];
+      state.xia = null; state.xiaMet = false; state.xiaDied = false; state.xiaLeft = false; state.riftLocked = false;
+      state.compressionOffered = false; state.bossHp = 0; state.bossDefeated = false;
+      state.phase = "town"; state.pendingEvent = null; state.queuedEvent = null;
       state.logs = []; state.statLogs = []; state.runRecorded = false;
       const initSnap = takeStatSnapshot();
       state.statLogs.push({
@@ -473,8 +476,10 @@
         const payload = {
           savedAt: Date.now(), mode: state.mode, maxHp: state.maxHp, maxSan: state.maxSan,
           hp: state.hp, san: state.san, shield: state.shield, depth: state.depth, expedition: state.expedition,
-          steps: state.steps, guilt: state.guilt, hasCompression: state.hasCompression, ammo: state.ammo, relics: [...state.relics],
+          steps: state.steps, guilt: state.guilt, affection: state.affection,
+          hasCompression: state.hasCompression, ammo: state.ammo, relics: [...state.relics],
           xia: state.xia ? { ...state.xia } : null, xiaMet: state.xiaMet, xiaDied: state.xiaDied,
+          xiaLeft: state.xiaLeft, riftLocked: state.riftLocked,
           compressionOffered: state.compressionOffered, bossHp: state.bossHp, bossDefeated: state.bossDefeated,
           phase: state.phase, runRecorded: state.runRecorded, logs: [...state.logs], statLogs: [...state.statLogs], currentView: { ...state.currentView }
         };
@@ -499,22 +504,29 @@
         const defaultCap = safeMode === "easy" ? 20 : 10;
         const maxHp = parseSafeNum(p.maxHp, defaultCap, 1);
         const maxSan = parseSafeNum(p.maxSan, defaultCap, 1);
+        const restoredXia = (p.xia && typeof p.xia === "object") ? {
+          state: p.xia.state === "black" ? "black" : "white",
+          hp: parseSafeNum(p.xia.hp, maxHp, 0), maxHp: parseSafeNum(p.xia.maxHp, maxHp, 1),
+          san: p.xia.state === "black" ? 0 : parseSafeNum(p.xia.san, maxSan, 0),
+          maxSan: p.xia.state === "black" ? 0 : parseSafeNum(p.xia.maxSan, maxSan, 1)
+        } : null;
+        const isBlack = restoredXia && restoredXia.state === "black";
+        const rawAff = Number(p.affection);
+        const safeAff = isBlack ? 0 : (Number.isFinite(rawAff) ? Math.min(10, rawAff) : 0);
         Object.assign(state, {
           mode: safeMode, maxHp, maxSan,
           hp: Math.min(maxHp, parseSafeNum(p.hp, maxHp, 0)),
           san: Math.min(maxSan, parseSafeNum(p.san, maxSan, 0)),
           shield: parseSafeNum(p.shield, 0, 0), depth: parseSafeNum(p.depth, 0, 0),
           expedition: parseSafeNum(p.expedition, 1, 1), steps: parseSafeNum(p.steps, 0, 0),
-          guilt: parseSafeNum(p.guilt, 0, 0), hasCompression: !!p.hasCompression,
+          guilt: parseSafeNum(p.guilt, 0, 0), affection: safeAff,
+          hasCompression: !!p.hasCompression,
           ammo: Math.min(12, parseSafeNum(p.ammo, 0, 0)),
           relics: Array.isArray(p.relics) ? [...p.relics] : [],
-          xia: (p.xia && typeof p.xia === "object") ? {
-            state: p.xia.state === "black" ? "black" : "white",
-            hp: parseSafeNum(p.xia.hp, maxHp, 0), maxHp: parseSafeNum(p.xia.maxHp, maxHp, 1),
-            san: p.xia.state === "black" ? 0 : parseSafeNum(p.xia.san, maxSan, 0),
-            maxSan: p.xia.state === "black" ? 0 : parseSafeNum(p.xia.maxSan, maxSan, 1)
-          } : null,
-          xiaMet: !!p.xiaMet, xiaDied: !!p.xiaDied, compressionOffered: !!p.compressionOffered,
+          xia: restoredXia,
+          xiaMet: !!p.xiaMet, xiaDied: !!p.xiaDied,
+          xiaLeft: !!p.xiaLeft, riftLocked: isBlack ? true : !!p.riftLocked,
+          compressionOffered: !!p.compressionOffered,
           bossHp: parseSafeNum(p.bossHp, 0, 0), bossDefeated: !!p.bossDefeated,
           phase: p.phase === "event" ? "explore" : (p.phase || "town"),
           runRecorded: !!p.runRecorded, pendingEvent: null, queuedEvent: null,
@@ -621,6 +633,60 @@
       $("detail-modal").classList.add("open");
     }
 
+    function triggerRiftEvent() {
+      state.phase = "event";
+      state.pendingEvent = {
+        img: IMAGES.xiaWhite,
+        fallback: FALLBACK_IMAGES.xiaWhite,
+        title: "決裂",
+        desc: "希亞看著你身上愈發沉重的深淵氣息，神情黯然地停下腳步。理念與代價已走到盡頭——你打算如何抉擇？",
+        options: [
+          {
+            title: "目送離去",
+            sub: "希亞轉為「離隊」並自同伴欄移除；視同消逝（不進第 8 層、不觸發相遇、不銜接強制彈藥包）",
+            img: IMAGES.retreat,
+            fallback: FALLBACK_IMAGES.retreat,
+            action: () => {
+              state.xia = null;
+              state.xiaLeft = true;
+              state.xiaDied = true;
+              state.riftLocked = true;
+              state.phase = "explore";
+              setView(IMAGES.retreat, "決裂：目送離去", "希亞轉身沒入霧中，自此離開隊伍。後續不再觸發相遇事件，亦無法再靠希亞進入第 8 層。", [{ cls: "warn", text: "希亞離隊" }], true, FALLBACK_IMAGES.retreat);
+            }
+          },
+          {
+            title: "強行挽留",
+            sub: "轉入黑希亞線（判定與既有黑希亞一致）；好感度鎖定 0 且不再觸發決裂",
+            img: IMAGES.xiaBlack,
+            fallback: FALLBACK_IMAGES.xiaBlack,
+            action: () => {
+              state.xia = { state: "black", hp: state.maxHp, maxHp: state.maxHp, san: 0, maxSan: 0 };
+              state.affection = 0;
+              state.riftLocked = true;
+              state.phase = "explore";
+              setView(IMAGES.xiaBlack, "決裂：強行挽留", "漆黑的侵蝕強行束縛了希亞，純白光環染成死寂之黑。好感度鎖定為 0，不再觸發決裂。", [{ cls: "warn", text: "轉入黑希亞線" }], true, FALLBACK_IMAGES.xiaBlack);
+            }
+          }
+        ]
+      };
+    }
+
+    function applyWhiteXiaAffectionDelta(delta, sourceLabel) {
+      if (!state.xia || state.xia.state !== "white") return false;
+      if (delta > 0) {
+        state.affection = Math.min(10, state.affection + delta);
+      } else {
+        state.affection += delta;
+      }
+      addLog("同伴好感度變化", sourceLabel + "（" + (delta > 0 ? "+" + delta : delta) + "）。");
+      if (!state.riftLocked && state.affection < 0) {
+        triggerRiftEvent();
+        return true;
+      }
+      return false;
+    }
+
     function queueAmmoCraftEvent(forcedByXiaDeath = false) {
       if (!state.hasCompression || state.ammo >= 12) return;
       state.queuedEvent = {
@@ -634,6 +700,8 @@
               const gain = randInt(2, 4);
               state.ammo = Math.min(12, state.ammo + gain);
               state.guilt += 2;
+              const triggeredRift = applyWhiteXiaAffectionDelta(-2, "入隊後製作彈藥包");
+              if (triggeredRift) return;
               state.phase = state.bossDefeated ? "throne" : "explore";
               setView(IMAGES.compression, "製作彈藥包", "你施展壓縮術將周遭殘骸壓縮為【彈藥包】（獲得 +" + gain + " 次抵傷充能，當前充能 " + state.ammo + "/12 次）。", [{ cls: "warn", text: "彈藥包 " + state.ammo + "/12" }], true, FALLBACK_IMAGES.compression);
             }
@@ -705,7 +773,7 @@
         state.phase = "explore";
         return;
       }
-      if (!state.xiaMet && (d === 5 || d === 6)) {
+      if (!state.xiaMet && !state.xiaLeft && (d === 5 || d === 6)) {
         const chance = d === 5 ? 0.6 : 0.85;
         if (Math.random() < chance) {
           state.xiaMet = true; state.phase = "event";
@@ -717,6 +785,7 @@
                 title: "與希亞同行", sub: "主角回復 2 點 SAN（希亞維持滿狀態），後續下潛 SAN 檢定擲骰 -1", img: IMAGES.xiaWhite, fallback: FALLBACK_IMAGES.xiaWhite,
                 action: () => {
                   state.xia = { state: "white", hp: state.maxHp, maxHp: state.maxHp, san: state.maxSan, maxSan: state.maxSan };
+                  state.affection = Math.min(10, state.affection + 5);
                   state.san = Math.min(state.maxSan, state.san + 2); state.phase = "explore";
                   setView(IMAGES.xiaWhite, "希亞加入隊伍", "希亞展開潔白雙翼與你並肩同行！", [{ cls: "san", text: "主角 SAN +2" }], true, FALLBACK_IMAGES.xiaWhite);
                 }
@@ -733,7 +802,8 @@
                   state.hp -= 5;
                   if (checkDeath("你在淨化審判之光中倒下……", false)) return;
                   if (isDominate) {
-                    state.xia = { state: "black", hp: state.maxHp, maxHp: state.maxHp, san: 0, maxSan: 0 }; state.phase = "explore";
+                    state.xia = { state: "black", hp: state.maxHp, maxHp: state.maxHp, san: 0, maxSan: 0 };
+                    state.affection = 0; state.riftLocked = true; state.phase = "explore";
                     setView(IMAGES.xiaBlack, "支配：黑希亞入隊", "純白光環染成漆黑，希亞被迫臣服並加入隊伍。", [{ cls: "hp", text: "HP -5" }, { cls: "warn", text: "黑希亞入隊" }], true, FALLBACK_IMAGES.xiaBlack);
                   } else {
                     state.xiaDied = true;
@@ -762,7 +832,10 @@
               {
                 title: "學習「壓縮術」", sub: "解鎖製作彈藥包能力", img: IMAGES.compression, fallback: FALLBACK_IMAGES.compression,
                 action: () => {
-                  state.hasCompression = true; state.guilt += 10; state.phase = "explore";
+                  state.hasCompression = true; state.guilt += 10;
+                  const triggeredRift = applyWhiteXiaAffectionDelta(-5, "入隊後學習壓縮術");
+                  if (triggeredRift) return;
+                  state.phase = "explore";
                   setView(IMAGES.compression, "領悟壓縮術", "你領悟了空間與物質壓縮術。", [{ cls: "warn", text: "習得壓縮術" }], true, FALLBACK_IMAGES.compression);
                 }
               },
@@ -968,21 +1041,11 @@
 
         if (hasWhiteXia) {
           opts.push({
-            title: "與希亞合力淨化深淵",
-            sub: "觸發【隱藏結局】純白新世界",
-            img: IMAGES.xiaWhite,
-            fallback: FALLBACK_IMAGES.xiaWhite,
+            title: "與希亞合力淨化深淵", sub: "觸發【隱藏結局】純白新世界", img: IMAGES.xiaWhite, fallback: FALLBACK_IMAGES.xiaWhite,
             onClick: () => {
               executeWithStatTracking("結局：純白新世界", () => {
                 state.phase = "gameover";
-                setView(
-                  IMAGES.xiaWhite,
-                  "【隱藏結局】純白新世界",
-                  "你與希亞緊握雙手，純白光環綻放出貫穿八層深淵的聖潔光芒，無盡黑霧在光輝中化為生機盎然的純白新世界！",
-                  [{ cls: "ok", text: "純白新世界" }],
-                  true,
-                  FALLBACK_IMAGES.xiaWhite
-                );
+                setView(IMAGES.xiaWhite, "【隱藏結局】純白新世界", "你與希亞緊握雙手，純白光環綻放出貫穿八層深淵的聖潔光芒，無盡黑霧在光輝中化為生機盎然的純白新世界！", [{ cls: "ok", text: "純白新世界" }], true, FALLBACK_IMAGES.xiaWhite);
                 recordRunResult("【隱藏結局】純白新世界", "white_world");
               });
               render();
@@ -991,30 +1054,18 @@
         }
 
         if (state.guilt > 30) {
-          const throneTitle = hasBlackXia
-            ? "與黑希亞一同坐上深淵王座"
-            : (hasWhiteXia ? "坐上深淵王座" : "獨自坐上深淵王座");
+          const throneTitle = hasBlackXia ? "與黑希亞一同坐上深淵王座" : (hasWhiteXia ? "坐上深淵王座" : "獨自坐上深淵王座");
           const throneDesc = hasBlackXia
             ? "你體內深不可測的深淵氣息與王座權柄完美契合。你踏上骸骨王座，漆黑光環的希亞單膝跪侍於側，深淵迎來了新的主宰！"
             : (hasWhiteXia
               ? "你沒有選擇淨化，而是以深不可測的深淵力量強行駕馭了王座。希亞在微光中沉默注視著加冕為新深淵之主的你……"
               : "你獨自走上深淵最底層的王座，體內沸騰的深淵力量回應了這片無主之地，你加冕成為新的深淵之主！");
           opts.push({
-            title: throneTitle,
-            sub: "觸發【隱藏結局】新深淵之主",
-            img: hasBlackXia ? IMAGES.xiaBlack : IMAGES.boss,
-            fallback: hasBlackXia ? FALLBACK_IMAGES.xiaBlack : FALLBACK_IMAGES.boss,
+            title: throneTitle, sub: "觸發【隱藏結局】新深淵之主", img: hasBlackXia ? IMAGES.xiaBlack : IMAGES.boss, fallback: hasBlackXia ? FALLBACK_IMAGES.xiaBlack : FALLBACK_IMAGES.boss,
             onClick: () => {
               executeWithStatTracking("結局：新深淵之主", () => {
                 state.phase = "gameover";
-                setView(
-                  hasBlackXia ? IMAGES.xiaBlack : IMAGES.boss,
-                  "【隱藏結局】新深淵之主",
-                  throneDesc,
-                  [{ cls: "warn", text: "新深淵之主" }],
-                  true,
-                  hasBlackXia ? IMAGES.xiaBlack : FALLBACK_IMAGES.boss
-                );
+                setView(hasBlackXia ? IMAGES.xiaBlack : IMAGES.boss, "【隱藏結局】新深淵之主", throneDesc, [{ cls: "warn", text: "新深淵之主" }], true, hasBlackXia ? IMAGES.xiaBlack : FALLBACK_IMAGES.boss);
                 recordRunResult("【隱藏結局】新深淵之主", "new_lord");
               });
               render();
@@ -1024,21 +1075,11 @@
 
         if (hasBlackXia && state.guilt <= 30) {
           opts.push({
-            title: "留在深淵底層",
-            sub: "觸發【隱藏結局】深淵狂想",
-            img: IMAGES.xiaBlack,
-            fallback: FALLBACK_IMAGES.xiaBlack,
+            title: "留在深淵底層", sub: "觸發【隱藏結局】深淵狂想", img: IMAGES.xiaBlack, fallback: FALLBACK_IMAGES.xiaBlack,
             onClick: () => {
               executeWithStatTracking("結局：深淵狂想", () => {
                 state.phase = "gameover";
-                setView(
-                  IMAGES.xiaBlack,
-                  "【隱藏結局】深淵狂想",
-                  "你試圖留在深淵底層，卻因自身承載的力量尚不足以駕馭王座而遭到無主深淵反噬。在漆黑光環的希亞陪伴下，你的意識融入無窮低語，陷入永無止境的深淵狂想……",
-                  [{ cls: "warn", text: "深淵狂想" }],
-                  true,
-                  FALLBACK_IMAGES.xiaBlack
-                );
+                setView(IMAGES.xiaBlack, "【隱藏結局】深淵狂想", "你試圖留在深淵底層，卻因自身承載的力量尚不足以駕馭王座而遭到無主深淵反噬。在漆黑光環的希亞陪伴下，你的意識融入無窮低語，陷入永無止境的深淵狂想……", [{ cls: "warn", text: "深淵狂想" }], true, FALLBACK_IMAGES.xiaBlack);
                 recordRunResult("【隱藏結局】深淵狂想", "abyss_rhapsody");
               });
               render();
@@ -1048,21 +1089,11 @@
 
         if (lostXia && state.guilt <= 30) {
           opts.push({
-            title: "原地休息",
-            sub: "觸發【隱藏結局】永恆寧靜",
-            img: IMAGES.ending,
-            fallback: FALLBACK_IMAGES.ending,
+            title: "原地休息", sub: "觸發【隱藏結局】永恆寧靜", img: IMAGES.ending, fallback: FALLBACK_IMAGES.ending,
             onClick: () => {
               executeWithStatTracking("結局：永恆寧靜", () => {
                 state.phase = "gameover";
-                setView(
-                  IMAGES.ending,
-                  "【隱藏結局】永恆寧靜",
-                  "擊敗深淵之主後，你耗盡了最後一絲氣力，在再無低語的深淵最底層靜靜閉上雙眼，迎來了再無波瀾的永恆寧靜。",
-                  [{ cls: "ok", text: "永恆寧靜" }],
-                  true,
-                  FALLBACK_IMAGES.ending
-                );
+                setView(IMAGES.ending, "【隱藏結局】永恆寧靜", "擊敗深淵之主後，你耗盡了最後一絲氣力，在再無低語的深淵最底層靜靜閉上雙眼，迎來了再無波瀾的永恆寧靜。", [{ cls: "ok", text: "永恆寧靜" }], true, FALLBACK_IMAGES.ending);
                 recordRunResult("【隱藏結局】永恆寧靜", "eternal_stillness");
               });
               render();
@@ -1071,10 +1102,7 @@
         }
 
         opts.push({
-          title: "轉身向上返回地面城鎮",
-          sub: "你決定離開深淵最底層，轉身踏上漫長而險惡的返程之路（第 8 層返回將承受兩倍上升負荷）！",
-          img: IMAGES.retreat,
-          fallback: FALLBACK_IMAGES.retreat,
+          title: "轉身向上返回地面城鎮", sub: "你決定離開深淵最底層，轉身踏上漫長而險惡的返程之路（第 8 層返回將承受兩倍上升負荷）！", img: IMAGES.retreat, fallback: FALLBACK_IMAGES.retreat,
           onClick: () => {
             executeWithStatTracking("第8層啟程返航", () => {
               addLog("啟程返航", "你決定離開深淵最底層，轉身踏上漫長而險惡的返程之路（第 8 層返回將承受兩倍上升負荷）！");
@@ -1162,10 +1190,10 @@
     $("detail-modal").addEventListener("click", (e) => { if (e.target === $("detail-modal")) $("detail-modal").classList.remove("open"); });
     $("open-log-bottom").addEventListener("click", openLogDrawer); $("close-log-btn").addEventListener("click", () => $("log-drawer").classList.remove("open"));
     $("log-drawer").addEventListener("click", (e) => { if (e.target === $("log-drawer")) $("log-drawer").classList.remove("open"); });
-    $("copy-log-btn").addEventListener("click", async () => { const text = state.logs.map((l, i) => "[#" + (i + 1) + " " + l.tag + "] " + l.title + "：" + l.detail).join("\n"); if (text) { await navigator.clipboard?.writeText(text); showToast("已複製冒險日誌"); } });
+    $("copy-log-btn").addEventListener("click", async () => { const text = state.logs.map((l, i) => "#" + (i + 1) + " [" + l.tag + "] " + l.title + "：" + l.detail).join("\n"); if (text) { await navigator.clipboard?.writeText(text); showToast("已複製冒險日誌"); } });
     $("open-stat-log-bottom").addEventListener("click", openStatLogDrawer); $("close-stat-log-btn").addEventListener("click", () => $("stat-log-drawer").classList.remove("open"));
     $("stat-log-drawer").addEventListener("click", (e) => { if (e.target === $("stat-log-drawer")) $("stat-log-drawer").classList.remove("open"); });
-    $("copy-stat-log-btn").addEventListener("click", async () => { const text = state.statLogs.map((entry) => "[#" + entry.step + " " + entry.tag + "] " + entry.action + "\n快照: " + entry.snapshot).join("\n\n"); if (text) { await navigator.clipboard?.writeText(text); showToast("已複製詳細數值變化日誌"); } });
+    $("copy-stat-log-btn").addEventListener("click", async () => { const text = state.statLogs.map((entry) => "#" + entry.step + " [" + entry.tag + "] " + entry.action + "\n快照: " + entry.snapshot).join("\n\n"); if (text) { await navigator.clipboard?.writeText(text); showToast("已複製詳細數值變化日誌"); } });
     startNewRun("normal");
   </script>
 </body>
