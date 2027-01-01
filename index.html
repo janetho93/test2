@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
-  <title>深淵探索 — ABYSS EXPEDITION (無劇透版 V7.3)</title>
+  <title>深淵探索 — ABYSS EXPEDITION (無劇透版 V7.5)</title>
   <style>
     :root {
       --bg: #0c1017; --panel: #141a24; --panel-2: #1a2230; --card: #1e2738;
@@ -97,7 +97,7 @@
     <header class="topbar">
       <div>
         <div class="brand-title">深淵探索</div>
-        <div class="brand-sub">ABYSS EXPEDITION · NO SPOILER (V7.3)</div>
+        <div class="brand-sub">ABYSS EXPEDITION · NO SPOILER (V7.5)</div>
       </div>
       <div class="menu-wrap">
         <button class="btn" id="more-menu-btn" type="button" aria-haspopup="menu" aria-expanded="false">...</button>
@@ -183,7 +183,7 @@
   </div>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <script>
-    const SAVE_KEY = "abyss_expedition_save_v7_3";
+    const SAVE_KEY = "abyss_expedition_save_v7_5";
     function makeArt(title, sub, c1, c2) {
       const svg =
         '<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360" viewBox="0 0 640 360">' +
@@ -242,18 +242,18 @@
       ending: FALLBACK_IMAGES.ending
     };
     const RELIC_POOL = [
-      { name: "翡翠刻紋殘片", desc: "刻著細碎紋路的殘片，下潛時似乎能壓低某種耳語。", uses: null },
-      { name: "共鳴骨笛", desc: "吹響時會引起深淵共鳴的骨笛。", uses: null },
-      { name: "捕夢網殘環", desc: "殘破的編織環，能濾掉部分精神干擾。", uses: null },
-      { name: "先驅者手札", desc: "前人留下的筆記，隨持有物增多而漸顯端倪。", uses: null },
-      { name: "凝神線香", desc: "點燃後散發清幽香氣的線香。", uses: null },
-      { name: "凝血聖瓶", desc: "盛著暗紅液體的聖瓶，觸發特定機緣時會發熱。", uses: null },
-      { name: "餘燼提燈", desc: "提著微弱火光的提燈，返程時似能減輕部分重壓。", uses: null },
-      { name: "灰燼羅盤", desc: "指針紊亂的羅盤，出發前或許能帶來一層防護。", uses: null },
-      { name: "歸途錨石", desc: "散發空間波動的石塊。", uses: "剩餘 1 次" },
-      { name: "深淵鐵靴", desc: "厚重得異乎尋常的鐵靴。", uses: null },
-      { name: "貪婪石像", desc: "雙眼閃爍微光的石像。", uses: null },
-      { name: "潮汐懷錶", desc: "指針停擺的懷錶。", uses: "剩餘 1 次" }
+      { name: "翡翠刻紋殘片", desc: "每次下潛時，SAN 檢定擲骰值 -2。", uses: null },
+      { name: "共鳴骨笛", desc: "下潛 SAN 檢定失敗時，單次扣除的 SAN 上限為 4 點。", uses: null },
+      { name: "捕夢網殘環", desc: "遭遇敵人時，受到的 SAN 傷害減半（無條件捨去）。", uses: null },
+      { name: "先驅者手札", desc: "每次下潛時，SAN 檢定擲骰值額外降低 floor(持有遺物數 / 2)。", uses: null },
+      { name: "凝神線香", desc: "下潛 SAN 檢定成功時，回復 1 點 HP（不超過上限）。", uses: null },
+      { name: "凝血聖瓶", desc: "每次拾取新遺物（不含本道具）或觸發特殊事件時，回復 2 點 HP（不超過上限）。", uses: null },
+      { name: "餘燼提燈", desc: "向上撤退承受上升負荷時，HP 傷害減免 1 點（最低 0 點）。", uses: null },
+      { name: "灰燼羅盤", desc: "從地面出發進入第 1 層時，獲得 2 點護盾。", uses: null },
+      { name: "歸途錨石", desc: "主動啟動後立即返回地面城鎮（第 0 層），免除上升負荷並回復 HP/SAN 至上限；消耗後移除（限 1 次）。", uses: "限 1 次" },
+      { name: "深淵鐵靴", desc: "遭遇敵人時，免疫物理 HP 傷害（0 點）。", uses: null },
+      { name: "貪婪石像", desc: "拾取遺物時，有 20% 機率額外獲得 1 件未持有遺物（不連鎖觸發）。", uses: null },
+      { name: "潮汐懷錶", desc: "HP 或 SAN 歸零瀕死時自動碎裂並移除，將歸零項鎖定為 2 點（限 1 次）。", uses: "限 1 次" }
     ];
     const ENEMIES = [
       { name: "霧語拾荒者", layers: [1, 2], hp: 0, san: 1, text: "黑霧中竄出拾荒者搶奪補給，精神受到驚嚇！" },
@@ -453,12 +453,12 @@
         $("detail-modal-body").innerHTML =
           '<div style="font-size:17px;font-weight:800;">彈藥包</div>' +
           '<div class="modal-stats"><span class="badge warn">剩餘使用次數：' + state.ammo + ' / 12</span></div>' +
-          '<div class="modal-desc"><strong>功能：</strong>向上返回承受上升負荷時，自動抵擋等同充能次數的 HP 傷害。</div>';
+          '<div class="modal-desc"><strong>功能：</strong>向上撤退承受上升負荷時，自動消耗充能抵擋等量 HP 傷害（上限 12 次）。</div>';
         $("detail-modal").classList.add("open");
         return;
       }
       const meta = RELIC_POOL.find((r) => r.name === relicName);
-      const usesText = meta && meta.uses ? meta.uses : "無次數限制（被動生效）";
+      const usesText = meta && meta.uses ? meta.uses : "被動生效";
       const descText = meta ? meta.desc : "古老深淵遺物。";
       $("detail-modal-title").textContent = "遺物詳情";
       $("detail-modal-body").innerHTML =
@@ -801,7 +801,9 @@
       const compBox = $("companion-box");
       if (state.xia) {
         compBox.style.display = "flex"; compBox.className = "companion-btn " + (state.xia.state === "black" ? "black" : "");
-        compBox.innerHTML = '<img class="companion-avatar" id="comp-avatar" alt="希亞" referrerpolicy="no-referrer" decoding="async" /><strong>同伴：' + (state.xia.state === "white" ? "純白希亞" : "漆黑希亞") + '</strong>';
+        compBox.innerHTML = state.xia.state === "white"
+          ? '<img class="companion-avatar" id="comp-avatar" alt="純白希亞" referrerpolicy="no-referrer" decoding="async" /><strong>同伴：純白希亞</strong> <span style="color:#ff8e8e">HP ' + state.xia.hp + '/' + state.xia.maxHp + '</span> <span style="color:#7cd1ff">SAN ' + state.xia.san + '/' + state.xia.maxSan + '</span>'
+          : '<img class="companion-avatar" id="comp-avatar" alt="漆黑希亞" referrerpolicy="no-referrer" decoding="async" /><strong>同伴：漆黑希亞</strong> <span style="color:#ff8e8e">HP ' + state.xia.hp + '/' + state.xia.maxHp + '</span> <span>SAN 0（免疫崩潰）</span>';
         attachImgFallback($("comp-avatar"), IMAGES.xiaAvatar, FALLBACK_IMAGES.xiaAvatar);
       } else compBox.style.display = "none";
       const choicesWrap = $("choices"); choicesWrap.innerHTML = "";
