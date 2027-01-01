@@ -227,7 +227,10 @@
       xiaWhite: makeArt("光環微光 · 希亞", "HALOED XIA", "#23364d", "#131b29"),
       xiaBlack: makeArt("深淵氣息 · 希亞", "SHADOWED XIA", "#24192e", "#0c0d14"),
       xiaAvatar: makeArt("希亞頭像", "XIA AVATAR", "#203047", "#111824"),
+      meetXiaJoin: makeArt("遇希亞 · 入隊線", "XIA JOIN ROUTE", "#22354a", "#111824"),
+      meetXiaFight: makeArt("遇希亞 · 戰鬥線", "XIA COMBAT ROUTE", "#3a1b25", "#12121b"),
       boss: makeArt("深淵深處 · 巨影", "ABYSSAL SHADOW", "#3b151e", "#0c0d12"),
+      endNewLord: makeArt("新深淵之主", "NEW ABYSSAL LORD", "#231a30", "#0c0d14"),
       ending: makeArt("探索終局結算", "EXPEDITION ENDING", "#1e324a", "#0d1420")
     };
     const DRIVE_THUMB_MAP = {
@@ -243,7 +246,10 @@
       xiaWhite: "https://drive.google.com/thumbnail?id=12OUkLOz4oZvGieeW-IpHBoIY3b5mYAc1&sz=w1600",
       xiaBlack: "https://drive.google.com/thumbnail?id=1sSEFFjC35ak8sm6bEbKHnk3ngXsi_TDZ&sz=w1600",
       boss: "https://drive.google.com/thumbnail?id=1g2QEqcnUrdB3d7eP6l6Ue8qCyydyBAO4&sz=w1600",
-      xiaAvatar: "https://drive.google.com/thumbnail?id=1455qq09K02ip7a3ZVDv49xSS-x1RLPYe&sz=w1600"
+      xiaAvatar: "https://drive.google.com/thumbnail?id=1455qq09K02ip7a3ZVDv49xSS-x1RLPYe&sz=w1600",
+      meetXiaJoin: "https://drive.google.com/thumbnail?id=1IMo2XJ6LdK7VNzzWTxiURAk0SApqvDFP&sz=w1600",
+      meetXiaFight: "https://drive.google.com/thumbnail?id=1hTj7p_G8JFVhg6irlLGsUvPQRCTQi2oW&sz=w1600",
+      endNewLord: "https://drive.google.com/thumbnail?id=15kajj9wQOr9P4AT4AIbFEO5_HMtW8HNG&sz=w1600"
     };
     const IMAGES = {
       town: DRIVE_THUMB_MAP.town || FALLBACK_IMAGES.town,
@@ -258,14 +264,17 @@
       xiaWhite: DRIVE_THUMB_MAP.xiaWhite || FALLBACK_IMAGES.xiaWhite,
       xiaBlack: DRIVE_THUMB_MAP.xiaBlack || FALLBACK_IMAGES.xiaBlack,
       xiaAvatar: DRIVE_THUMB_MAP.xiaAvatar || FALLBACK_IMAGES.xiaAvatar,
+      meetXiaJoin: DRIVE_THUMB_MAP.meetXiaJoin || FALLBACK_IMAGES.meetXiaJoin,
+      meetXiaFight: DRIVE_THUMB_MAP.meetXiaFight || FALLBACK_IMAGES.meetXiaFight,
       boss: DRIVE_THUMB_MAP.boss || FALLBACK_IMAGES.boss,
+      endNewLord: DRIVE_THUMB_MAP.endNewLord || FALLBACK_IMAGES.endNewLord,
       ending: FALLBACK_IMAGES.ending
     };
     const ENDING_CATALOG = [
       { id: "normal_dawn", title: "【第 7 層獨自通關】常規結局｜深淵破曉", tag: "終局紀錄", img: IMAGES.ending, fallback: FALLBACK_IMAGES.ending },
       { id: "solo_bloody", title: "【第 7 層獨自通關】孤身結局｜染血的彈藥箱", tag: "終局紀錄", img: IMAGES.ending, fallback: FALLBACK_IMAGES.ending },
       { id: "white_world", title: "純白新世界", tag: "終局紀錄", img: IMAGES.xiaWhite, fallback: FALLBACK_IMAGES.ending },
-      { id: "new_lord", title: "新深淵之主", tag: "終局紀錄", img: IMAGES.boss, fallback: FALLBACK_IMAGES.ending },
+      { id: "new_lord", title: "新深淵之主", tag: "終局紀錄", img: IMAGES.endNewLord, fallback: FALLBACK_IMAGES.endNewLord },
       { id: "abyss_rhapsody", title: "深淵狂想", tag: "終局紀錄", img: IMAGES.xiaBlack, fallback: FALLBACK_IMAGES.ending },
       { id: "eternal_stillness", title: "永恆寧靜", tag: "終局紀錄", img: IMAGES.ending, fallback: FALLBACK_IMAGES.ending },
       { id: "return_daily", title: "回歸日常？", tag: "終局紀錄", img: IMAGES.ending, fallback: FALLBACK_IMAGES.ending },
@@ -742,10 +751,10 @@
           state.xiaMet = true; state.phase = "event";
           if (state.guilt < 5) {
             state.pendingEvent = {
-              img: IMAGES.xiaWhite, fallback: FALLBACK_IMAGES.xiaWhite, title: "裂隙微光",
+              img: IMAGES.meetXiaJoin, fallback: FALLBACK_IMAGES.meetXiaJoin, title: "裂隙微光",
               desc: "幽暗的深淵裂隙中灑下一道微光，背生潔白羽翼的亞人希亞向你伸出了手。",
               options: [{
-                title: "與希亞同行", sub: "主角回復 2 點 SAN，後續下潛 SAN 檢定擲骰 -1", img: IMAGES.xiaWhite, fallback: FALLBACK_IMAGES.xiaWhite,
+                title: "與希亞同行", sub: "主角回復 2 點 SAN，後續下潛 SAN 檢定擲骰 -1", img: IMAGES.meetXiaJoin, fallback: FALLBACK_IMAGES.meetXiaJoin,
                 action: () => {
                   state.xia = { state: "white", hp: state.maxHp, maxHp: state.maxHp, san: state.maxSan, maxSan: state.maxSan };
                   state.affection = Math.min(10, state.affection + 5);
@@ -757,7 +766,7 @@
           } else {
             const isDominate = state.guilt > 20;
             state.pendingEvent = {
-              img: IMAGES.xiaWhite, fallback: FALLBACK_IMAGES.xiaWhite, title: "裂隙攔阻",
+              img: IMAGES.meetXiaFight, fallback: FALLBACK_IMAGES.meetXiaFight, title: "裂隙攔阻",
               desc: "背生白翼的亞人希亞攔在前方，隨即發動淨化審判！",
               options: [{
                 title: "迎戰審判之光", sub: "承受 5 點真實 HP 傷害（不扣盾、不觸發遺物）", img: IMAGES.enemy, fallback: FALLBACK_IMAGES.enemy,
@@ -1019,11 +1028,11 @@
               ? "你沒有選擇淨化，而是以深不可測的深淵力量強行駕馭了王座。希亞在微光中沉默注視著加冕的你……"
               : "你獨自走上深淵最底層的王座，體內沸騰的深淵力量回應了這片無主之地，你加冕成為新的主宰！");
           opts.push({
-            title: throneTitle, sub: "承接深淵權柄", img: hasBlackXia ? IMAGES.xiaBlack : IMAGES.boss, fallback: hasBlackXia ? FALLBACK_IMAGES.xiaBlack : FALLBACK_IMAGES.boss,
+            title: throneTitle, sub: "承接深淵權柄", img: IMAGES.endNewLord, fallback: FALLBACK_IMAGES.endNewLord,
             onClick: () => {
               executeWithStatTracking("終局選擇：王座加冕", () => {
                 state.phase = "gameover";
-                setView(hasBlackXia ? IMAGES.xiaBlack : IMAGES.boss, "遠征終局", throneDesc, [{ cls: "warn", text: "王座終局" }], true, hasBlackXia ? IMAGES.xiaBlack : FALLBACK_IMAGES.boss);
+                setView(IMAGES.endNewLord, "遠征終局", throneDesc, [{ cls: "warn", text: "王座終局" }], true, FALLBACK_IMAGES.endNewLord);
                 recordRunResult("新深淵之主", "new_lord");
               });
               render();
