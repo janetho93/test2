@@ -1,1648 +1,1614 @@
+<!-- v1.3 | 2027-01-01 | sync docs: trim dive SAN range, relic logs & boss attack log -->
 <!DOCTYPE html>
-<!--
-  Version: v8.0
-  Date: 2027-01-01
-  Changelog:
-    - v8.0: 彈藥包限抵消上升負荷；罪惡值 > 20 天使線需先戰勝卡倫再強制入隊；同步版本標頭與存檔鍵。
-    - v7.0: 新增隱藏第 8 層深淵之主、多結局與難度模式。
--->
 <html lang="zh-Hant">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>深淵探索 — Abyss Descent v8.0</title>
-<style>
-  :root {
-    --bg: #0d1117;
-    --panel: #161b22;
-    --border: #30363d;
-    --text: #e6edf3;
-    --muted: #8b949e;
-    --hp: #f85149;
-    --san: #58a6ff;
-    --accent: #3fb950;
-    --warn: #d29922;
-    --special: #bc8cff;
-  }
-  * { box-sizing: border-box; }
-  body {
-    margin: 0;
-    background: var(--bg);
-    color: var(--text);
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", sans-serif;
-    line-height: 1.55;
-    padding: 12px;
-    max-width: 640px;
-    margin-inline: auto;
-  }
-  header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 10px;
-    gap: 6px;
-  }
-  h1 {
-    font-size: 1.12rem;
-    margin: 0;
-    letter-spacing: 0.04em;
-  }
-  .badges {
-    display: flex;
-    gap: 6px;
-    align-items: center;
-    flex-wrap: wrap;
-    justify-content: flex-end;
-  }
-  .badge {
-    font-size: 0.76rem;
-    padding: 3px 8px;
-    border-radius: 999px;
-    background: var(--panel);
-    border: 1px solid var(--border);
-    color: var(--muted);
-  }
-  .badge.easy {
-    border-color: #3fb950;
-    color: #7ee787;
-    background: #132a1c;
-  }
-  .badge.skill {
-    border-color: #8957e5;
-    color: #d2a8ff;
-    background: #231736;
-  }
-  .stats {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 8px;
-    background: var(--panel);
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    padding: 10px;
-    margin-bottom: 10px;
-  }
-  .stat { text-align: center; }
-  .stat-label { font-size: 0.75rem; color: var(--muted); }
-  .stat-val { font-size: 1.15rem; font-weight: 700; }
-  .hp-text { color: var(--hp); }
-  .san-text { color: var(--san); }
-  .bar {
-    height: 6px;
-    background: #21262d;
-    border-radius: 4px;
-    overflow: hidden;
-    margin-top: 4px;
-  }
-  .bar-fill-hp { height: 100%; background: var(--hp); transition: width 0.25s; }
-  .bar-fill-san { height: 100%; background: var(--san); transition: width 0.25s; }
-  .companion-card {
-    background: var(--panel);
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    padding: 9px 12px;
-    margin-bottom: 10px;
-    display: none;
-  }
-  .companion-card.white {
-    border-color: #e6edf3;
-    background: linear-gradient(135deg, #1b222c 0%, #232a35 100%);
-  }
-  .companion-card.black {
-    border-color: #6e40c9;
-    background: linear-gradient(135deg, #110d18 0%, #1c1326 100%);
-  }
-  .companion-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 6px;
-    gap: 6px;
-    flex-wrap: wrap;
-  }
-  .comp-name-white {
-    color: #ffffff;
-    font-weight: 700;
-    font-size: 0.92rem;
-    text-shadow: 0 0 8px rgba(255,255,255,0.45);
-  }
-  .comp-name-black {
-    color: #b392f0;
-    font-weight: 700;
-    font-size: 0.92rem;
-    background: #09060d;
-    padding: 2px 8px;
-    border-radius: 6px;
-    border: 1px solid #4c2889;
-  }
-  .comp-bars {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 10px;
-    font-size: 0.8rem;
-  }
-  .boss-card {
-    background: linear-gradient(135deg, #251018 0%, #160c14 100%);
-    border: 1px solid #f85149;
-    border-radius: 10px;
-    padding: 10px 12px;
-    margin-bottom: 10px;
-    display: none;
-  }
-  .boss-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 6px;
-  }
-  .boss-name {
-    color: #ff7b72;
-    font-weight: 800;
-    font-size: 0.98rem;
-    letter-spacing: 0.04em;
-  }
-  .relics {
-    background: var(--panel);
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    padding: 8px 10px;
-    margin-bottom: 10px;
-    font-size: 0.85rem;
-  }
-  .relic-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 4px;
-  }
-  .relic-tag {
-    display: inline-block;
-    background: #1f2937;
-    border: 1px solid #374151;
-    color: #93c5fd;
-    padding: 3px 8px;
-    border-radius: 6px;
-    margin: 3px 4px 0 0;
-    font-size: 0.8rem;
-    cursor: pointer;
-  }
-  .relic-tag.ammo {
-    background: #2b2116;
-    border-color: #d29922;
-    color: #f2cc60;
-  }
-  .relic-detail {
-    margin-top: 6px;
-    font-size: 0.78rem;
-    color: #cbd5e1;
-    background: #0d1117;
-    padding: 6px 8px;
-    border-radius: 6px;
-    border: 1px dashed var(--border);
-    display: none;
-  }
-  .log {
-    background: var(--panel);
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    padding: 12px;
-    height: 40vh;
-    min-height: 220px;
-    overflow-y: auto;
-    margin-bottom: 10px;
-    font-size: 0.92rem;
-  }
-  .log p { margin: 0 0 8px 0; }
-  .log p:last-child { margin-bottom: 0; }
-  .c-enemy { color: #ffa198; }
-  .c-relic { color: #79c0ff; }
-  .c-special { color: var(--special); }
-  .c-good { color: var(--accent); }
-  .c-warn { color: var(--warn); }
-  .c-angel-w { color: #ffffff; font-weight: 600; }
-  .c-angel-b { color: #c297ff; font-weight: 600; }
-  .c-boss { color: #ff7b72; font-weight: 600; }
-  .c-muted { color: var(--muted); font-size: 0.83rem; }
-  .actions {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-  }
-  button {
-    width: 100%;
-    padding: 11px 14px;
-    border-radius: 10px;
-    border: 1px solid var(--border);
-    background: #21262d;
-    color: var(--text);
-    font-size: 0.95rem;
-    font-weight: 600;
-    text-align: left;
-    cursor: pointer;
-    touch-action: manipulation;
-  }
-  button:active { transform: scale(0.99); }
-  button.primary {
-    background: #1f6feb;
-    border-color: #388bfd;
-    color: #fff;
-  }
-  button.anchor {
-    background: #3b235a;
-    border-color: #8957e5;
-    color: #f3e8ff;
-  }
-  button.danger {
-    background: #3d1d20;
-    border-color: #f85149;
-    color: #ffdcd7;
-  }
-  button.success {
-    background: #1b4721;
-    border-color: #3fb950;
-    color: #d2fedb;
-  }
-  button.boss-btn {
-    background: #5a1820;
-    border-color: #ff7b72;
-    color: #ffeef0;
-  }
-  button:disabled {
-    opacity: 0.45;
-    cursor: not-allowed;
-  }
-  .sub-hint {
-    display: block;
-    font-size: 0.77rem;
-    font-weight: 400;
-    color: #cbd5e1;
-    margin-top: 2px;
-  }
-  .footer-tools {
-    display: flex;
-    gap: 8px;
-    margin-top: 10px;
-  }
-  .footer-tools button {
-    text-align: center;
-    padding: 8px;
-    font-size: 0.82rem;
-    color: var(--muted);
-  }
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>深淵探索 — 文字冒險</title>
+  <style>
+    :root {
+      --bg-primary: #0b0e14;
+      --bg-secondary: #131822;
+      --bg-card: #19202e;
+      --border-color: #283246;
+      --text-main: #e2e8f0;
+      --text-muted: #94a3b8;
+      --accent-gold: #f59e0b;
+      --accent-hp: #ef4444;
+      --accent-san: #38bdf8;
+      --accent-purple: #a855f7;
+      --accent-green: #10b981;
+      --accent-danger: #dc2626;
+      --btn-bg: #1e293b;
+      --btn-hover: #2d3b52;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-primary);
+      color: var(--text-main);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+      line-height: 1.55;
+      display: flex;
+      justify-content: center;
+      min-height: 100vh;
+    }
+
+    .app-container {
+      width: 100%;
+      max-width: 680px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 10px 14px;
+    }
+
+    .title-group h1 {
+      margin: 0;
+      font-size: 1.15rem;
+      letter-spacing: 0.05em;
+      color: #f8fafc;
+    }
+
+    .subtitle {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 6px;
+    }
+
+    .btn-small {
+      background: var(--btn-bg);
+      color: var(--text-main);
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      padding: 5px 9px;
+      font-size: 0.75rem;
+      cursor: pointer;
+    }
+
+    .btn-small:active {
+      transform: scale(0.97);
+    }
+
+    .status-panel {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .top-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      font-size: 0.85rem;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      background: #1e293b;
+      border: 1px solid var(--border-color);
+    }
+
+    .badge-depth {
+      color: var(--accent-gold);
+      border-color: rgba(245, 158, 11, 0.4);
+    }
+
+    .badge-mode {
+      color: var(--accent-green);
+      border-color: rgba(16, 185, 129, 0.4);
+    }
+
+    .bars-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .stat-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 8px 10px;
+    }
+
+    .stat-header {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.82rem;
+      font-weight: 600;
+      margin-bottom: 5px;
+    }
+
+    .hp-text { color: var(--accent-hp); }
+    .san-text { color: var(--accent-san); }
+
+    .bar-track {
+      width: 100%;
+      height: 8px;
+      background: #0f172a;
+      border-radius: 4px;
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      transition: width 0.25s ease;
+    }
+
+    .bar-hp { background: var(--accent-hp); }
+    .bar-san { background: var(--accent-san); }
+
+    .companion-box {
+      background: var(--bg-card);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 0.82rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .companion-white {
+      border: 1px solid rgba(248, 250, 252, 0.5);
+      background: linear-gradient(90deg, rgba(248, 250, 252, 0.08), rgba(30, 41, 59, 0.6));
+      color: #f8fafc;
+    }
+
+    .companion-black {
+      border: 1px solid rgba(168, 85, 247, 0.6);
+      background: linear-gradient(90deg, rgba(15, 10, 25, 0.95), rgba(45, 20, 65, 0.6));
+      color: #e9d5ff;
+    }
+
+    .extra-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      font-size: 0.76rem;
+    }
+
+    .tag-shield {
+      color: #34d399;
+      background: rgba(16, 185, 129, 0.12);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      padding: 2px 7px;
+      border-radius: 6px;
+    }
+
+    .tag-skill {
+      color: #c084fc;
+      background: rgba(168, 85, 247, 0.12);
+      border: 1px solid rgba(168, 85, 247, 0.35);
+      padding: 2px 7px;
+      border-radius: 6px;
+    }
+
+    .relics-panel {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 10px 14px;
+    }
+
+    .panel-title {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .relics-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .relic-chip {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      padding: 4px 8px;
+      font-size: 0.78rem;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .relic-chip.ammo {
+      border-color: rgba(245, 158, 11, 0.5);
+      color: #fcd34d;
+    }
+
+    .relic-desc-box {
+      margin-top: 8px;
+      padding: 7px 10px;
+      background: #0f141e;
+      border-left: 3px solid var(--accent-gold);
+      border-radius: 4px;
+      font-size: 0.78rem;
+      color: #cbd5e1;
+      display: none;
+    }
+
+    .log-panel {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 12px 14px;
+      height: 290px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 0.88rem;
+    }
+
+    .log-entry {
+      padding-bottom: 6px;
+      border-bottom: 1px dashed rgba(148, 163, 184, 0.14);
+      word-break: break-word;
+    }
+
+    .log-entry:last-child {
+      border-bottom: none;
+    }
+
+    .log-system { color: #93c5fd; }
+    .log-danger { color: #fca5a5; }
+    .log-good { color: #6ee7b7; }
+    .log-gold { color: #fcd34d; }
+    .log-boss { color: #d8b4fe; font-weight: 500; }
+
+    .actions-panel {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .event-card {
+      background: var(--bg-card);
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      border-radius: 8px;
+      padding: 10px 12px;
+      margin-bottom: 4px;
+    }
+
+    .event-title {
+      font-weight: 700;
+      color: var(--accent-gold);
+      font-size: 0.92rem;
+      margin-bottom: 4px;
+    }
+
+    .event-desc {
+      font-size: 0.84rem;
+      color: var(--text-main);
+    }
+
+    .action-btn {
+      width: 100%;
+      text-align: left;
+      background: var(--btn-bg);
+      color: var(--text-main);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 11px 13px;
+      font-size: 0.86rem;
+      line-height: 1.4;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s;
+    }
+
+    .action-btn:hover {
+      background: var(--btn-hover);
+    }
+
+    .action-btn:active {
+      transform: scale(0.99);
+    }
+
+    .btn-dive {
+      border-left: 4px solid var(--accent-san);
+    }
+
+    .btn-return {
+      border-left: 4px solid var(--accent-gold);
+    }
+
+    .btn-anchor {
+      border-left: 4px solid var(--accent-green);
+      color: #a7f3d0;
+    }
+
+    .btn-boss {
+      border-left: 4px solid var(--accent-purple);
+      background: #241934;
+    }
+
+    .btn-choice {
+      border-left: 4px solid var(--accent-gold);
+    }
+
+    .ending-box {
+      background: linear-gradient(180deg, #19202e 0%, #111622 100%);
+      border: 1px solid var(--accent-gold);
+      border-radius: 8px;
+      padding: 14px;
+      text-align: center;
+    }
+
+    .ending-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--accent-gold);
+      margin-bottom: 8px;
+    }
+
+    .ending-desc {
+      font-size: 0.88rem;
+      margin-bottom: 12px;
+      color: #f1f5f9;
+    }
+
+    body.low-san {
+      background-color: #09060e;
+    }
+
+    body.low-san .log-panel {
+      border-color: rgba(168, 85, 247, 0.45);
+      box-shadow: inset 0 0 18px rgba(88, 28, 135, 0.25);
+    }
+  </style>
 </head>
 <body>
-
-<header>
-  <h1>深淵探索 <span id="headerLayerTag" style="font-size:0.8rem;color:var(--muted);">7F</span></h1>
-  <div class="badges">
-    <span class="badge easy" id="modeBadge" style="display:none;">✦ 簡單模式</span>
-    <span class="badge skill" id="skillBadge" style="display:none;">✦ 壓縮術</span>
-    <span class="badge" id="locBadge">地面城鎮（準備出發）</span>
-  </div>
-</header>
-
-<main class="log" id="logBox"></main>
-
-<section class="actions" id="actionBox"></section>
-
-<section class="stats" style="margin-top: 10px;">
-  <div class="stat">
-    <div class="stat-label">目前深度</div>
-    <div class="stat-val" id="layerVal">0 / 7 層</div>
-  </div>
-  <div class="stat">
-    <div class="stat-label">HP 生命值</div>
-    <div class="stat-val hp-text" id="hpVal">10 / 10</div>
-    <div class="bar"><div class="bar-fill-hp" id="hpBar" style="width:100%"></div></div>
-  </div>
-  <div class="stat">
-    <div class="stat-label">SAN 理智值</div>
-    <div class="stat-val san-text" id="sanVal">10 / 10</div>
-    <div class="bar"><div class="bar-fill-san" id="sanBar" style="width:100%"></div></div>
-  </div>
-</section>
-
-<section class="boss-card" id="bossCard">
-  <div class="boss-header">
-    <span class="boss-name">👁️ 最終頭目：深淵之主（隱藏第 8 層）</span>
-    <span class="hp-text" style="font-weight:700;" id="bossHpVal">20 / 20</span>
-  </div>
-  <div class="bar"><div class="bar-fill-hp" id="bossHpBar" style="width:100%"></div></div>
-  <div style="font-size:0.75rem;color:#ffa198;margin-top:5px;">
-    回合規則：主角隨機消耗 1 件常規遺物(1d3) → 卡倫攻擊(1d3) → BOSS 隨機攻擊一人(1d3)；觸發遺物抵傷時損毀並反傷（彈藥包無效）
-  </div>
-</section>
-
-<section class="companion-card" id="companionCard">
-  <div class="companion-header">
-    <span id="compNameDisplay">同行同伴：卡倫</span>
-    <span id="compTagDisplay" style="font-size:0.75rem;color:var(--muted);"></span>
-  </div>
-  <div class="comp-bars">
-    <div>
-      <div style="display:flex;justify-content:space-between;">
-        <span style="color:var(--muted);">同伴 HP</span>
-        <span class="hp-text" id="compHpVal">10 / 10</span>
+  <div class="app-container">
+    <header>
+      <div class="title-group">
+        <h1>深淵探索</h1>
+        <div class="subtitle">ABYSS EXPEDITION · v1.3</div>
       </div>
-      <div class="bar"><div class="bar-fill-hp" id="compHpBar" style="width:100%"></div></div>
-    </div>
-    <div>
-      <div style="display:flex;justify-content:space-between;">
-        <span style="color:var(--muted);">同伴 SAN</span>
-        <span class="san-text" id="compSanVal">10 / 10</span>
+      <div class="header-actions">
+        <button class="btn-small" onclick="saveGameManual()">手動存檔</button>
+        <button class="btn-small" onclick="loadGameManual()">讀取存檔</button>
+        <button class="btn-small" onclick="confirmNewGame()">重新開局</button>
       </div>
-      <div class="bar"><div class="bar-fill-san" id="compSanBar" style="width:100%"></div></div>
-    </div>
+    </header>
+
+    <section class="status-panel">
+      <div class="top-meta">
+        <div>
+          <span class="badge badge-depth" id="depth-display">第 0 層｜地面城鎮</span>
+          <span class="badge badge-mode" id="mode-display">標準模式</span>
+        </div>
+        <span style="color: var(--text-muted); font-size: 0.8rem;" id="expedition-display">第 1 趟遠征</span>
+      </div>
+
+      <div class="bars-grid">
+        <div class="stat-box">
+          <div class="stat-header">
+            <span class="hp-text">HP 生命值</span>
+            <span class="hp-text" id="hp-text">10 / 10</span>
+          </div>
+          <div class="bar-track">
+            <div class="bar-fill bar-hp" id="hp-bar" style="width: 100%;"></div>
+          </div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-header">
+            <span class="san-text">SAN 理智值</span>
+            <span class="san-text" id="san-text">10 / 10</span>
+          </div>
+          <div class="bar-track">
+            <div class="bar-fill bar-san" id="san-bar" style="width: 100%;"></div>
+          </div>
+        </div>
+      </div>
+
+      <div id="companion-container" style="display: none;"></div>
+
+      <div class="extra-tags" id="extra-tags"></div>
+    </section>
+
+    <section class="relics-panel">
+      <div class="panel-title">
+        <span>持有遺物與道具（點擊查看效果）</span>
+        <span id="relic-count">0 件</span>
+      </div>
+      <div class="relics-list" id="relics-list">
+        <span style="font-size: 0.78rem; color: var(--text-muted);">尚未持有任何遺物</span>
+      </div>
+      <div class="relic-desc-box" id="relic-desc-box"></div>
+    </section>
+
+    <section class="log-panel" id="log-panel"></section>
+
+    <section class="actions-panel" id="actions-panel"></section>
   </div>
-</section>
 
-<section class="relics" id="relicBox">
-  <div class="relic-header">
-    <span style="color:var(--muted);">攜帶遺物（無上限，點擊查看效果）：</span>
-    <span id="relicCount" style="color:#79c0ff;font-size:0.78rem;">0 件</span>
-  </div>
-  <div id="relicList">無</div>
-  <div class="relic-detail" id="relicDetail"></div>
-</section>
+  <script>
+    const SAVE_KEY = "abyss_expedition_save_v3";
 
-<div class="footer-tools">
-  <button onclick="resetGame()">重新開始新局（重選難度）</button>
-</div>
+    const RELIC_DEFS = [
+      { id: "jade_fragment", name: "翡翠刻紋殘片", type: "理智", desc: "下潛 SAN 檢定擲骰結果 -2。" },
+      { id: "bone_flute", name: "共鳴骨笛", type: "理智", desc: "SAN 檢定失敗時，最大損耗由 6 降為 4。" },
+      { id: "dreamcatcher", name: "捕夢網殘環", type: "理智", desc: "遭遇敵人時的 SAN 傷害減半（向下取整）。" },
+      { id: "pioneer_notes", name: "先驅者手札", type: "成長", desc: "每持有 2 件遺物，下潛 SAN 檢定擲骰額外 -1。" },
+      { id: "incense", name: "凝神線香", type: "續航", desc: "每次下潛過檢定時，額外回復 1 點 HP。" },
+      { id: "blood_vial", name: "凝血聖瓶", type: "續航", desc: "每次獲得新遺物或觸發特殊事件時，回復 2 點 HP。" },
+      { id: "ember_lantern", name: "餘燼提燈", type: "撤退", desc: "向上返回時，每層消耗的 HP 減少 1 點（最低 0）；第 8 層及以後計算為「基礎層數 HP × 2 - 1」。" },
+      { id: "ash_compass", name: "灰燼羅盤", type: "撤退", desc: "在城鎮休養出發時，獲得 2 點臨時護盾抵擋首次 HP 傷害。" },
+      { id: "return_anchor", name: "歸途錨石", type: "撤退", desc: "可隨時啟動直接傳送回地面城鎮（免扣上升 HP，一次性消耗）。" },
+      { id: "abyss_boots", name: "深淵鐵靴", type: "防禦", desc: "免疫所有敵人造成的 HP 傷害。" },
+      { id: "greed_idol", name: "貪婪石像", type: "成長", desc: "每當發現遺物時，有 20% 機率額外再發現 1 件遺物。" },
+      { id: "tide_watch", name: "潮汐懷錶", type: "保命", desc: "HP 或 SAN 歸零時消耗並鎖定在 2（一次性保命）。" }
+    ];
 
-<script>
-const SAVE_KEY = "abyss_descent_save_v8_0";
-const MAX_AMMO_CHARGES = 12;
-const AMMO_HP_PER_CHARGE = 1;
-const BOSS_MAX_HP = 20;
+    const ENEMIES = [
+      { name: "霧語拾荒者", minD: 1, maxD: 2, hp: 0, san: 1, desc: "黑霧中竄出拾荒者搶奪補給，精神受到驚嚇！" },
+      { name: "石殼守衛", minD: 1, maxD: 4, hp: 2, san: 0, desc: "岩壁剝落化為石殼守衛揮擊而來，你硬扛下一擊。" },
+      { name: "回聲擬態體", minD: 2, maxD: 5, hp: 0, san: 2, desc: "黑暗傳來與你一模一樣的呼救聲，理智產生動搖。" },
+      { name: "蝕燈祭司", minD: 3, maxD: 6, hp: 1, san: 2, desc: "提著蒼白骨燈的祭司低聲誦念，深淵低語刺入腦海。" },
+      { name: "蛇首哨兵", minD: 5, maxD: 7, hp: 3, san: 1, desc: "刻滿古紋的蛇首哨兵攔住去路，沉重尾擊震傷內腑！" },
+      { name: "深淵凝視者", minD: 6, maxD: 7, hp: 1, san: 3, desc: "無數瞳孔在深處同時睜開，直視深淵令精神劇烈撕裂！" }
+    ];
 
-const RELIC_POOL = [
-  { id: "jade_shard", name: "翡翠刻紋殘片", cat: "理智", desc: "下潛 SAN 檢定擲骰結果 -2" },
-  { id: "echo_flute", name: "共鳴骨笛", cat: "理智", desc: "SAN 檢定失敗時，最大損耗由 6 降為 4" },
-  { id: "calm_incense", name: "凝神線香", cat: "續航", desc: "每次下潛過檢定時，額外回復 1 點 HP" },
-  { id: "dream_catcher", name: "捕夢網殘環", cat: "理智", desc: "遭遇敵人時的 SAN 傷害減半（向下取整）" },
-  { id: "abyss_diary", name: "先驅者手札", cat: "成長", desc: "每持有 2 件遺物，下潛 SAN 檢定擲骰額外 -1" },
-  { id: "ember_lantern", name: "餘燼提燈", cat: "撤退", desc: "向上返回時，每層消耗的 HP 減少 1 點（第 8 層起為基礎×2 - 1）" },
-  { id: "blood_vial", name: "凝血聖瓶", cat: "續航", desc: "每次獲得新遺物或觸發特殊事件時，回復 2 點 HP" },
-  { id: "iron_boots", name: "深淵鐵靴", cat: "防禦", desc: "免疫所有敵人造成的 HP 傷害（BOSS 戰抵傷後損毀並反傷）" },
-  { id: "ash_compass", name: "灰燼羅盤", cat: "撤退", desc: "在城鎮休養出發時，獲得 2 點臨時護盾抵擋首次 HP 傷害" },
-  { id: "greed_idol", name: "貪婪石像", cat: "成長", desc: "每當發現遺物時，有 20% 機率額外再發現 1 件遺物" },
-  { id: "tidal_watch", name: "潮汐懷錶", cat: "保命", desc: "HP 或 SAN 歸零時消耗並鎖定在 2（一次性保命，無法抵擋真實傷害）" },
-  { id: "anchor_stone", name: "歸途錨石", cat: "撤退", desc: "可隨時啟動直接傳送回地面城鎮（免扣上升 HP，一次性消耗）" }
-];
+    let state = null;
 
-const ENEMY_POOL = [
-  { min: 1, max: 2, name: "霧語拾荒者", text: "黑霧中竄出拾荒者搶奪補給，精神受到驚嚇！", hp: 0, san: 1 },
-  { min: 1, max: 4, name: "石殼守衛", text: "岩壁剝落化為石殼守衛揮擊而來，你硬扛下一擊。", hp: 2, san: 0 },
-  { min: 2, max: 5, name: "回聲擬態體", text: "黑暗傳來與你一模一樣的呼救聲，理智產生動搖。", hp: 0, san: 2 },
-  { min: 3, max: 6, name: "蝕燈祭司", text: "提著蒼白骨燈的祭司低聲誦念，深淵低語刺入腦海。", hp: 1, san: 2 },
-  { min: 5, max: 7, name: "蛇首哨兵", text: "刻滿古紋的蛇首哨兵攔住去路，沉重尾擊震傷內腑！", hp: 3, san: 1 },
-  { min: 6, max: 7, name: "深淵凝視者", text: "無數瞳孔在深處同時睜開，直視深淵令精神劇烈撕裂！", hp: 1, san: 3 }
-];
+    function randInt(min, max) {
+      return Math.floor(Math.random() * (max - min + 1)) + min;
+    }
 
-function defaultState() {
-  return {
-    difficulty: null, // null (未選擇) | "normal" | "easy"
-    layer: 0,
-    maxLayer: 7,
-    trip: 1,
-    hp: 10,
-    maxHp: 10,
-    san: 10,
-    maxSan: 10,
-    shield: 0,
-    sin: 0,
-    companion: null, // { name: "卡倫", alignment: "white"|"black", hp, maxHp, san, maxSan }
-    companionDied: false,
-    angelMet: false,
-    bossBattle: null, // { active: true, hp: 20, maxHp: 20, round: 1 }
-    bossDefeated: false,
-    relics: [],
-    eventQueue: [],
-    compressionMet: false,
-    learnedCompression: false,
-    selectedRelicId: null,
-    pendingEvent: null,
-    status: "PLAYING", // "PLAYING" | "WIN" | "DEAD_HP" | "DEAD_SAN"
-    endingTitle: "",
-    logs: [
-      { cls: "c-good", text: "你抵達深淵邊緣的地面城鎮。請先選擇本局難度模式後開始探索。" },
-      { cls: "c-muted", text: "規則提示：標準模式上限 HP 10 / SAN 10；簡單模式主角與同伴的 HP、SAN 上限皆變為 2 倍（20 / 20）。" }
-    ]
-  };
-}
+    function createInitialState(difficulty = "normal") {
+      const maxStat = difficulty === "easy" ? 20 : 10;
+      return {
+        phase: "mode_select", // mode_select, explore, event, boss, throne_choice, ending
+        difficulty: difficulty,
+        maxHp: maxStat,
+        maxSan: maxStat,
+        hp: maxStat,
+        san: maxStat,
+        depth: 0,
+        expedition: 1,
+        sin: 0,
+        hasCompression: false,
+        compressionEventSeen: false,
+        angelSeen: false,
+        ammoCharges: 0,
+        shield: 0,
+        relics: [], // array of relic ids
+        companion: null, // null or { state: 'white'|'black', hp, maxHp, san, maxSan }
+        companionDied: false,
+        pendingEvent: null,
+        boss: null,
+        ending: null,
+        logs: []
+      };
+    }
 
-let state = loadState();
+    function addLog(text, cls = "") {
+      state.logs.push({ text, cls });
+      if (state.logs.length > 80) state.logs.shift();
+    }
 
-function loadState() {
-  try {
-    const raw = localStorage.getItem(SAVE_KEY);
-    if (raw) {
-      const parsed = JSON.parse(raw);
-      if (parsed && typeof parsed.layer === "number") {
-        if (!Array.isArray(parsed.eventQueue)) parsed.eventQueue = [];
-        if (typeof parsed.sin !== "number") parsed.sin = 0;
-        if (typeof parsed.angelMet !== "boolean") parsed.angelMet = false;
-        if (typeof parsed.companionDied !== "boolean") parsed.companionDied = false;
-        if (typeof parsed.bossDefeated !== "boolean") parsed.bossDefeated = false;
-        if (typeof parsed.endingTitle !== "string") parsed.endingTitle = "";
-        return parsed;
+    function hasRelic(id) {
+      return state.relics.includes(id);
+    }
+
+    function removeRelic(id) {
+      const idx = state.relics.indexOf(id);
+      if (idx !== -1) state.relics.splice(idx, 1);
+    }
+
+    function getRegularRelicCount() {
+      return state.relics.length;
+    }
+
+    function startNewGame() {
+      state = createInitialState("normal");
+      addLog("你站在深淵裂隙邊緣的地面城鎮中，準備展開未知的探索。請先選擇難度模式。", "log-system");
+      render();
+    }
+
+    function confirmNewGame() {
+      if (confirm("確定要放棄目前進度並重新開局嗎？")) {
+        startNewGame();
       }
     }
-  } catch (e) {}
-  return defaultState();
-}
 
-function saveState() {
-  try {
-    localStorage.setItem(SAVE_KEY, JSON.stringify(state));
-  } catch (e) {}
-}
+    function selectDifficulty(mode) {
+      state = createInitialState(mode);
+      state.phase = "explore";
+      const label = mode === "easy" ? "簡單模式（HP 20 / SAN 20）" : "標準模式（HP 10 / SAN 10）";
+      addLog(`已選擇【${label}】。你整頓好行裝，隨時可以向深淵第 1 層出發。`, "log-system");
+      autoSave();
+      render();
+    }
 
-function selectDifficulty(mode) {
-  state.difficulty = mode;
-  const mult = (mode === "easy") ? 2 : 1;
-  state.maxHp = 10 * mult;
-  state.hp = state.maxHp;
-  state.maxSan = 10 * mult;
-  state.san = state.maxSan;
-  if (mode === "easy") {
-    addLog("✦ 已選擇【簡單模式】：主角與後續同伴的 HP 與 SAN 上限皆提升為 2 倍（20 / 20）！", "c-good");
-  } else {
-    addLog("⚔️ 已選擇【標準模式】：主角與同伴初始上限為 HP 10 / SAN 10。", "c-good");
-  }
-  saveState();
-  render();
-}
+    function autoSave() {
+      try {
+        localStorage.setItem(SAVE_KEY, JSON.stringify(state));
+      } catch (e) {}
+    }
 
-function hasRelic(id) {
-  return state.relics.some(r => r.id === id);
-}
+    function saveGameManual() {
+      autoSave();
+      alert("進度已儲存至瀏覽器本機！");
+    }
 
-function getAmmoPack() {
-  return state.relics.find(r => r.id === "ammo_pack");
-}
-
-function addLog(text, cls = "") {
-  state.logs.push({ text, cls });
-  if (state.logs.length > 120) state.logs.shift();
-}
-
-function randInt(min, max) {
-  return Math.floor(Math.random() * (max - min + 1)) + min;
-}
-
-function getDescentBonus() {
-  let bonus = 0;
-  if (hasRelic("jade_shard")) bonus += 2;
-  if (hasRelic("abyss_diary")) bonus += Math.floor(state.relics.length / 2);
-  if (state.companion && state.companion.alignment === "white") bonus += 1; // 白色卡倫：後續 SAN 判定 -1（成功率 +10%）
-  return bonus;
-}
-
-function queueGuaranteedAmmoEvent(reasonText) {
-  if (!state.learnedCompression || state.status !== "PLAYING") return;
-  state.eventQueue.unshift({
-    title: "強制觸發｜壓縮術衝動：製作彈藥包",
-    desc: `${reasonText}體內的「壓縮術」產生強烈共鳴，你可以將殘留的物質壓縮為彈藥包。`,
-    choices: [
-      {
-        label: "施展壓縮術製作彈藥包",
-        run: () => craftAmmoPack()
-      },
-      {
-        label: "壓抑衝動，轉身離開",
-        run: () => addLog("你克制住使用壓縮術的念頭，默默離開了現場。", "c-muted")
+    function loadGameManual() {
+      try {
+        const raw = localStorage.getItem(SAVE_KEY);
+        if (!raw) {
+          alert("找不到本機存檔。");
+          return;
+        }
+        state = JSON.parse(raw);
+        render();
+        alert("存檔讀取成功！");
+      } catch (e) {
+        alert("讀取存檔失敗。");
       }
-    ]
-  });
-}
-
-function handleCompanionDeath(causeText, allowAmmoTrigger = true) {
-  if (!state.companion) return;
-  const compName = state.companion.name;
-  state.companion = null;
-  state.companionDied = true;
-  addLog(`【同伴隕落】${compName}${causeText}，徹底消散於深淵之中……`, "c-enemy");
-  if (allowAmmoTrigger && state.learnedCompression && !(state.bossBattle && state.bossBattle.active)) {
-    addLog("✦ 體內的【壓縮術】因目睹同伴消逝而劇烈共鳴，必定觸發製作彈藥包！", "c-special");
-    queueGuaranteedAmmoEvent(`目睹同伴「${compName}」消逝後，`);
-  }
-}
-
-function triggerGameOver(reasonType, customMsg) {
-  state.status = reasonType;
-  state.eventQueue = [];
-  state.pendingEvent = null;
-  if (state.bossBattle) state.bossBattle.active = false;
-  if (state.bossDefeated) {
-    state.endingTitle = "結局：沒有歸途";
-    addLog(`💀 【隱藏結局｜沒有歸途】${customMsg}——你雖擊敗了深淵之主，卻終究沒能活著走回地面城鎮……`, "c-enemy");
-  } else {
-    state.endingTitle = "探索失敗";
-    addLog(customMsg, "c-enemy");
-  }
-}
-
-// 通用傷害結算（非遇敵普通戰鬥、非 BOSS 戰）
-function applyDamage(hpLoss, sanLoss, options = {}) {
-  const { trueDamage = false } = options;
-
-  if (!trueDamage && hpLoss > 0 && state.shield > 0) {
-    const blocked = Math.min(state.shield, hpLoss);
-    state.shield -= blocked;
-    hpLoss -= blocked;
-    addLog(`灰燼羅盤護盾抵銷了 ${blocked} 點 HP 傷害！`, "c-relic");
-  }
-
-  state.hp = Math.max(0, state.hp - hpLoss);
-  state.san = Math.max(0, state.san - sanLoss);
-
-  if (!trueDamage && (state.hp === 0 || state.san === 0) && hasRelic("tidal_watch")) {
-    state.relics = state.relics.filter(r => r.id !== "tidal_watch");
-    if (state.hp === 0) state.hp = 2;
-    if (state.san === 0) state.san = 2;
-    addLog("【潮汐懷錶碎裂】指針逆轉，強行將你從絕境拉回（數值鎖定為 2）！", "c-special");
-  }
-
-  if (state.hp <= 0) {
-    triggerGameOver("DEAD_HP", "你的 HP 歸零，肉體無法承受深淵重壓而倒下……探索失敗。");
-  } else if (state.san <= 0) {
-    triggerGameOver("DEAD_SAN", "你的 SAN 歸零，意識徹底迷失在深淵低語中……探索失敗。");
-  }
-}
-
-// 遇敵專屬結算（優先結算遺物效果，再結算同伴承擔/犧牲，且卡倫不受遺物效果影響）
-function resolveEnemyEncounter(enemy) {
-  let eHp = enemy.hp;
-  let eSan = enemy.san;
-  let notes = [];
-
-  // 1. 優先結算遺物效果
-  if (eHp > 0 && hasRelic("iron_boots")) {
-    eHp = 0;
-    notes.push("深淵鐵靴免疫 HP 傷害");
-  }
-  if (eSan > 0 && hasRelic("dream_catcher")) {
-    eSan = Math.floor(eSan / 2);
-    notes.push("捕夢網減半 SAN 傷害");
-  }
-  if (eHp > 0 && state.shield > 0) {
-    const blocked = Math.min(state.shield, eHp);
-    state.shield -= blocked;
-    eHp -= blocked;
-    notes.push(`灰燼羅盤護盾抵銷 ${blocked} HP`);
-  }
-
-  const noteStr = notes.length ? `（${notes.join("，")}）` : "";
-  addLog(`【遭遇敵人：${enemy.name}】${enemy.text}（遺物結算後傷害：HP -${eHp}，SAN -${eSan}）${noteStr}`, "c-enemy");
-
-  // 2. 結算同伴（白色與黑色卡倫皆適用遇敵承擔與致命犧牲）
-  if (state.companion && eHp > 0) {
-    if (eHp > state.hp) {
-      addLog(
-        `【同伴犧牲】敵人致命一擊（${eHp} 點 HP 傷害）即將貫穿你（目前 HP ${state.hp}），${state.companion.name}毫不猶豫挺身擋下全部攻擊，主角毫髮無傷！`,
-        state.companion.alignment === "white" ? "c-angel-w" : "c-angel-b"
-      );
-      handleCompanionDeath("為抵擋致命一擊而犧牲", true);
-      return;
     }
 
-    const absorbed = Math.min(1, eHp);
-    eHp -= absorbed;
-    state.companion.hp = Math.max(0, state.companion.hp - absorbed);
-    addLog(
-      `【同伴援護】${state.companion.name}迎擊敵人，替你承擔了 ${absorbed} 點 HP 傷害（${state.companion.name}剩餘 HP ${state.companion.hp}/${state.companion.maxHp}）。`,
-      state.companion.alignment === "white" ? "c-angel-w" : "c-angel-b"
-    );
-    if (state.companion.hp <= 0) {
-      handleCompanionDeath("在援護戰鬥中傷重不治（HP 歸零）", true);
+    function checkFatalPlayer(reason) {
+      if (state.hp <= 0 || state.san <= 0) {
+        if (hasRelic("tide_watch")) {
+          removeRelic("tide_watch");
+          if (state.hp <= 0) state.hp = 2;
+          if (state.san <= 0) state.san = 2;
+          addLog("【潮汐懷錶碎裂】時間在瀕死瞬間倒流！潮汐懷錶化為粉末，強行將你的 HP／SAN 鎖定在 2 點！", "log-gold");
+          return false;
+        }
+        state.hp = Math.max(0, state.hp);
+        state.san = Math.max(0, state.san);
+        state.phase = "ending";
+        if (state.boss && state.boss.defeated) {
+          state.ending = {
+            title: "【隱藏結局】沒有歸途",
+            desc: `${reason}——你雖擊敗了深淵之主，卻終究沒能活著走回地面城鎮……`
+          };
+        } else {
+          state.ending = {
+            title: "探索失敗｜殞落深淵",
+            desc: `${reason} 你的意識永遠沉沒在無盡黑暗之中。`
+          };
+        }
+        addLog(state.ending.desc, "log-danger");
+        return true;
+      }
+      return false;
     }
-  }
 
-  // 3. 主角承受剩餘傷害
-  applyDamage(eHp, eSan, { trueDamage: false });
-}
-
-// 上升負荷：1~7 層為 N（餘燼提燈 -1）；第 8 層及以後為 2*N（餘燼提燈先乘 2 再減 1）
-function getRawAscendCost(layer) {
-  if (layer <= 0) return 0;
-  if (layer >= 8) {
-    let cost = layer * 2;
-    if (hasRelic("ember_lantern")) {
-      cost = Math.max(0, cost - 1);
+    function handleCompanionDeath(causeLog) {
+      if (!state.companion) return;
+      addLog(causeLog, "log-danger");
+      state.companion = null;
+      state.companionDied = true;
+      if (state.hasCompression) {
+        state.pendingEvent = {
+          type: "force_ammo",
+          title: "強制觸發｜壓縮術衝動：製作彈藥包",
+          desc: "目睹同伴希亞消逝後，體內的「壓縮術」產生強烈共鳴，你可以將殘留的物質壓縮為彈藥包。"
+        };
+        state.phase = "event";
+      }
     }
-    return cost;
-  } else {
-    let cost = layer;
-    if (hasRelic("ember_lantern")) {
-      cost = Math.max(0, cost - 1);
+
+    function applyPlayerHpDamage(rawDmg, options = {}) {
+      const { ignoreRelics = false, isEnemy = false } = options;
+      let dmg = rawDmg;
+      if (dmg <= 0) return 0;
+
+      if (!ignoreRelics && isEnemy && hasRelic("abyss_boots")) {
+        addLog("深淵鐵靴穩穩踏住地面，完全免疫了敵人的物理傷害！", "log-good");
+        return 0;
+      }
+
+      if (!ignoreRelics && state.shield > 0) {
+        const blocked = Math.min(state.shield, dmg);
+        state.shield -= blocked;
+        dmg -= blocked;
+        addLog(`灰燼羅盤護盾破碎，抵擋了 ${blocked} 點 HP 傷害！`, "log-good");
+      }
+
+      if (dmg > 0) {
+        state.hp -= dmg;
+      }
+      return dmg;
     }
-    return cost;
-  }
-}
 
-function estimateTotalReturnCost(fromLayer) {
-  const pack = getAmmoPack();
-  let charges = pack ? pack.charges : 0;
-  let totalHp = 0;
-  let totalBlocked = 0;
-  for (let l = fromLayer; l >= 1; l--) {
-    let c = getRawAscendCost(l);
-    if (c > 0 && charges > 0) {
-      const blk = Math.min(c, charges * AMMO_HP_PER_CHARGE);
-      charges -= blk;
-      c -= blk;
-      totalBlocked += blk;
+    function restInTown() {
+      state.hp = state.maxHp;
+      state.san = state.maxSan;
+      if (state.companion) {
+        state.companion.hp = state.companion.maxHp;
+        if (state.companion.state === "white") {
+          state.companion.san = state.companion.maxSan;
+        } else {
+          state.companion.san = 0;
+        }
+      }
+      state.expedition += 1;
+      addLog("【撤退至地面城鎮】你終於掙脫了深淵的黑暗與逆壓，重新踏上地面城鎮的土地，進入休養整補！", "log-good");
+      if (hasRelic("ash_compass")) {
+        state.shield = 2;
+        addLog("灰燼羅盤指針微顫，為你凝聚了 2 點臨時護盾。", "log-good");
+      }
     }
-    totalHp += c;
-  }
-  return { totalHp, totalBlocked };
-}
 
-function onAcquireRelicEffect(relicObj) {
-  if (relicObj.id === "blood_vial" || hasRelic("blood_vial")) {
-    state.hp = Math.min(state.maxHp, state.hp + 2);
-    addLog("凝血聖瓶汲取遺物微光，回復主角 2 點 HP。", "c-good");
-  }
-}
-
-function addRelicDirect(newRelic) {
-  state.relics.push(newRelic);
-  addLog(`【獲得遺物】${newRelic.name}（目前共 ${state.relics.length} 件）：${newRelic.desc}`, "c-relic");
-  onAcquireRelicEffect(newRelic);
-}
-
-function grantRandomRelic(isBonus = false) {
-  const unowned = RELIC_POOL.filter(r => !hasRelic(r.id));
-  if (unowned.length > 0) {
-    const picked = unowned[randInt(0, unowned.length - 1)];
-    const relicObj = { id: picked.id, name: picked.name, cat: picked.cat, desc: picked.desc };
-    if (isBonus) {
-      addLog(`【貪婪石像共鳴】額外搜出「${relicObj.name}」！`, "c-relic");
+    function getDiveSanLossText() {
+      const isDeep = state.depth + 1 >= 8;
+      const hasFlute = hasRelic("bone_flute");
+      if (!isDeep && !hasFlute) return "繼續向下潛入第 " + (state.depth + 1) + " 層（SAN 檢定：過檢定 -1 SAN｜失敗 -1d6 SAN）";
+      if (!isDeep && hasFlute) return "繼續向下潛入第 " + (state.depth + 1) + " 層（SAN 檢定：過檢定 -1 SAN｜失敗 -1d6 SAN，骨笛上限 4）";
+      if (isDeep && !hasFlute) return "繼續向下潛入第 " + (state.depth + 1) + " 層（SAN 檢定：過檢定 -1 SAN｜失敗 -1d3+3 SAN）";
+      return "繼續向下潛入第 " + (state.depth + 1) + " 層（SAN 檢定：過檢定 -1 SAN｜失敗 -1d3+3 SAN，骨笛上限 4）";
     }
-    addRelicDirect(relicObj);
-  } else {
-    state.hp = Math.min(state.maxHp, state.hp + 2);
-    state.san = Math.min(state.maxSan, state.san + 1);
-    addLog("【發現古代精華】遺物池已全數搜刮完畢！吸收精華回復主角 2 HP、1 SAN。", "c-relic");
-  }
-}
 
-function craftAmmoPack() {
-  state.sin += 2;
-  const gain = randInt(2, 4);
-  const existing = getAmmoPack();
-  if (existing) {
-    const before = existing.charges;
-    existing.charges = Math.min(MAX_AMMO_CHARGES, existing.charges + gain);
-    existing.desc = `僅可用來抵消上升負荷（上升的扣血，每消耗 1 次抵擋 ${AMMO_HP_PER_CHARGE} 點 HP，剩餘 ${existing.charges}/${MAX_AMMO_CHARGES} 次）`;
-    addLog(`【製作彈藥包】在既有彈藥包上追加 +${gain} 次（${before} → ${existing.charges}/${MAX_AMMO_CHARGES} 次）。`, "c-special");
-  } else {
-    const charges = Math.min(MAX_AMMO_CHARGES, gain);
-    const packObj = {
-      id: "ammo_pack",
-      name: "彈藥包",
-      cat: "消耗",
-      charges: charges,
-      desc: `僅可用來抵消上升負荷（上升的扣血，每消耗 1 次抵擋 ${AMMO_HP_PER_CHARGE} 點 HP，剩餘 ${charges}/${MAX_AMMO_CHARGES} 次）`
-    };
-    addLog(`【製作彈藥包】製成彈藥包（2~4 次隨機獲得 ${gain} 次，上限 ${MAX_AMMO_CHARGES} 次）。`, "c-special");
-    addRelicDirect(packObj);
-  }
-}
+    function getAscendCost(fromDepth) {
+      let base = fromDepth >= 8 ? fromDepth * 2 : fromDepth;
+      if (hasRelic("ember_lantern")) {
+        base = Math.max(0, base - 1);
+      }
+      return base;
+    }
 
-function getLayerWeights(layer) {
-  if (layer <= 2) return { enemy: 0.45, relic: 0.45 };
-  if (layer <= 4) return { enemy: 0.55, relic: 0.35 };
-  return { enemy: 0.65, relic: 0.25 };
-}
+    function diveDeeper() {
+      if (state.depth === 0 && hasRelic("ash_compass") && state.shield === 0 && state.expedition === 1) {
+        state.shield = 2;
+        addLog("灰燼羅盤指針微顫，為你凝聚了 2 點臨時護盾。", "log-good");
+      }
 
-function pumpEventQueue() {
-  if (!state.pendingEvent && state.eventQueue.length > 0 && state.status === "PLAYING") {
-    state.pendingEvent = state.eventQueue.shift();
-  }
-}
+      const targetDepth = state.depth + 1;
 
-function buildAngelEvent() {
-  const compBaseMax = (state.difficulty === "easy") ? 20 : 10;
+      // Enter hidden 8th floor boss battle
+      if (targetDepth === 8 && state.companion) {
+        state.depth = 8;
+        state.boss = { name: "深淵之主", hp: 20, maxHp: 20, defeated: false };
+        state.phase = "boss";
+        addLog("無邊黑暗在最深處凝聚成不可名狀的巨影——深淵之主（HP 20）降臨！", "log-boss");
+        autoSave();
+        render();
+        return;
+      }
 
-  // 罪惡值 < 5：白色卡倫入隊，全隊回復 2 點當前 SAN（不超過上限），後續 SAN 判定 -1
-  if (state.sin < 5) {
-    return {
-      title: "天使線：光環亞人「卡倫」",
-      desc: "幽暗的深淵裂隙中灑下一道微光，頭頂懸浮著純白光環、背生潔白羽翼的亞人「卡倫」靜靜注視著你。卡倫感受到你未曾觸碰禁忌的純淨靈魂，向你伸出了手。",
-      choices: [
-        {
-          label: "與卡倫同行，一起尋找深淵真相",
-          run: () => {
-            state.companion = {
-              name: "卡倫",
-              alignment: "white",
-              hp: compBaseMax,
-              maxHp: compBaseMax,
-              san: compBaseMax,
-              maxSan: compBaseMax
+      // Perform SAN Check
+      const rawRoll = randInt(1, 10);
+      let mod = 0;
+      if (hasRelic("jade_fragment")) {
+        mod -= 2;
+        addLog("翡翠刻紋殘片散發微光，穩定了你的心神（SAN 檢定擲骰 -2）。", "log-good");
+      }
+      if (hasRelic("pioneer_notes")) {
+        const noteBonus = Math.floor(getRegularRelicCount() / 2);
+        if (noteBonus > 0) {
+          mod -= noteBonus;
+          addLog(`翻閱先驅者手札的經驗記錄，下潛 SAN 檢定擲骰額外 -${noteBonus}（每 2 件遺物 -1）。`, "log-good");
+        }
+      }
+      if (state.companion && state.companion.state === "white") {
+        mod -= 1;
+      }
+
+      const finalRoll = Math.max(1, rawRoll + mod);
+      const currentSan = state.san;
+      state.depth = targetDepth;
+
+      if (finalRoll < currentSan) {
+        state.san -= 1;
+        let msg = `【下潛至第 ${targetDepth} 層】SAN 檢定成功（擲骰 ${finalRoll} < 目前 SAN ${currentSan}）：精神僅受輕微干擾，SAN -1。`;
+        if (hasRelic("incense")) {
+          state.hp = Math.min(state.maxHp, state.hp + 1);
+          msg += "凝神線香散發清幽香氣，撫平了疲憊（HP +1）。";
+        }
+        addLog(msg, "log-good");
+      } else {
+        let loss = targetDepth >= 8 ? (randInt(1, 3) + 3) : randInt(1, 6);
+        if (hasRelic("bone_flute") && loss > 4) {
+          loss = 4;
+          addLog("共鳴骨笛發出低沉嗚咽，緩衝了精神衝擊（SAN 損耗上限鎖定為 4）。", "log-good");
+        }
+        state.san -= loss;
+        let msg = `【下潛至第 ${targetDepth} 層】SAN 檢定失敗（擲骰 ${finalRoll} ≥ 目前 SAN ${currentSan}）：深淵低語侵蝕心智，SAN -${loss}！`;
+        if (targetDepth >= 5 && state.companion && state.companion.state === "white") {
+          state.companion.san -= loss;
+          msg += `白色同伴希亞同樣受到深層精神侵蝕，SAN 同步 -${loss}。`;
+        }
+        addLog(msg, "log-danger");
+      }
+
+      if (checkFatalPlayer("理智在深淵低語中徹底崩潰。")) {
+        autoSave();
+        render();
+        return;
+      }
+
+      if (state.companion && state.companion.state === "white" && state.companion.san <= 0) {
+        handleCompanionDeath("白色希亞在深層精神侵蝕中理智崩潰，化作光點消逝……");
+        if (state.phase === "event") {
+          autoSave();
+          render();
+          return;
+        }
+      }
+
+      // Check 7th floor arrival
+      if (targetDepth === 7) {
+        if (!state.companion) {
+          state.phase = "ending";
+          if (state.companionDied) {
+            state.ending = {
+              title: "【第 7 層獨自通關】孤身結局｜染血的彈藥箱",
+              desc: `第 ${state.expedition} 趟遠征成功！踏著希亞消逝後留下的痕跡，你獨自一人帶著 ${getRegularRelicCount()} 件遺物抵達深淵第 7 層。`
             };
-            // 全隊當前 SAN 各回復 2 點（不超過各自上限）
-            state.san = Math.min(state.maxSan, state.san + 2);
-            state.companion.san = Math.min(state.companion.maxSan, state.companion.san + 2);
-            addLog(
-              `🕊️ 【白色同伴加入】「卡倫」展開潔白雙翼與你並肩同行！純白光環撫平心智，全隊回復 2 點 SAN（主角 SAN ${state.san}/${state.maxSan}，卡倫 SAN ${state.companion.san}/${state.companion.maxSan}），後續下潛 SAN 檢定擲骰 -1！`,
-              "c-angel-w"
-            );
+          } else {
+            state.ending = {
+              title: "【第 7 層獨自通關】常規結局｜深淵破曉",
+              desc: `第 ${state.expedition} 趟遠征成功！你帶著 ${getRegularRelicCount()} 件遺物抵達深淵第 7 層，揭開了深淵底部的真相！`
+            };
+          }
+          addLog(state.ending.desc, "log-gold");
+        } else {
+          addLog("【抵達深淵第 7 層】深淵盡頭的封印在希亞的共鳴下鬆動——通往隱藏第 8 層的深淵裂隙已開啟！", "log-boss");
+        }
+        autoSave();
+        render();
+        return;
+      }
+
+      // Trigger floor event (1..6)
+      triggerFloorEvent(targetDepth, "down");
+      autoSave();
+      render();
+    }
+
+    function ascendUp(skipCost = false) {
+      const fromDepth = state.depth;
+      const toDepth = fromDepth - 1;
+
+      if (!skipCost) {
+        let base = fromDepth >= 8 ? fromDepth * 2 : fromDepth;
+        let lanternUsed = false;
+        if (hasRelic("ember_lantern") && base > 0) {
+          base = Math.max(0, base - 1);
+          lanternUsed = true;
+        }
+
+        let remainingDmg = base;
+        let notes = [];
+        if (lanternUsed) {
+          addLog("餘燼提燈驅散了部分逆壓寒意，上升 HP 損耗減少 1 點。", "log-good");
+          notes.push("餘燼提燈減傷 1 點");
+        }
+
+        if (remainingDmg > 0 && state.shield > 0) {
+          const blocked = Math.min(state.shield, remainingDmg);
+          state.shield -= blocked;
+          remainingDmg -= blocked;
+          addLog(`灰燼羅盤護盾破碎，抵擋了 ${blocked} 點 HP 傷害！`, "log-good");
+          notes.push(`灰燼羅盤護盾抵擋 ${blocked} 點`);
+        }
+
+        if (remainingDmg > 0 && state.ammoCharges > 0) {
+          const blocked = Math.min(state.ammoCharges, remainingDmg);
+          state.ammoCharges -= blocked;
+          remainingDmg -= blocked;
+          addLog(`【彈藥包抵傷】消耗 ${blocked} 次彈藥包充能，抵擋了 ${blocked} 點上升 HP 傷害（剩餘充能 ${state.ammoCharges}/12 次）。`, "log-gold");
+          notes.push(`彈藥包抵擋 ${blocked} 點`);
+          if (state.ammoCharges === 0) {
+            addLog("彈藥包充能已耗盡並化為灰燼。", "log-system");
           }
         }
-      ]
-    };
-  }
 
-  // 罪惡值 > 20：需先戰勝卡倫（強制承受 5 點真實 HP 傷害，HP > 0 即勝利），戰勝後強制讓黑色卡倫入隊
-  if (state.sin > 20) {
-    return {
-      title: "天使線：光環亞人「卡倫」的審判",
-      desc: "背生白翼、頭頂光環的亞人「卡倫」攔在你的面前，察覺到你身上深沉如淵的罪孽與禁忌「壓縮術」氣息，隨即展開羽翼發動淨化審判！",
-      choices: [
-        {
-          label: "迎戰卡倫的審判之光",
-          run: () => {
-            addLog("⚔️ 【審判之戰】卡倫的光翼化作利刃貫穿防禦，你硬生生承受了 5 點真實 HP 傷害（無視所有遺物抵擋）！", "c-enemy");
-            applyDamage(5, 0, { trueDamage: true });
-            if (state.status === "PLAYING") {
-              state.companion = {
-                name: "卡倫",
-                alignment: "black",
-                hp: compBaseMax,
-                maxHp: compBaseMax,
-                san: 0,
-                maxSan: 0
-              };
-              addLog(
-                `🖤 【戰勝並支配】你在重創中反擊擊碎了卡倫的光環，體內濃烈的深淵罪孽趁勢侵蝕其身！純白光環染成漆黑，「卡倫」被迫臣服並強制加入隊伍（HP ${compBaseMax}/${compBaseMax}，SAN 固定為 0 且不會因 SAN 歸零死亡；無 SAN 加成效果，但會在遇敵時援護與犧牲）！`,
-                "c-angel-b"
-              );
-            }
-          }
+        if (remainingDmg > 0) {
+          state.hp -= remainingDmg;
         }
-      ]
-    };
-  }
 
-  // 罪惡值 5 ~ 20：進入戰鬥，HP -5 後不低於 0 即勝利（傷害不能使用遺物抵擋），戰勝後卡倫死亡並必定觸發製作彈藥包
-  return {
-    title: "天使線：光環亞人「卡倫」的審判",
-    desc: "頭頂光環、長著白色翅膀的亞人「卡倫」出現在前方。卡倫察覺到你身上殘留著禁忌「壓縮術」的氣息，隨即展開羽翼發動淨化審判！",
-    choices: [
-      {
-        label: "迎戰卡倫的審判之光",
-        run: () => {
-          addLog("⚔️ 【審判之戰】卡倫的光翼化作利刃貫穿防禦，你硬生生承受了 5 點真實 HP 傷害（無視所有遺物抵擋）！", "c-enemy");
-          applyDamage(5, 0, { trueDamage: true });
-          if (state.status === "PLAYING") {
-            state.companionDied = true;
-            addLog("【戰鬥勝利】你在重創中反擊擊碎了卡倫的光環，白翼亞人「卡倫」無力地墜落消逝……", "c-special");
-            if (state.learnedCompression) {
-              addLog("✦ 體內的【壓縮術】因卡倫消逝而劇烈共鳴，必定觸發製作彈藥包！", "c-special");
-              queueGuaranteedAmmoEvent("擊敗並目睹白翼亞人「卡倫」消逝後，");
-            }
-          }
+        if (toDepth > 0) {
+          const noteStr = notes.length ? `（${notes.join("、")}，實際扣除 ${remainingDmg} 點 HP）` : "";
+          addLog(`【撤退至第 ${toDepth} 層】頂著深淵逆壓艱難攀升，承受上升負荷（HP -${base}）${noteStr}。`, "log-system");
+        }
+
+        if (checkFatalPlayer("在攀升返程中被深淵的恐怖逆壓碾碎了肉體。")) {
+          autoSave();
+          render();
+          return;
         }
       }
-    ]
-  };
-}
 
-function triggerLayerEvent(layer, directionLabel) {
-  if (layer <= 0 || layer >= 8 || state.status !== "PLAYING") return;
+      state.depth = toDepth;
 
-  let triggeredMajorEvent = false;
+      if (toDepth === 0) {
+        if (state.boss && state.boss.defeated) {
+          state.phase = "ending";
+          const compStr = state.companion ? "你與希亞一同" : "你獨自一人拖著傷痕累累的身軀";
+          state.ending = {
+            title: "【隱藏結局】回歸日常？",
+            desc: `${compStr}熬過了深淵的雙倍逆壓，重新踏上了地面城鎮的陽光之下——一切彷彿恢復了平靜，但深淵的陰影真的徹底結束了嗎？`
+          };
+          addLog(state.ending.desc, "log-gold");
+        } else {
+          restInTown();
+        }
+        autoSave();
+        render();
+        return;
+      }
 
-  // 1. 天使線（第 5～6 層，整局僅觸發一次）
-  if (layer >= 5 && layer <= 6 && !state.angelMet) {
-    const angelChance = (layer === 5) ? 0.60 : 0.85;
-    if (Math.random() < angelChance) {
-      state.angelMet = true;
-      triggeredMajorEvent = true;
-      state.eventQueue.push(buildAngelEvent());
-      addLog(`✨ ${directionLabel}第 ${layer} 層時，深淵微光中出現了長著白色翅膀的亞人「卡倫」！`, "c-special");
+      // Ascend arrival at 1..5 triggers floor event
+      if (toDepth >= 1 && toDepth <= 5) {
+        triggerFloorEvent(toDepth, "up");
+      }
+      autoSave();
+      render();
     }
-  }
 
-  // 2. 壓縮術殘卷（第 2 層 50%、第 3 層 80%、第 4 層起 100% 保底，整局最多一次）
-  if (!triggeredMajorEvent && layer >= 2 && !state.compressionMet) {
-    const chance = (layer === 2) ? 0.50 : (layer === 3 ? 0.80 : 1.0);
-    if (Math.random() < chance) {
-      state.compressionMet = true;
-      triggeredMajorEvent = true;
-      state.eventQueue.push({
-        title: "特殊機遇：深淵壓縮術殘卷",
-        desc: "你在岩壁裂隙中發現刻印著「空間與物質壓縮術」的古老石板。是否耗費心神研習？",
-        choices: [
-          {
-            label: "學習「壓縮術」",
-            run: () => {
-              state.learnedCompression = true;
-              state.sin += 10;
-              const curThreshold = Math.floor(state.maxSan * 0.7);
-              addLog(`✦ 你成功領悟了【壓縮術】！當 SAN ≤ 最大值的 70%（≤ ${curThreshold}）時，探索中將額外有機會觸發製作「彈藥包」的事件。`, "c-special");
-            }
-          },
-          {
-            label: "放棄學習，專注眼前的路",
-            run: () => addLog("你移開視線，未去研習石板上的壓縮術。", "c-muted")
-          }
-        ]
-      });
-      addLog(`★ ${directionLabel}第 ${layer} 層發現稀有傳承：深淵壓縮術殘卷！`, "c-special");
+    function useReturnAnchor() {
+      if (!hasRelic("return_anchor")) return;
+      removeRelic("return_anchor");
+      state.depth = 0;
+      addLog("【啟動歸途錨石】空間折疊的光芒將你瞬間帶回地面城鎮，完美免除了沿途所有上升負荷與層級事件！", "log-good");
+      if (state.boss && state.boss.defeated) {
+        state.phase = "ending";
+        const compStr = state.companion ? "你與希亞一同" : "你獨自一人";
+        state.ending = {
+          title: "【隱藏結局】回歸日常？",
+          desc: `憑藉歸途錨石的空間折疊，${compStr}安然回到地面城鎮的陽光之下——表面一切如常，唯獨心底殘留著深淵底部的餘悸……`
+        };
+        addLog(state.ending.desc, "log-gold");
+      } else {
+        restInTown();
+      }
+      autoSave();
+      render();
     }
-  }
 
-  // 3. 常規層級事件（敵人 / 遺物 / 小機率特殊事件）
-  if (!triggeredMajorEvent) {
-    const w = getLayerWeights(layer);
-    const roll = Math.random();
+    function maybeTriggerAmmoInspiration() {
+      if (!state.hasCompression) return false;
+      const threshold = Math.floor(state.maxSan * 0.7);
+      if (state.san <= threshold && Math.random() < 0.85) {
+        state.pendingEvent = {
+          type: "ammo_inspiration",
+          title: "額外事件｜壓縮術靈感：製作彈藥包",
+          desc: "深淵的壓力喚起了你體內「壓縮術」的靈感，周遭的殘骸似乎可以被壓縮利用。"
+        };
+        state.phase = "event";
+        return true;
+      }
+      return false;
+    }
 
-    if (roll < w.enemy) {
-      const candidates = ENEMY_POOL.filter(e => layer >= e.min && layer <= e.max);
-      const enemy = candidates[randInt(0, candidates.length - 1)];
-      resolveEnemyEncounter(enemy);
-    } else if (roll < w.enemy + w.relic) {
-      grantRandomRelic(false);
-      if (hasRelic("greed_idol") && Math.random() < 0.20) {
+    function triggerBloodVialHeal() {
+      if (hasRelic("blood_vial") && state.hp < state.maxHp) {
+        state.hp = Math.min(state.maxHp, state.hp + 2);
+        addLog("凝血聖瓶湧出溫熱生命力，傷勢有所恢復（HP +2）。", "log-good");
+      }
+    }
+
+    function grantRandomRelic(isExtraFromIdol = false) {
+      const available = RELIC_DEFS.filter(r => !state.relics.includes(r.id));
+      if (available.length === 0) {
+        addLog("【遺物探索】你搜索了周遭的古老殘骸，但已沒有尚未發掘的新遺物。", "log-system");
+        return;
+      }
+      const picked = available[randInt(0, available.length - 1)];
+      state.relics.push(picked.id);
+      if (isExtraFromIdol) {
+        addLog(`【貪婪石像共鳴】貪婪石像的眼眸閃爍微光，引導你額外發現了【${picked.name}】！`, "log-gold");
+      } else {
+        addLog(`【獲得遺物】你在深淵岩縫的殘骸中發現了【${picked.name}】！`, "log-gold");
+      }
+      triggerBloodVialHeal();
+
+      if (!isExtraFromIdol && hasRelic("greed_idol") && Math.random() < 0.20) {
         grantRandomRelic(true);
       }
-    } else {
-      if (hasRelic("blood_vial")) {
-        state.hp = Math.min(state.maxHp, state.hp + 2);
-        addLog("凝血聖瓶感應到異象，回復主角 2 點 HP。", "c-good");
-      }
-      const type = randInt(1, 3);
-      let evObj = null;
-      if (type === 1) {
-        evObj = {
-          title: "特殊事件：倒懸祭壇",
-          desc: "石壁嵌著一座倒懸祭壇，獻出鮮血可換取心智清明。",
-          choices: [
-            {
-              label: "向倒懸祭壇獻出鮮血",
-              disabled: state.hp <= 2,
-              run: () => {
-                state.hp -= 2;
-                state.san = Math.min(state.maxSan, state.san + 3);
-                addLog("你以鮮血澆灌祭壇（HP -2），思緒頓時清澈（SAN +3）。", "c-special");
-              }
-            },
-            {
-              label: "無視祭壇繼續前進",
-              run: () => addLog("你克制好奇心，繞過了祭壇。", "c-muted")
-            }
-          ]
-        };
-      } else if (type === 2) {
-        evObj = {
-          title: "特殊事件：古鐘共鳴",
-          desc: "深淵岩縫傳來低沉古鐘餘音，暫時驅散了迷霧。",
-          choices: [
-            {
-              label: "駐足聆聽鐘聲",
-              run: () => {
-                state.hp = Math.min(state.maxHp, state.hp + 2);
-                state.san = Math.min(state.maxSan, state.san + 2);
-                if (state.companion) {
-                  state.companion.hp = Math.min(state.companion.maxHp, state.companion.hp + 2);
-                  if (state.companion.alignment === "white") {
-                    state.companion.san = Math.min(state.companion.maxSan, state.companion.san + 2);
-                    addLog(`古鐘共鳴撫平了你與${state.companion.name}的傷痛與恐懼（雙方 HP +2，SAN +2）。`, "c-good");
-                  } else {
-                    addLog(`古鐘共鳴撫平了你與${state.companion.name}的傷痛（雙方 HP +2，主角 SAN +2）。`, "c-good");
-                  }
-                } else {
-                  addLog("古鐘共鳴撫平傷痛與恐懼（HP +2，SAN +2）。", "c-good");
-                }
-              }
-            }
-          ]
-        };
-      } else {
-        evObj = {
-          title: "特殊事件：前人遺留的繩梯",
-          desc: "你發現一條通往上方岩層的堅固繩梯，可免除上升負荷。",
-          choices: [
-            {
-              label: layer >= 2 ? `沿繩梯攀爬至第 ${layer - 1} 層` : "沿繩梯攀爬返回地面城鎮",
-              run: () => {
-                state.layer = Math.max(0, state.layer - 1);
-                addLog(`你借力繩梯無損爬升至${state.layer === 0 ? "地面城鎮" : "第 " + state.layer + " 層"}！`, "c-good");
-              }
-            },
-            {
-              label: "留在原層繼續探索",
-              run: () => addLog("你決定不浪費已抵達的深度，繼續行動。", "c-muted")
-            }
-          ]
-        };
-      }
-      state.eventQueue.push(evObj);
-      addLog(`★ 觸發小機率${evObj.title}！`, "c-special");
     }
-  }
 
-  // 4. 額外事件：若已學習「壓縮術」且目前 SAN <= 最大值的 70%，額外觸發製作彈藥包
-  const sanThreshold = Math.floor(state.maxSan * 0.7);
-  if (state.status === "PLAYING" && state.learnedCompression && state.san <= sanThreshold && Math.random() < 0.85) {
-    state.eventQueue.push({
-      title: "額外事件｜壓縮術靈感：製作彈藥包",
-      desc: "深淵的壓力喚起了你體內「壓縮術」的靈感，周遭的殘骸似乎可以被壓縮利用。",
-      choices: [
-        {
-          label: "施展壓縮術製作彈藥包",
-          run: () => craftAmmoPack()
-        },
-        {
-          label: "保留精力，不製作彈藥包",
-          run: () => addLog("你壓下製作衝動，繼續警戒四周。", "c-muted")
+    function triggerFloorEvent(depth, direction) {
+      // 1. Angel event on floors 5-6 (once per run)
+      if (!state.angelSeen && (depth === 5 || depth === 6)) {
+        const chance = depth === 5 ? 0.60 : 0.85;
+        if (Math.random() < chance) {
+          state.angelSeen = true;
+          if (state.sin < 5) {
+            state.pendingEvent = {
+              type: "angel_white",
+              title: "天使線：光環亞人希亞",
+              desc: "幽暗的深淵裂隙中灑下一道微光，頭頂懸浮著純白光環、背生潔白羽翼的亞人希亞靜靜注視著你。希亞感受到你未曾觸碰禁忌的純淨靈魂，向你伸出了手。"
+            };
+          } else if (state.sin <= 20) {
+            state.pendingEvent = {
+              type: "angel_judge_kill",
+              title: "天使線：光環亞人希亞的審判",
+              desc: "頭頂光環、長著白色翅膀的亞人希亞出現在前方。希亞察覺到你身上殘留著「壓縮術」的波動，隨即展開羽翼發動淨化審判！"
+            };
+          } else {
+            state.pendingEvent = {
+              type: "angel_judge_black",
+              title: "天使線：光環亞人希亞的審判",
+              desc: "背生白翼、頭頂光環的亞人希亞攔在你的面前，察覺到你身上異常濃烈的深淵侵蝕與「壓縮術」氣息，隨即展開羽翼發動淨化審判！"
+            };
+          }
+          state.phase = "event";
+          return;
         }
-      ]
-    });
-    addLog(`✦ 額外事件觸發：SAN ≤ 70%（≤ ${sanThreshold}）喚起【壓縮術】靈感！`, "c-special");
-  }
+      }
 
-  pumpEventQueue();
-}
+      // 2. Compression skill inheritance (once per run: floor 2 50%, floor 3 80%, floor 4+ 100%)
+      if (!state.compressionEventSeen && depth >= 2) {
+        const chance = depth === 2 ? 0.50 : (depth === 3 ? 0.80 : 1.0);
+        if (Math.random() < chance) {
+          state.compressionEventSeen = true;
+          state.pendingEvent = {
+            type: "compression_scroll",
+            title: "特殊機遇：深淵壓縮術殘卷",
+            desc: "你在岩壁裂隙中發現刻印著「空間與物質壓縮術」的古老石板。是否耗費心神研習？"
+          };
+          state.phase = "event";
+          return;
+        }
+      }
 
-function startBossBattle() {
-  state.bossBattle = {
-    active: true,
-    hp: BOSS_MAX_HP,
-    maxHp: BOSS_MAX_HP,
-    round: 1
-  };
-  addLog("👁️ 【隱藏第 8 層｜最終決戰】無邊黑暗在最深處凝聚成不可名狀的巨影——「深淵之主」（HP 20）降臨！", "c-boss");
-  addLog("⚔️ 戰鬥規則：每回合主角隨機消耗 1 件常規遺物(1d3) → 卡倫攻擊(1d3) → 深淵之主隨機攻擊一人(1d3)；觸發遺物抵傷時損毀並反彈等額傷害（彈藥包無效）。", "c-muted");
-}
+      // 3. Regular random events
+      let enemyRate = 0.45, relicRate = 0.45;
+      if (depth >= 3 && depth <= 4) {
+        enemyRate = 0.55; relicRate = 0.35;
+      } else if (depth >= 5) {
+        enemyRate = 0.65; relicRate = 0.25;
+      }
 
-function fightBossRound() {
-  if (!state.bossBattle || !state.bossBattle.active || state.status !== "PLAYING") return;
-  const round = state.bossBattle.round;
-  addLog(`━━ 第 ${round} 回合交鋒 ━━`, "c-boss");
-
-  // 1. 主角攻擊：隨機消耗 1 件已攜帶的常規遺物（彈藥包除外）造成 1d3 傷害
-  const regularRelics = state.relics.filter(r => r.id !== "ammo_pack");
-  if (regularRelics.length > 0) {
-    const picked = regularRelics[randInt(0, regularRelics.length - 1)];
-    state.relics = state.relics.filter(r => r !== picked);
-    const dmg = randInt(1, 3);
-    state.bossBattle.hp = Math.max(0, state.bossBattle.hp - dmg);
-    addLog(`① 主角將遺物【${picked.name}】化作純粹能量投擲（遺物已消耗），對深淵之主造成 ${dmg} 點傷害！（BOSS 剩餘 HP ${state.bossBattle.hp}/${state.bossBattle.maxHp}）`, "c-relic");
-  } else {
-    addLog("① 主角已無可消耗的常規遺物（彈藥包對 BOSS 無效），本回合無法發動遺物攻擊！", "c-muted");
-  }
-
-  if (state.bossBattle.hp <= 0) {
-    onBossDefeated();
-    saveState();
-    render();
-    return;
-  }
-
-  // 2. 卡倫攻擊：若卡倫存活，造成 1d3 傷害
-  if (state.companion && state.companion.hp > 0) {
-    const cDmg = randInt(1, 3);
-    state.bossBattle.hp = Math.max(0, state.bossBattle.hp - cDmg);
-    addLog(
-      `② 同伴「${state.companion.name}」發動攻勢，對深淵之主造成 ${cDmg} 點傷害！（BOSS 剩餘 HP ${state.bossBattle.hp}/${state.bossBattle.maxHp}）`,
-      state.companion.alignment === "white" ? "c-angel-w" : "c-angel-b"
-    );
-    if (state.bossBattle.hp <= 0) {
-      onBossDefeated();
-      saveState();
-      render();
-      return;
-    }
-  } else {
-    addLog("② 卡倫已不在場上，無人進行協同攻擊。", "c-muted");
-  }
-
-  // 3. BOSS 攻擊：隨機鎖定主角或卡倫（各 50%；若卡倫已陣亡則必鎖定主角），造成 1d3 HP 傷害
-  const bossDmg = randInt(1, 3);
-  const targetCompanion = (state.companion && state.companion.hp > 0) ? (Math.random() < 0.5) : false;
-
-  if (targetCompanion) {
-    // 卡倫不受遺物影響，直接承受傷害
-    state.companion.hp = Math.max(0, state.companion.hp - bossDmg);
-    addLog(
-      `③ 深淵之主的觸鬚重擊鎖定了【${state.companion.name}】，造成 ${bossDmg} 點 HP 傷害（${state.companion.name}剩餘 HP ${state.companion.hp}/${state.companion.maxHp}）！`,
-      "c-enemy"
-    );
-    if (state.companion.hp <= 0) {
-      handleCompanionDeath("在與深淵之主的決戰中力竭陣亡", false);
-    }
-  } else {
-    // 鎖定主角：檢查是否觸發遺物抵傷（彈藥包無效）
-    // 可觸發抵傷的遺物：深淵鐵靴、灰燼羅盤（只要遺物存在且有護盾或為護盾遺物）、或致命時的潮汐懷錶
-    if (hasRelic("iron_boots")) {
-      state.relics = state.relics.filter(r => r.id !== "iron_boots");
-      state.bossBattle.hp = Math.max(0, state.bossBattle.hp - bossDmg);
-      addLog(
-        `③ 深淵之主攻擊主角（${bossDmg} 點傷害），【深淵鐵靴】觸發抵傷並立刻損毀！反彈 ${bossDmg} 點傷害給深淵之主（BOSS 剩餘 HP ${state.bossBattle.hp}/${state.bossBattle.maxHp}）！`,
-        "c-special"
-      );
-    } else if (hasRelic("ash_compass") && state.shield > 0) {
-      state.shield = 0;
-      state.relics = state.relics.filter(r => r.id !== "ash_compass");
-      state.bossBattle.hp = Math.max(0, state.bossBattle.hp - bossDmg);
-      addLog(
-        `③ 深淵之主攻擊主角（${bossDmg} 點傷害），【灰燼羅盤】護盾擋下攻擊並隨遺物一同碎裂！反彈 ${bossDmg} 點傷害給深淵之主（BOSS 剩餘 HP ${state.bossBattle.hp}/${state.bossBattle.maxHp}）！`,
-        "c-special"
-      );
-    } else {
-      // 直接扣血，若歸零且有潮汐懷錶則觸發保命並反傷
-      state.hp = Math.max(0, state.hp - bossDmg);
-      if (state.hp === 0 && hasRelic("tidal_watch")) {
-        state.relics = state.relics.filter(r => r.id !== "tidal_watch");
-        state.hp = 2;
-        state.bossBattle.hp = Math.max(0, state.bossBattle.hp - bossDmg);
-        addLog(
-          `③ 深淵之主造成 ${bossDmg} 點致命傷害！【潮汐懷錶】逆轉時間保住一命（HP 鎖定為 2）並碎裂損毀，反彈 ${bossDmg} 點傷害給深淵之主（BOSS 剩餘 HP ${state.bossBattle.hp}/${state.bossBattle.maxHp}）！`,
-          "c-special"
-        );
+      const roll = Math.random();
+      if (roll < enemyRate) {
+        const pool = ENEMIES.filter(e => depth >= e.minD && depth <= e.maxD);
+        const enemy = pool[randInt(0, pool.length - 1)];
+        resolveEnemyEncounter(enemy);
+      } else if (roll < enemyRate + relicRate) {
+        grantRandomRelic(false);
+        if (state.phase === "explore") maybeTriggerAmmoInspiration();
       } else {
-        addLog(`③ 深淵之主撕裂虛空重創主角，造成 ${bossDmg} 點 HP 傷害（主角剩餘 HP ${state.hp}/${state.maxHp}）！`, "c-enemy");
+        triggerMinorSpecialEvent();
       }
     }
 
-    if (state.hp <= 0) {
-      triggerGameOver("DEAD_HP", "你的 HP 在深淵之主的重擊下歸零……探索失敗。");
-      saveState();
-      render();
-      return;
-    }
+    function resolveEnemyEncounter(enemy) {
+      addLog(`【遭遇敵人：${enemy.name}】${enemy.desc}`, "log-danger");
 
-    if (state.bossBattle.hp <= 0) {
-      onBossDefeated();
-      saveState();
-      render();
-      return;
-    }
-  }
+      let hpDmg = enemy.hp;
+      let sanDmg = enemy.san;
 
-  state.bossBattle.round += 1;
-  saveState();
-  render();
-}
+      if (sanDmg > 0 && hasRelic("dreamcatcher")) {
+        sanDmg = Math.floor(sanDmg / 2);
+        addLog("捕夢網殘環攔截了部分惡意低語（敵人 SAN 傷害減半）。", "log-good");
+      }
 
-function onBossDefeated() {
-  state.bossBattle.active = false;
-  state.bossDefeated = true;
-  addLog("💥 【深淵之主隕落】隨著最後一擊落下，盤踞在深淵最底層的巨影徹底崩解消散！無主的深淵王座在黑暗盡頭靜靜顯現……", "c-good");
+      if (hpDmg > 0 && hasRelic("abyss_boots")) {
+        hpDmg = 0;
+        addLog("深淵鐵靴穩穩踏住地面，完全免疫了敵人的物理傷害！", "log-good");
+      }
 
-  const choices = [];
-  const hasWhite = state.companion && state.companion.alignment === "white" && state.companion.hp > 0;
-  const hasBlack = state.companion && state.companion.alignment === "black" && state.companion.hp > 0;
-  const highSin = state.sin > 30;
+      if (hpDmg > 0 && state.shield > 0) {
+        const blocked = Math.min(state.shield, hpDmg);
+        state.shield -= blocked;
+        hpDmg -= blocked;
+        addLog(`灰燼羅盤護盾破碎，抵擋了 ${blocked} 點 HP 傷害！`, "log-good");
+      }
 
-  // 1. 罪惡值 > 30 解鎖「坐上深淵王座」
-  if (highSin) {
-    choices.push({
-      label: hasWhite
-        ? "坐上深淵王座"
-        : (hasBlack
-          ? "與黑卡倫一同坐上深淵王座"
-          : "獨自坐上深淵王座"),
-      run: () => {
-        state.status = "WIN";
-        state.endingTitle = "隱藏結局：新深淵之主";
-        if (hasBlack) {
-          addLog(
-            `🖤 【隱藏結局｜新深淵之主】濃烈罪孽（罪惡值 ${state.sin}）與深淵權柄完美契合。你踏上骸骨王座，漆黑光環的「${state.companion.name}」單膝跪侍於側，深淵迎來了新的主宰！`,
-            "c-angel-b"
-          );
-        } else if (hasWhite) {
-          addLog(
-            `👑 【隱藏結局｜新深淵之主】你沒有選擇淨化，而是以深沉罪孽（罪惡值 ${state.sin}）強行駕馭了深淵王座。「${state.companion.name}」在微光中沉默注視著加冕為新深淵之主的你……`,
-            "c-special"
-          );
+      // Companion assist / sacrifice check after relic mitigation
+      if (state.companion && hpDmg > 0) {
+        if (hpDmg > state.hp) {
+          handleCompanionDeath(`【希亞的犧牲】致命攻擊襲來之際，希亞毅然挺身擋在你身前承受了全部衝擊（你完全免受本次傷害），希亞力竭消逝……`);
+          if (state.phase === "explore") maybeTriggerAmmoInspiration();
+          return;
         } else {
-          // 失去卡倫時，結局敘述不提及卡倫
-          addLog(
-            `👑 【隱藏結局｜新深淵之主】你獨自走上深淵最底層的王座，體內沸騰的深沉罪孽（罪惡值 ${state.sin}）回應了這片無主之地，你加冕成為新的深淵之主！`,
-            "c-special"
-          );
+          state.companion.hp -= 1;
+          hpDmg -= 1;
+          addLog(`【希亞援護】希亞替你分擔了 1 點 HP 傷害（希亞剩餘 HP ${Math.max(0, state.companion.hp)}/${state.companion.maxHp}）。`, "log-system");
+          if (state.companion.hp <= 0) {
+            handleCompanionDeath("希亞因傷勢過重，在微光中化為消散的羽翼……");
+            if (hpDmg > 0) state.hp -= hpDmg;
+            if (sanDmg > 0) state.san -= sanDmg;
+            checkFatalPlayer(`在與${enemy.name}的遭遇戰中力竭倒下。`);
+            return;
+          }
         }
       }
-    });
-  }
 
-  // 2. 白卡倫存活：合力淨化深淵
-  if (hasWhite) {
-    choices.push({
-      label: "與卡倫合力淨化深淵",
-      run: () => {
-        state.status = "WIN";
-        state.endingTitle = "隱藏結局：純白新世界";
-        addLog(
-          `🕊️ 【隱藏結局｜純白新世界】你與「${state.companion.name}」緊握雙手，純白光環綻放出貫穿八層深淵的聖潔光芒，無盡黑霧在光輝中化為生機盎然的純白新世界！`,
-          "c-angel-w"
-        );
+      if (hpDmg > 0) state.hp -= hpDmg;
+      if (sanDmg > 0) state.san -= sanDmg;
+      if (hpDmg > 0 || sanDmg > 0) {
+        addLog(`戰鬥結算：HP -${hpDmg}，SAN -${sanDmg}。`, "log-danger");
       }
-    });
-  }
 
-  // 3. 黑卡倫存活且罪惡值 <= 30：留在深淵底層 -> 深淵狂想
-  if (hasBlack && !highSin) {
-    choices.push({
-      label: "留在深淵底層",
-      run: () => {
-        state.status = "WIN";
-        state.endingTitle = "隱藏結局：深淵狂想";
-        addLog(
-          `🌀 【隱藏結局｜深淵狂想】你試圖留在深淵底層，卻因罪孽尚不足以駕馭王座而遭到無主深淵反噬。在漆黑光環的「${state.companion.name}」陪伴下，你的意識融入無窮低語，陷入永無止境的深淵狂想……`,
-          "c-angel-b"
-        );
-      }
-    });
-  }
-
-  // 4. 決戰失去卡倫且罪惡值 <= 30：原地休息 -> 永恆寧靜
-  if (!hasWhite && !hasBlack && !highSin) {
-    choices.push({
-      label: "原地休息",
-      run: () => {
-        state.status = "WIN";
-        state.endingTitle = "隱藏結局：永恆寧靜";
-        addLog(
-          "🕯️ 【隱藏結局｜永恆寧靜】擊敗深淵之主後，你耗盡了最後一絲氣力，在再無低語的深淵最底層靜靜閉上雙眼，迎來了再無波瀾的永恆寧靜。",
-          "c-special"
-        );
-      }
-    });
-  }
-
-  // 5. 所有分支皆可選擇：轉身向上返回地面城鎮（8層兩倍扣血，回城 -> 回歸日常？，死亡 -> 沒有歸途）
-  const { totalHp, totalBlocked } = estimateTotalReturnCost(state.layer);
-  const blockNote = totalBlocked > 0 ? `，彈藥包可抵擋 ${totalBlocked} 點` : "";
-  choices.push({
-    label: `轉身向上返回地面城鎮（第 8 層起兩倍扣血，沿途共需 ${totalHp} HP${blockNote}）`,
-    run: () => {
-      addLog("⬆️ 你決定離開深淵最底層，轉身踏上漫長而險惡的返程之路（第 8 層返回將承受兩倍上升負荷）！", "c-warn");
+      if (checkFatalPlayer(`在與${enemy.name}的遭遇戰中力竭倒下。`)) return;
+      if (state.phase === "explore") maybeTriggerAmmoInspiration();
     }
-  });
 
-  state.pendingEvent = {
-    title: "終局抉擇：深淵王座之前",
-    desc: "深淵之主已滅，無主的王座靜靜佇立在黑暗盡頭。請決定你與深淵的最終命運：",
-    choices
-  };
-}
-
-function descend() {
-  if (state.status !== "PLAYING" || state.pendingEvent || (state.bossBattle && state.bossBattle.active)) return;
-  const targetLayer = state.layer + 1;
-  const rawRoll = randInt(1, 10);
-  const bonus = getDescentBonus();
-  const finalRoll = Math.max(1, rawRoll - bonus);
-  const success = finalRoll < state.san;
-
-  let sanLoss = 0;
-  if (success) {
-    sanLoss = 1;
-    addLog(
-      `⬇️ 下潛至第 ${targetLayer} 層｜SAN 檢定：擲出 ${rawRoll}${bonus ? ` (-${bonus} 修正)` : ""} < SAN(${state.san}) → 成功！主角失去 1 點 SAN。`,
-      "c-good"
-    );
-    if (hasRelic("calm_incense") && state.hp < state.maxHp) {
-      state.hp = Math.min(state.maxHp, state.hp + 1);
-      addLog("凝神線香飄散幽香，過檢定回復主角 1 點 HP。", "c-relic");
-    }
-  } else {
-    // 第 8 層以前（1~7 層）失敗扣 1d6；第 8 層及以後失敗扣 1d3 + 3（4~6 點）；若有共鳴骨笛則最高 4 點
-    const isDeep8Plus = targetLayer >= 8;
-    const rawFail = isDeep8Plus ? (randInt(1, 3) + 3) : randInt(1, 6);
-    const diceFormula = isDeep8Plus ? "1d3+3" : "1d6";
-    sanLoss = hasRelic("echo_flute") ? Math.min(4, rawFail) : rawFail;
-    addLog(
-      `⬇️ 下潛至第 ${targetLayer} 層｜SAN 檢定：擲出 ${rawRoll}${bonus ? ` (-${bonus} 修正)` : ""} ≥ SAN(${state.san}) → 失敗（${diceFormula}）！主角失去 ${sanLoss} 點 SAN。`,
-      "c-warn"
-    );
-  }
-
-  state.layer = targetLayer;
-  applyDamage(0, sanLoss, { trueDamage: false });
-  if (state.status !== "PLAYING") {
-    saveState();
-    render();
-    return;
-  }
-
-  // 卡倫（正常／白色狀態）從第 5 層開始繼續下潛（即抵達第 5 層及更深層）才會扣 SAN
-  if (state.companion && state.companion.alignment === "white" && targetLayer >= 5) {
-    state.companion.san = Math.max(0, state.companion.san - sanLoss);
-    addLog(
-      `【深層理智侵蝕】第 ${targetLayer} 層的深淵低語侵蝕了${state.companion.name}（${state.companion.name} SAN -${sanLoss}，剩餘 ${state.companion.san}/${state.companion.maxSan}）。`,
-      "c-angel-w"
-    );
-    if (state.companion.san <= 0) {
-      handleCompanionDeath("在深層下潛中理智徹底崩潰（SAN 歸零）", true);
-    }
-  }
-
-  // 第 7 層結局判定：若卡倫在隊伍中，不會進入結局，而是開放繼續下潛進入隱藏第 8 層
-  if (state.layer === 7) {
-    if (state.companion) {
-      state.maxLayer = 8;
-      addLog(
-        `✨ 你與「${state.companion.name}」一同抵達第 7 層！在${state.companion.name}的指引下，深淵底部裂開了通往【隱藏第 8 層】的深邃階梯……`,
-        state.companion.alignment === "white" ? "c-angel-w" : "c-angel-b"
-      );
-      triggerLayerEvent(7, "下潛抵達");
-      saveState();
-      render();
-      return;
-    } else {
-      state.status = "WIN";
-      if (state.companionDied) {
-        state.endingTitle = "孤身結局：染血的彈藥箱";
-        addLog(
-          `🕯️ 【孤身結局｜染血的彈藥箱】第 ${state.trip} 趟遠征成功！踏著「卡倫」消逝後留下的痕跡，你獨自一人帶著 ${state.relics.length} 件遺物抵達深淵第 7 層。`,
-          "c-special"
-        );
+    function triggerMinorSpecialEvent() {
+      const types = ["altar", "bell", "ladder"];
+      const picked = types[randInt(0, types.length - 1)];
+      if (picked === "altar") {
+        state.pendingEvent = {
+          type: "altar",
+          title: "特殊事件：倒懸祭壇",
+          desc: "石壁嵌著一座倒懸祭壇，獻出鮮血可換取心智清明。"
+        };
+      } else if (picked === "bell") {
+        state.pendingEvent = {
+          type: "bell",
+          title: "特殊事件：古鐘共鳴",
+          desc: "深淵岩縫傳來低沉古鐘餘音，暫時驅散了迷霧。"
+        };
       } else {
-        state.endingTitle = "常規結局：深淵破曉";
-        addLog(
-          `🎉 【常規結局｜深淵破曉】第 ${state.trip} 趟遠征成功！你帶著 ${state.relics.length} 件遺物抵達深淵第 7 層，揭開了深淵底部的真相！`,
-          "c-good"
-        );
+        state.pendingEvent = {
+          type: "ladder",
+          title: "特殊事件：前人遺留的繩梯",
+          desc: "你發現一條通往上方岩層的堅固繩梯，可免除上升負荷。"
+        };
       }
-      saveState();
+      state.phase = "event";
+    }
+
+    function resolveEventChoice(choice) {
+      const ev = state.pendingEvent;
+      state.pendingEvent = null;
+      state.phase = "explore";
+
+      if (ev.type === "compression_scroll") {
+        if (choice === "learn") {
+          state.hasCompression = true;
+          state.sin += 10;
+          addLog("你領悟了禁忌的【空間與物質壓縮術】！精神深處似乎有某種沉重之物悄然滋生。", "log-boss");
+        } else {
+          addLog("你克制住好奇心，轉身離開了裂隙。", "log-system");
+        }
+        autoSave();
+        render();
+        return;
+      }
+
+      if (ev.type === "ammo_inspiration" || ev.type === "force_ammo") {
+        if (choice === "craft") {
+          const gain = randInt(2, 4);
+          state.ammoCharges = Math.min(12, state.ammoCharges + gain);
+          state.sin += 2;
+          addLog(`你施展壓縮術將周遭殘骸壓縮為【彈藥包】（獲得 +${gain} 次抵傷充能，當前充能 ${state.ammoCharges}/12 次）。`, "log-gold");
+        } else {
+          if (ev.type === "force_ammo") {
+            addLog("你強忍住體內壓縮術的躁動，默默轉身離開。", "log-system");
+          } else {
+            addLog("你壓下施展壓縮術的念頭，保留體力繼續前行。", "log-system");
+          }
+        }
+        autoSave();
+        render();
+        return;
+      }
+
+      if (ev.type === "angel_white") {
+        state.companion = {
+          state: "white",
+          hp: state.maxHp,
+          maxHp: state.maxHp,
+          san: state.maxSan,
+          maxSan: state.maxSan
+        };
+        state.san = Math.min(state.maxSan, state.san + 2);
+        state.companion.san = Math.min(state.companion.maxSan, state.companion.san + 2);
+        addLog("希亞展開潔白雙翼與你並肩同行！純白光環撫平心智，全隊回復 2 點 SAN，後續下潛 SAN 檢定擲骰 -1！", "log-good");
+        maybeTriggerAmmoInspiration();
+        autoSave();
+        render();
+        return;
+      }
+
+      if (ev.type === "angel_judge_kill") {
+        state.hp -= 5;
+        if (state.hp <= 0) {
+          state.hp = 0;
+          state.phase = "ending";
+          state.ending = {
+            title: "探索失敗｜淨化審判",
+            desc: "你在希亞的淨化審判之光下重傷倒地，沒能撐過神聖的裁決。"
+          };
+          addLog(state.ending.desc, "log-danger");
+          autoSave();
+          render();
+          return;
+        }
+        state.companionDied = true;
+        addLog("你在重創中反擊擊碎了希亞的光環，白翼亞人希亞無力地墜落消逝……", "log-danger");
+        state.pendingEvent = {
+          type: "force_ammo",
+          title: "強制觸發｜壓縮術衝動：製作彈藥包",
+          desc: "擊敗並目睹白翼亞人希亞消逝後，體內的「壓縮術」產生強烈共鳴，你可以將殘留的物質壓縮為彈藥包。"
+        };
+        state.phase = "event";
+        autoSave();
+        render();
+        return;
+      }
+
+      if (ev.type === "angel_judge_black") {
+        state.hp -= 5;
+        if (state.hp <= 0) {
+          state.hp = 0;
+          state.phase = "ending";
+          state.ending = {
+            title: "探索失敗｜淨化審判",
+            desc: "你在希亞的淨化審判之光下重傷倒地，深淵的野心隨之止步。"
+          };
+          addLog(state.ending.desc, "log-danger");
+          autoSave();
+          render();
+          return;
+        }
+        state.companion = {
+          state: "black",
+          hp: state.maxHp,
+          maxHp: state.maxHp,
+          san: 0,
+          maxSan: 0
+        };
+        addLog(`戰勝並支配：你在重創中反擊擊碎了希亞的光環，體內洶湧的深淵氣息趁勢侵蝕其身！純白光環染成漆黑，希亞被迫臣服並強制加入隊伍（HP ${state.maxHp}/${state.maxHp}，SAN 固定為 0 且不會因 SAN 歸零死亡；無 SAN 加成效果，但會在遇敵時援護與犧牲）！`, "log-boss");
+        maybeTriggerAmmoInspiration();
+        autoSave();
+        render();
+        return;
+      }
+
+      if (ev.type === "altar") {
+        if (choice === "blood") {
+          state.hp -= 2;
+          state.san = Math.min(state.maxSan, state.san + 3);
+          addLog("溫熱的鮮血滲入倒懸祭壇的溝槽，一股清涼之意湧入腦海（HP -2，SAN +3）。", "log-system");
+          triggerBloodVialHeal();
+          if (checkFatalPlayer("在倒懸祭壇前失血過多而亡。")) {
+            autoSave();
+            render();
+            return;
+          }
+        } else {
+          addLog("你沒有理會詭異的祭壇，轉身繼續探索。", "log-system");
+          triggerBloodVialHeal();
+        }
+        maybeTriggerAmmoInspiration();
+        autoSave();
+        render();
+        return;
+      }
+
+      if (ev.type === "bell") {
+        state.hp = Math.min(state.maxHp, state.hp + 2);
+        state.san = Math.min(state.maxSan, state.san + 2);
+        if (state.companion) {
+          state.companion.hp = Math.min(state.companion.maxHp, state.companion.hp + 2);
+          if (state.companion.state === "white") {
+            state.companion.san = Math.min(state.companion.maxSan, state.companion.san + 2);
+          }
+        }
+        addLog("悠遠的鐘聲在深淵岩壁間迴盪，疲憊與混亂隨之消散（主角與存活同伴回復 2 點 HP 與 2 點 SAN，黑希亞僅回復 HP，不超過上限）。", "log-good");
+        triggerBloodVialHeal();
+        maybeTriggerAmmoInspiration();
+        autoSave();
+        render();
+        return;
+      }
+
+      if (ev.type === "ladder") {
+        if (choice === "climb") {
+          addLog("你順著前人遺留的繩梯穩步向上攀爬，順利免除了本層的上升負荷（無損上升 1 層）。", "log-good");
+          triggerBloodVialHeal();
+          ascendUp(true);
+        } else {
+          addLog("你決定暫不攀爬，留在當前層級繼續尋找線索。", "log-system");
+          triggerBloodVialHeal();
+          maybeTriggerAmmoInspiration();
+          autoSave();
+          render();
+        }
+      }
+    }
+
+    function executeBossRound() {
+      const boss = state.boss;
+      if (!boss || boss.defeated) return;
+
+      // 1. Player attack: consume 1 random regular relic
+      if (state.relics.length > 0) {
+        const idx = randInt(0, state.relics.length - 1);
+        const relicId = state.relics[idx];
+        const relicObj = RELIC_DEFS.find(r => r.id === relicId);
+        state.relics.splice(idx, 1);
+        const dmg = randInt(1, 3);
+        boss.hp = Math.max(0, boss.hp - dmg);
+        addLog(`你引爆了【${relicObj.name}】的殘餘靈力轟向深淵之主，造成 ${dmg} 點傷害！`, "log-gold");
+      } else {
+        addLog("你已無可引爆的常規遺物，只能緊守架勢尋找破綻！", "log-system");
+      }
+
+      if (boss.hp <= 0) {
+        onBossDefeated();
+        return;
+      }
+
+      // 2. Companion attack
+      if (state.companion) {
+        const cDmg = randInt(1, 3);
+        boss.hp = Math.max(0, boss.hp - cDmg);
+        addLog(`希亞釋放光翼／深淵衝擊貫穿巨影，對深淵之主造成 ${cDmg} 點傷害！`, "log-good");
+        if (boss.hp <= 0) {
+          onBossDefeated();
+          return;
+        }
+      }
+
+      // 3. Boss attack
+      const targetCompanion = state.companion && Math.random() < 0.5;
+      const bDmg = randInt(1, 3);
+
+      if (targetCompanion) {
+        state.companion.hp -= bDmg;
+        addLog(`深淵之主揮動觸影重擊希亞，造成 ${bDmg} 點 HP 傷害！`, "log-danger");
+        if (state.companion.hp <= 0) {
+          addLog("希亞在與深淵之主的決戰中力竭消逝……", "log-danger");
+          state.companion = null;
+          state.companionDied = true;
+        }
+      } else {
+        // Target player: check if player has any regular relic to block & reflect
+        if (state.relics.length > 0) {
+          const idx = randInt(0, state.relics.length - 1);
+          const relicId = state.relics[idx];
+          const relicObj = RELIC_DEFS.find(r => r.id === relicId);
+          state.relics.splice(idx, 1);
+          boss.hp = Math.max(0, boss.hp - bDmg);
+          addLog(`深淵之主的攻擊擊中了【${relicObj.name}】！該遺物抵擋了本次傷害並當場損毀，同時反彈了 ${bDmg} 點傷害！`, "log-gold");
+          if (boss.hp <= 0) {
+            onBossDefeated();
+            return;
+          }
+        } else {
+          state.hp -= bDmg;
+          addLog(`深淵之主的毀滅波動正面擊中了你，造成 ${bDmg} 點 HP 傷害！`, "log-danger");
+          if (state.hp <= 0) {
+            state.hp = 0;
+            state.phase = "ending";
+            state.ending = {
+              title: "探索失敗｜吞噬於最深處",
+              desc: "你在隱藏第 8 層的決戰中不敵深淵之主，連同靈魂一併被無邊黑暗吞沒。"
+            };
+            addLog(state.ending.desc, "log-danger");
+            autoSave();
+            render();
+            return;
+          }
+        }
+      }
+
+      autoSave();
       render();
-      return;
     }
-  }
 
-  // 進入隱藏第 8 層：遭遇深淵之主
-  if (state.layer === 8) {
-    startBossBattle();
-    saveState();
-    render();
-    return;
-  }
-
-  triggerLayerEvent(state.layer, "下潛抵達");
-  saveState();
-  render();
-}
-
-function ascend() {
-  if (state.status !== "PLAYING" || state.pendingEvent || (state.bossBattle && state.bossBattle.active) || state.layer <= 0) return;
-  const fromLayer = state.layer;
-  let cost = getRawAscendCost(fromLayer);
-  let blocked = 0;
-
-  const pack = getAmmoPack();
-  if (cost > 0 && pack && pack.charges > 0) {
-    blocked = Math.min(pack.charges * AMMO_HP_PER_CHARGE, cost);
-    pack.charges -= blocked;
-    cost -= blocked;
-    if (pack.charges > 0) {
-      pack.desc = `僅可用來抵消上升負荷（上升的扣血，每消耗 1 次抵擋 ${AMMO_HP_PER_CHARGE} 點 HP，剩餘 ${pack.charges}/${MAX_AMMO_CHARGES} 次）`;
-    } else {
-      state.relics = state.relics.filter(r => r.id !== "ammo_pack");
+    function onBossDefeated() {
+      state.boss.hp = 0;
+      state.boss.defeated = true;
+      state.phase = "throne_choice";
+      addLog("隨著最後一擊落下，盤踞在深淵最底層的巨影徹底崩解消散！無主的深淵王座在黑暗盡頭靜靜顯現……", "log-gold");
+      autoSave();
+      render();
     }
-  }
 
-  state.layer -= 1;
-  const destName = state.layer === 0 ? "地面城鎮" : `第 ${state.layer} 層`;
-  const compNote = state.companion ? `（${state.companion.name}上升不扣 HP）` : "";
-  const doubleNote = fromLayer >= 8 ? "【深層兩倍逆壓】" : "";
-  if (blocked > 0) {
-    const remText = pack && pack.charges > 0 ? `（彈藥包剩餘 ${pack.charges} 次）` : "（彈藥包已耗盡並移除）";
-    addLog(
-      `⬆️ 向上返回至${destName}｜${doubleNote}第 ${fromLayer} 層上升負荷由彈藥包抵擋 ${blocked} 點，主角實際失去 ${cost} 點 HP ${remText}${compNote}。`,
-      "c-special"
-    );
-  } else {
-    addLog(
-      `⬆️ 向上返回至${destName}｜${doubleNote}承受第 ${fromLayer} 層上升負荷，主角失去 ${cost} 點 HP${compNote}。`,
-      "c-warn"
-    );
-  }
-
-  applyDamage(cost, 0, { trueDamage: false });
-  if (state.status !== "PLAYING") {
-    saveState();
-    render();
-    return;
-  }
-
-  // 若已擊敗深淵之主並成功返回地面城鎮（第 0 層） -> 結局：回歸日常？
-  if (state.layer === 0 && state.bossDefeated) {
-    state.status = "WIN";
-    state.endingTitle = "隱藏結局：回歸日常？";
-    const compAliveText = state.companion
-      ? `與「${state.companion.name}」一同`
-      : "獨自一人拖著傷痕累累的身軀";
-    addLog(
-      `🌤️ 【隱藏結局｜回歸日常？】你${compAliveText}熬過了深淵的雙倍逆壓，重新踏上了地面城鎮的陽光之下——一切彷彿恢復了平靜，但深淵的陰影真的徹底結束了嗎？`,
-      "c-good"
-    );
-    saveState();
-    render();
-    return;
-  }
-
-  if (state.layer > 0) {
-    triggerLayerEvent(state.layer, "返回抵達");
-  }
-
-  saveState();
-  render();
-}
-
-function useAnchorStone() {
-  if (state.status !== "PLAYING" || state.pendingEvent || (state.bossBattle && state.bossBattle.active) || state.layer <= 0 || !hasRelic("anchor_stone")) return;
-  state.relics = state.relics.filter(r => r.id !== "anchor_stone");
-  state.layer = 0;
-  addLog("【歸途錨石啟動】空間折疊，你無損傳送回地面城鎮（跳過沿途層級事件）！", "c-special");
-
-  if (state.bossDefeated) {
-    state.status = "WIN";
-    state.endingTitle = "隱藏結局：回歸日常？";
-    const compAliveText = state.companion
-      ? `與「${state.companion.name}」一同`
-      : "獨自一人";
-    addLog(
-      `🌤️ 【隱藏結局｜回歸日常？】憑藉歸途錨石的空間折疊，你${compAliveText}安然回到地面城鎮的陽光之下——表面一切如常，唯獨心底殘留著深淵底部的餘悸……`,
-      "c-good"
-    );
-  }
-
-  saveState();
-  render();
-}
-
-function restInTown() {
-  if (state.status !== "PLAYING" || state.layer !== 0) return;
-  state.hp = state.maxHp;
-  state.san = state.maxSan;
-  let compMsg = "";
-  if (state.companion) {
-    state.companion.hp = state.companion.maxHp;
-    if (state.companion.alignment === "white") {
-      state.companion.san = state.companion.maxSan;
-      compMsg = `，同伴「${state.companion.name}」也回復至全滿（HP ${state.companion.maxHp}/${state.companion.maxHp}，SAN ${state.companion.maxSan}/${state.companion.maxSan}）`;
-    } else {
-      state.companion.san = 0;
-      compMsg = `，黑色同伴「${state.companion.name}」HP 回復至全滿（${state.companion.maxHp}/${state.companion.maxHp}，SAN 維持固定 0）`;
+    function resolveThroneChoice(choice) {
+      if (choice === "purify") {
+        state.phase = "ending";
+        state.ending = {
+          title: "【隱藏結局】純白新世界",
+          desc: "你與希亞緊握雙手，純白光環綻放出貫穿八層深淵的聖潔光芒，無盡黑霧在光輝中化為生機盎然的純白新世界！"
+        };
+        addLog(state.ending.desc, "log-gold");
+      } else if (choice === "throne") {
+        state.phase = "ending";
+        let desc = "";
+        if (state.companion && state.companion.state === "black") {
+          desc = "你體內深不可測的深淵氣息與王座權柄完美契合。你踏上骸骨王座，漆黑光環的希亞單膝跪侍於側，深淵迎來了新的主宰！";
+        } else if (state.companion && state.companion.state === "white") {
+          desc = "你沒有選擇淨化，而是以深不可測的深淵力量強行駕馭了王座。希亞在微光中沉默注視著加冕為新深淵之主的你……";
+        } else {
+          desc = "你獨自走上深淵最底層的王座，體內沸騰的深淵力量回應了這片無主之地，你加冕成為新的深淵之主！";
+        }
+        state.ending = {
+          title: "【隱藏結局】新深淵之主",
+          desc
+        };
+        addLog(state.ending.desc, "log-boss");
+      } else if (choice === "stay_black") {
+        state.phase = "ending";
+        state.ending = {
+          title: "【隱藏結局】深淵狂想",
+          desc: "你試圖留在深淵底層，卻因自身承載的力量尚不足以駕馭王座而遭到無主深淵反噬。在漆黑光環的希亞陪伴下，你的意識融入無窮低語，陷入永無止境的深淵狂想……"
+        };
+        addLog(state.ending.desc, "log-boss");
+      } else if (choice === "rest_alone") {
+        state.phase = "ending";
+        state.ending = {
+          title: "【隱藏結局】永恆寧靜",
+          desc: "擊敗深淵之主後，你耗盡了最後一絲氣力，在再無低語的深淵最底層靜靜閉上雙眼，迎來了再無波瀾的永恆寧靜。"
+        };
+        addLog(state.ending.desc, "log-system");
+      } else if (choice === "return_town") {
+        state.phase = "explore";
+        addLog("你決定離開深淵最底層，轉身踏上漫長而險惡的返程之路（第 8 層返回將承受兩倍上升負荷）！", "log-system");
+      }
+      autoSave();
+      render();
     }
-  }
-  state.trip += 1;
-  if (hasRelic("ash_compass")) {
-    state.shield = 2;
-    addLog(`你在城鎮休養整補，主角 HP 與 SAN 全滿（${state.maxHp}/${state.maxSan}）${compMsg}，灰燼羅盤提供主角 2 點護盾！準備第 ${state.trip} 趟下潛。`, "c-good");
-  } else {
-    addLog(`你在城鎮休養整補，主角 HP 與 SAN 已完全回復至上限（${state.maxHp}/${state.maxSan}）${compMsg}！準備第 ${state.trip} 趟下潛。`, "c-good");
-  }
-  saveState();
-  render();
-}
 
-function choosePending(idx) {
-  if (!state.pendingEvent) return;
-  const choice = state.pendingEvent.choices[idx];
-  state.pendingEvent = null;
-  choice.run();
-  pumpEventQueue();
-  saveState();
-  render();
-}
-
-function toggleRelicDetail(id) {
-  state.selectedRelicId = (state.selectedRelicId === id) ? null : id;
-  render();
-}
-
-function resetGame() {
-  state = defaultState();
-  saveState();
-  render();
-}
-
-function render() {
-  const effectiveMaxLayer = (state.companion || state.layer >= 8 || state.maxLayer >= 8) ? 8 : 7;
-  document.getElementById("headerLayerTag").textContent = `${effectiveMaxLayer}F`;
-
-  const modeBadge = document.getElementById("modeBadge");
-  if (state.difficulty === "easy") {
-    modeBadge.style.display = "inline-block";
-    modeBadge.textContent = "✦ 簡單模式 (2x)";
-  } else {
-    modeBadge.style.display = "none";
-  }
-
-  document.getElementById("skillBadge").style.display = state.learnedCompression ? "inline-block" : "none";
-  document.getElementById("locBadge").textContent = !state.difficulty
-    ? "地面城鎮（選擇難度）"
-    : (state.layer === 0
-      ? `地面城鎮（第 ${state.trip} 趟）`
-      : (state.layer === 8
-        ? `隱藏第 8 層（第 ${state.trip} 趟）`
-        : `深淵第 ${state.layer} 層（第 ${state.trip} 趟）`));
-
-  document.getElementById("layerVal").textContent = `${state.layer} / ${effectiveMaxLayer} 層`;
-  document.getElementById("hpVal").textContent = `${state.hp} / ${state.maxHp}${state.shield ? " (+" + state.shield + "盾)" : ""}`;
-  document.getElementById("sanVal").textContent = `${state.san} / ${state.maxSan}`;
-  document.getElementById("hpBar").style.width = `${(state.hp / state.maxHp) * 100}%`;
-  document.getElementById("sanBar").style.width = `${(state.san / state.maxSan) * 100}%`;
-
-  // BOSS 面板
-  const bossCard = document.getElementById("bossCard");
-  if (state.bossBattle && state.bossBattle.active) {
-    bossCard.style.display = "block";
-    document.getElementById("bossHpVal").textContent = `${state.bossBattle.hp} / ${state.bossBattle.maxHp}`;
-    document.getElementById("bossHpBar").style.width = `${(state.bossBattle.hp / state.bossBattle.maxHp) * 100}%`;
-  } else {
-    bossCard.style.display = "none";
-  }
-
-  // 同伴面板
-  const compCard = document.getElementById("companionCard");
-  if (state.companion) {
-    compCard.style.display = "block";
-    compCard.className = "companion-card " + state.companion.alignment;
-    const nameEl = document.getElementById("compNameDisplay");
-    const tagEl = document.getElementById("compTagDisplay");
-    if (state.companion.alignment === "white") {
-      nameEl.className = "comp-name-white";
-      nameEl.textContent = `🕊️ 同行同伴：${state.companion.name}（白翼）`;
-      tagEl.textContent = "SAN判定-1｜遇敵承傷1/致命犧牲｜5層起下潛扣SAN";
-      document.getElementById("compSanVal").textContent = `${state.companion.san} / ${state.companion.maxSan}`;
-      document.getElementById("compSanBar").style.width = `${(state.companion.san / state.companion.maxSan) * 100}%`;
-    } else {
-      nameEl.className = "comp-name-black";
-      nameEl.textContent = `🖤 同行同伴：${state.companion.name}（黑翼）`;
-      tagEl.textContent = "SAN固定0(不死)｜無SAN加成｜遇敵承傷1/致命犧牲";
-      document.getElementById("compSanVal").textContent = "0（固定）";
-      document.getElementById("compSanBar").style.width = "0%";
+    function showRelicDesc(id) {
+      const box = document.getElementById("relic-desc-box");
+      if (id === "ammo") {
+        box.style.display = "block";
+        box.innerHTML = `<strong>彈藥包（當前充能 ${state.ammoCharges}/12 次）</strong>：向上返回時自動消耗次數抵擋上升 HP 傷害，每消耗 1 次抵擋 1 點 HP（對第 8 層 BOSS 無效）。`;
+        return;
+      }
+      const r = RELIC_DEFS.find(x => x.id === id);
+      if (r) {
+        box.style.display = "block";
+        box.innerHTML = `<strong>${r.name}（${r.type}）</strong>：${r.desc}`;
+      }
     }
-    document.getElementById("compHpVal").textContent = `${state.companion.hp} / ${state.companion.maxHp}`;
-    document.getElementById("compHpBar").style.width = `${(state.companion.hp / state.companion.maxHp) * 100}%`;
-  } else {
-    compCard.style.display = "none";
-  }
 
-  // 遺物面板
-  document.getElementById("relicCount").textContent = `${state.relics.length} 件`;
-  const relicList = document.getElementById("relicList");
-  const relicDetail = document.getElementById("relicDetail");
-  if (state.relics.length === 0) {
-    relicList.textContent = "無";
-    relicDetail.style.display = "none";
-  } else {
-    relicList.innerHTML = state.relics.map(r => {
-      const extra = r.id === "ammo_pack" ? ` (${r.charges}/${MAX_AMMO_CHARGES})` : "";
-      const cls = r.id === "ammo_pack" ? "relic-tag ammo" : "relic-tag";
-      return `<span class="${cls}" onclick="toggleRelicDetail('${r.id}')">[${r.cat}] ${r.name}${extra}</span>`;
-    }).join("");
-    const sel = state.relics.find(r => r.id === state.selectedRelicId);
-    if (sel) {
-      relicDetail.style.display = "block";
-      relicDetail.textContent = `【${sel.name}】${sel.desc}`;
-    } else {
-      relicDetail.style.display = "none";
+    function render() {
+      // Low SAN atmosphere
+      if (state.san <= Math.ceil(state.maxSan * 0.3) && state.depth > 0) {
+        document.body.classList.add("low-san");
+      } else {
+        document.body.classList.remove("low-san");
+      }
+
+      // Header meta
+      const depthDisplay = document.getElementById("depth-display");
+      if (state.depth === 0) {
+        depthDisplay.textContent = "第 0 層｜地面城鎮";
+      } else if (state.depth === 8) {
+        depthDisplay.textContent = "隱藏第 8 層｜深淵最底層";
+      } else {
+        depthDisplay.textContent = `深淵第 ${state.depth} 層`;
+      }
+
+      document.getElementById("mode-display").textContent = state.difficulty === "easy" ? "簡單模式" : "標準模式";
+      document.getElementById("expedition-display").textContent = `第 ${state.expedition} 趟遠征`;
+
+      // Stats
+      document.getElementById("hp-text").textContent = `${state.hp} / ${state.maxHp}`;
+      document.getElementById("san-text").textContent = `${state.san} / ${state.maxSan}`;
+      document.getElementById("hp-bar").style.width = `${Math.max(0, Math.min(100, (state.hp / state.maxHp) * 100))}%`;
+      document.getElementById("san-bar").style.width = `${Math.max(0, Math.min(100, (state.san / state.maxSan) * 100))}%`;
+
+      // Companion
+      const compEl = document.getElementById("companion-container");
+      if (state.companion) {
+        compEl.style.display = "block";
+        const isWhite = state.companion.state === "white";
+        compEl.innerHTML = `
+          <div class="companion-box ${isWhite ? "companion-white" : "companion-black"}">
+            <div>
+              <strong>${isWhite ? "👼 同伴：純白希亞" : "🖤 同伴：黑翼希亞"}</strong>
+              <span style="font-size:0.75rem; opacity:0.85; margin-left:6px;">
+                ${isWhite ? "（下潛檢定 -1｜遇敵援護與犧牲）" : "（SAN 免疫｜遇敵援護與犧牲）"}
+              </span>
+            </div>
+            <div>
+              <span style="color:#fca5a5;">HP ${state.companion.hp}/${state.companion.maxHp}</span>
+              <span style="margin-left:8px; color:#7dd3fc;">SAN ${isWhite ? `${state.companion.san}/${state.companion.maxSan}` : "0（固定）"}</span>
+            </div>
+          </div>
+        `;
+      } else {
+        compEl.style.display = "none";
+      }
+
+      // Extra tags
+      const extraTags = document.getElementById("extra-tags");
+      let tagsHtml = "";
+      if (state.shield > 0) {
+        tagsHtml += `<span class="tag-shield">🛡️ 灰燼羅盤護盾：${state.shield} 點</span>`;
+      }
+      if (state.hasCompression) {
+        tagsHtml += `<span class="tag-skill">🌀 已習得：空間與物質壓縮術</span>`;
+      }
+      extraTags.innerHTML = tagsHtml;
+
+      // Relics
+      const relicsList = document.getElementById("relics-list");
+      const totalItems = state.relics.length + (state.ammoCharges > 0 ? 1 : 0);
+      document.getElementById("relic-count").textContent = `${state.relics.length} 件遺物` + (state.ammoCharges > 0 ? ` + 彈藥包(${state.ammoCharges}/12)` : "");
+
+      if (totalItems === 0) {
+        relicsList.innerHTML = `<span style="font-size: 0.78rem; color: var(--text-muted);">尚未持有任何遺物</span>`;
+        document.getElementById("relic-desc-box").style.display = "none";
+      } else {
+        let html = "";
+        if (state.ammoCharges > 0) {
+          html += `<span class="relic-chip ammo" onclick="showRelicDesc('ammo')">彈藥包 (${state.ammoCharges}/12)</span>`;
+        }
+        for (const id of state.relics) {
+          const r = RELIC_DEFS.find(x => x.id === id);
+          if (r) {
+            html += `<span class="relic-chip" onclick="showRelicDesc('${r.id}')">${r.name}</span>`;
+          }
+        }
+        relicsList.innerHTML = html;
+      }
+
+      // Logs
+      const logPanel = document.getElementById("log-panel");
+      logPanel.innerHTML = state.logs.map(l => `<div class="log-entry ${l.cls}">${l.text}</div>`).join("");
+      logPanel.scrollTop = logPanel.scrollHeight;
+
+      // Actions
+      const actionsPanel = document.getElementById("actions-panel");
+      let actHtml = "";
+
+      if (state.phase === "mode_select") {
+        actHtml = `
+          <div class="event-card">
+            <div class="event-title">地面整備｜選擇探索難度</div>
+            <div class="event-desc">請選擇本局的屬性上限規格：</div>
+          </div>
+          <button class="action-btn btn-dive" onclick="selectDifficulty('normal')">標準模式（預設：HP 10 / SAN 10）</button>
+          <button class="action-btn btn-anchor" onclick="selectDifficulty('easy')">簡單模式（2 倍上限：HP 20 / SAN 20）</button>
+        `;
+      } else if (state.phase === "explore") {
+        if (state.depth === 0) {
+          actHtml = `
+            <button class="action-btn btn-dive" onclick="diveDeeper()">${getDiveSanLossText()}</button>
+          `;
+        } else {
+          const canDive = state.depth < 7 || (state.depth === 7 && state.companion);
+          if (canDive) {
+            actHtml += `<button class="action-btn btn-dive" onclick="diveDeeper()">${getDiveSanLossText()}</button>`;
+          }
+          const cost = getAscendCost(state.depth);
+          if (state.depth === 1) {
+            actHtml += `<button class="action-btn btn-return" onclick="ascendUp(false)">向上返回地面城鎮（承受上升負荷：預計扣除 ${cost} 點 HP）</button>`;
+          } else {
+            actHtml += `<button class="action-btn btn-return" onclick="ascendUp(false)">向上返回第 ${state.depth - 1} 層（承受上升負荷：預計扣除 ${cost} 點 HP）</button>`;
+          }
+          if (hasRelic("return_anchor")) {
+            actHtml += `<button class="action-btn btn-anchor" onclick="useReturnAnchor()">啟動【歸途錨石】（立即傳送回地面城鎮，免除上升負荷，一次性消耗）</button>`;
+          }
+        }
+      } else if (state.phase === "event" && state.pendingEvent) {
+        const ev = state.pendingEvent;
+        actHtml += `
+          <div class="event-card">
+            <div class="event-title">${ev.title}</div>
+            <div class="event-desc">${ev.desc}</div>
+          </div>
+        `;
+        if (ev.type === "compression_scroll") {
+          actHtml += `
+            <button class="action-btn btn-choice" onclick="resolveEventChoice('learn')">學習「壓縮術」</button>
+            <button class="action-btn" onclick="resolveEventChoice('skip')">放棄學習，專注眼前的路</button>
+          `;
+        } else if (ev.type === "ammo_inspiration") {
+          actHtml += `
+            <button class="action-btn btn-choice" onclick="resolveEventChoice('craft')">施展壓縮術製作彈藥包</button>
+            <button class="action-btn" onclick="resolveEventChoice('skip')">保留精力，不製作彈藥包</button>
+          `;
+        } else if (ev.type === "force_ammo") {
+          actHtml += `
+            <button class="action-btn btn-choice" onclick="resolveEventChoice('craft')">施展壓縮術製作彈藥包</button>
+            <button class="action-btn" onclick="resolveEventChoice('skip')">壓抑衝動，轉身離開</button>
+          `;
+        } else if (ev.type === "angel_white") {
+          actHtml += `
+            <button class="action-btn btn-choice" onclick="resolveEventChoice('accept')">與希亞同行，一起尋找深淵真相</button>
+          `;
+        } else if (ev.type === "angel_judge_kill" || ev.type === "angel_judge_black") {
+          actHtml += `
+            <button class="action-btn btn-boss" onclick="resolveEventChoice('fight')">迎戰希亞的審判之光（承受 5 點真實 HP 傷害）</button>
+          `;
+        } else if (ev.type === "altar") {
+          actHtml += `
+            <button class="action-btn btn-choice" onclick="resolveEventChoice('blood')">向倒懸祭壇獻出鮮血（HP -2，SAN +3）</button>
+            <button class="action-btn" onclick="resolveEventChoice('skip')">無視祭壇繼續前進</button>
+          `;
+        } else if (ev.type === "bell") {
+          actHtml += `
+            <button class="action-btn btn-choice" onclick="resolveEventChoice('listen')">駐足聆聽鐘聲</button>
+          `;
+        } else if (ev.type === "ladder") {
+          const targetLabel = state.depth === 1 ? "返回地面城鎮" : `第 ${state.depth - 1} 層`;
+          actHtml += `
+            <button class="action-btn btn-anchor" onclick="resolveEventChoice('climb')">沿繩梯攀爬至${targetLabel}（免除上升負荷）</button>
+            <button class="action-btn" onclick="resolveEventChoice('stay')">留在原層繼續探索</button>
+          `;
+        }
+      } else if (state.phase === "boss" && state.boss) {
+        actHtml = `
+          <div class="event-card" style="border-color: var(--accent-purple);">
+            <div class="event-title" style="color: #d8b4fe;">最終決戰｜${state.boss.name}（HP ${state.boss.hp} / ${state.boss.maxHp}）</div>
+            <div class="event-desc">每回合將隨機消耗 1 件常規遺物（彈藥包除外）進行攻擊，若 BOSS 攻擊主角且持有常規遺物則自動抵傷並反彈傷害。</div>
+          </div>
+          <button class="action-btn btn-boss" onclick="executeBossRound()">進行下一回合決戰（引爆遺物攻擊）</button>
+        `;
+      } else if (state.phase === "throne_choice") {
+        actHtml = `
+          <div class="event-card" style="border-color: var(--accent-gold);">
+            <div class="event-title">終局抉擇：深淵王座之前</div>
+            <div class="event-desc">深淵之主已滅，無主的王座靜靜佇立在黑暗盡頭。請決定你與深淵的最終命運：</div>
+          </div>
+        `;
+        if (state.companion && state.companion.state === "white") {
+          actHtml += `<button class="action-btn btn-anchor" onclick="resolveThroneChoice('purify')">與希亞合力淨化深淵</button>`;
+        }
+        if (state.sin > 30) {
+          let throneBtn = "獨自坐上深淵王座";
+          if (state.companion && state.companion.state === "white") throneBtn = "坐上深淵王座";
+          if (state.companion && state.companion.state === "black") throneBtn = "與黑希亞一同坐上深淵王座";
+          actHtml += `<button class="action-btn btn-boss" onclick="resolveThroneChoice('throne')">${throneBtn}</button>`;
+        } else {
+          if (state.companion && state.companion.state === "black") {
+            actHtml += `<button class="action-btn btn-boss" onclick="resolveThroneChoice('stay_black')">留在深淵底層</button>`;
+          } else if (!state.companion) {
+            actHtml += `<button class="action-btn" onclick="resolveThroneChoice('rest_alone')">原地休息</button>`;
+          }
+        }
+        actHtml += `<button class="action-btn btn-return" onclick="resolveThroneChoice('return_town')">轉身向上返回地面城鎮</button>`;
+      } else if (state.phase === "ending" && state.ending) {
+        actHtml = `
+          <div class="ending-box">
+            <div class="ending-title">${state.ending.title}</div>
+            <div class="ending-desc">${state.ending.desc}</div>
+            <button class="action-btn btn-dive" style="text-align:center;" onclick="startNewGame()">重新開始新一局探索</button>
+          </div>
+        `;
+      }
+
+      actionsPanel.innerHTML = actHtml;
     }
-  }
 
-  const logBox = document.getElementById("logBox");
-  logBox.innerHTML = state.logs.map(l => `<p class="${l.cls}">${l.text}</p>`).join("");
-  logBox.scrollTop = logBox.scrollHeight;
-
-  const actionBox = document.getElementById("actionBox");
-  actionBox.innerHTML = "";
-
-  // 開局難度選擇
-  if (!state.difficulty) {
-    const stdBtn = document.createElement("button");
-    stdBtn.className = "primary";
-    stdBtn.innerHTML = `⚔️ 標準模式（Normal）` +
-      `<span class="sub-hint">主角與同伴初始／上限為 HP 10 / SAN 10，原汁原味的深淵生存挑戰</span>`;
-    stdBtn.onclick = () => selectDifficulty("normal");
-    actionBox.appendChild(stdBtn);
-
-    const easyBtn = document.createElement("button");
-    easyBtn.className = "success";
-    easyBtn.innerHTML = `🛡️ 簡單模式（Easy — 雙倍上限）` +
-      `<span class="sub-hint">主角與同伴的 HP 與 SAN 上限變為 2 倍（HP 20 / SAN 20）</span>`;
-    easyBtn.onclick = () => selectDifficulty("easy");
-    actionBox.appendChild(easyBtn);
-    return;
-  }
-
-  // 終局狀態
-  if (state.status !== "PLAYING") {
-    const btn = document.createElement("button");
-    btn.className = state.status === "WIN" ? "success" : "danger";
-    const titleLabel = state.endingTitle ? `【${state.endingTitle}】` : "";
-    btn.innerHTML = state.status === "WIN"
-      ? `🏆 ${titleLabel} 點擊開啟新一輪深淵挑戰`
-      : `💀 ${titleLabel} 點擊重新開始`;
-    btn.onclick = resetGame;
-    actionBox.appendChild(btn);
-    return;
-  }
-
-  // 待處理互動事件 / 戰後抉擇
-  if (state.pendingEvent) {
-    if (state.pendingEvent.desc) {
-      const descDiv = document.createElement("div");
-      descDiv.style.cssText = "font-size:0.86rem;color:#d2a8ff;padding:4px 2px;";
-      descDiv.textContent = state.pendingEvent.desc;
-      actionBox.appendChild(descDiv);
-    }
-    state.pendingEvent.choices.forEach((c, idx) => {
-      const btn = document.createElement("button");
-      btn.className = "primary";
-      btn.disabled = !!c.disabled;
-      btn.textContent = c.label;
-      btn.onclick = () => choosePending(idx);
-      actionBox.appendChild(btn);
-    });
-    return;
-  }
-
-  // 深淵之主回合制戰鬥按鈕
-  if (state.bossBattle && state.bossBattle.active) {
-    const regCount = state.relics.filter(r => r.id !== "ammo_pack").length;
-    const compText = (state.companion && state.companion.hp > 0) ? `${state.companion.name}同步攻擊 1d3` : "卡倫已陣亡";
-    const atkBtn = document.createElement("button");
-    atkBtn.className = "boss-btn";
-    atkBtn.innerHTML = `⚔️ 進行第 ${state.bossBattle.round} 回合決戰` +
-      `<span class="sub-hint">消耗 1 件常規遺物（剩餘 ${regCount} 件）造成 1d3 傷害｜${compText}｜迎擊深淵之主（HP ${state.bossBattle.hp}/${state.bossBattle.maxHp}）</span>`;
-    atkBtn.onclick = fightBossRound;
-    actionBox.appendChild(atkBtn);
-    return;
-  }
-
-  // 正常探索行動按鈕
-  const nextLayer = state.layer + 1;
-  if (nextLayer <= effectiveMaxLayer) {
-    const downBtn = document.createElement("button");
-    downBtn.className = "primary";
-    const bonus = getDescentBonus();
-    const passChance = Math.max(0, Math.min(90, (state.san - 1 + bonus) * 10));
-    const compSanHint = (state.companion && state.companion.alignment === "white" && nextLayer >= 5)
-      ? `｜${state.companion.name}同步承受SAN損耗`
-      : "";
-    const layerLabel = nextLayer === 8 ? "隱藏第 8 層" : `第 ${nextLayer} 層`;
-    const failRangeHint = nextLayer >= 8
-      ? `1d3+3 [4~${hasRelic("echo_flute") ? 4 : 6}]`
-      : `1d6 [1~${hasRelic("echo_flute") ? 4 : 6}]`;
-    downBtn.innerHTML = `⬇️ 繼續下潛至${layerLabel}` +
-      `<span class="sub-hint">SAN 檢定（過檢定率約 ${passChance}%${bonus ? "，含加成-" + bonus + "骰" : ""}｜成功 -1 SAN，失敗 -${failRangeHint} SAN${compSanHint}）</span>`;
-    downBtn.onclick = descend;
-    actionBox.appendChild(downBtn);
-  }
-
-  if (state.layer > 0) {
-    const rawUpCost = getRawAscendCost(state.layer);
-    const pack = getAmmoPack();
-    const curBlocked = (pack && pack.charges > 0) ? Math.min(pack.charges * AMMO_HP_PER_CHARGE, rawUpCost) : 0;
-    const actualUpCost = rawUpCost - curBlocked;
-    const { totalHp, totalBlocked } = estimateTotalReturnCost(state.layer);
-
-    const upBtn = document.createElement("button");
-    const blockHint = curBlocked > 0 ? `（彈藥包抵擋 ${curBlocked} 點）` : "";
-    const totalBlockHint = totalBlocked > 0 ? `，彈藥包共抵擋 ${totalBlocked} 點` : "";
-    const evHint = "";
-    const dblHint = state.layer >= 8 ? "【兩倍逆壓】" : "";
-    upBtn.innerHTML = `⬆️ 向上返回至${state.layer - 1 === 0 ? "地面城鎮" : "第 " + (state.layer - 1) + " 層"}` +
-      `<span class="sub-hint">${dblHint}本層返回扣 ${actualUpCost} HP${blockHint}（一路回地面總計需 ${totalHp} HP${totalBlockHint}${evHint}）</span>`;
-    upBtn.onclick = ascend;
-    actionBox.appendChild(upBtn);
-
-    if (hasRelic("anchor_stone")) {
-      const anchorBtn = document.createElement("button");
-      anchorBtn.className = "anchor";
-      anchorBtn.innerHTML = `🔮 啟動【歸途錨石】直接返回地面` +
-        `<span class="sub-hint">消耗錨石，免除所有上升 HP 損耗直接返回地面城鎮</span>`;
-      anchorBtn.onclick = useAnchorStone;
-      actionBox.appendChild(anchorBtn);
-    }
-  } else {
-    const needCompRest = state.companion && (
-      state.companion.hp < state.companion.maxHp ||
-      (state.companion.alignment === "white" && state.companion.san < state.companion.maxSan)
-    );
-    const restBtn = document.createElement("button");
-    restBtn.className = "success";
-    restBtn.disabled = (state.hp === state.maxHp && state.san === state.maxSan && !needCompRest);
-    restBtn.innerHTML = `🏕️ 在城鎮休養整補` +
-      `<span class="sub-hint">完全回復主角${state.companion ? "與同伴" : ""}的狀態至上限（保留已攜帶的遺物）</span>`;
-    restBtn.onclick = restInTown;
-    actionBox.appendChild(restBtn);
-  }
-}
-
-render();
-</script>
+    startNewGame();
+  </script>
 </body>
 </html>
