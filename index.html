@@ -16,10 +16,12 @@
     .topbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 4px 2px; position: relative; }
     .brand-title { font-size: 19px; font-weight: 800; letter-spacing: 0.5px; }
     .brand-sub { font-size: 11px; color: var(--muted); letter-spacing: 1px; }
+    .top-actions { display: flex; align-items: center; gap: 6px; }
     .menu-wrap { position: relative; }
     .btn { cursor: pointer; border: 1px solid var(--border); background: var(--panel-2); color: var(--text); border-radius: 10px; padding: 8px 12px; font-size: 13px; font-weight: 600; transition: transform .08s cubic-bezier(.22,1,.36,1), border-color .14s ease, background .14s ease, box-shadow .14s ease; }
     .btn:hover { border-color: var(--accent); background: var(--card); }
     .btn:active, .btn.is-pressed { transform: translateY(2px) scale(0.975); box-shadow: inset 0 2px 6px rgba(0,0,0,.42); border-color: var(--accent); }
+    .btn.muted { opacity: .72; color: var(--muted); }
     .btn-sm { padding: 5px 10px; font-size: 12px; }
     .menu-popover { position: absolute; right: 0; top: calc(100% + 6px); min-width: 212px; background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 6px; display: none; flex-direction: column; gap: 4px; z-index: 90; box-shadow: 0 10px 24px rgba(0,0,0,.45); }
     .menu-popover.open { display: flex; animation: popIn .14s cubic-bezier(.22,1,.36,1); }
@@ -120,19 +122,22 @@
         <div class="brand-title">深淵探索</div>
         <div class="brand-sub">ABYSS EXPEDITION · V8.3</div>
       </div>
-      <div class="menu-wrap">
-        <button class="btn" id="more-menu-btn" type="button" aria-haspopup="menu" aria-expanded="false">...</button>
-        <div class="menu-popover" id="more-menu" role="menu">
-          <button class="menu-item" id="menu-restart-normal" type="button" role="menuitem">重新開始（標準模式）</button>
-          <button class="menu-item" id="menu-restart-easy" type="button" role="menuitem">重新開始（簡單模式）</button>
-          <div class="menu-divider"></div>
-          <button class="menu-item" id="menu-save" type="button" role="menuitem">存檔</button>
-          <button class="menu-item" id="menu-load" type="button" role="menuitem">讀檔</button>
-          <div class="menu-divider"></div>
-          <button class="menu-item" id="menu-codex" type="button" role="menuitem">結局圖鑑</button>
-          <button class="menu-item" id="menu-leaderboard" type="button" role="menuitem">挑戰紀錄</button>
-          <div class="menu-divider"></div>
-          <button class="menu-item danger" id="menu-clear-all" type="button" role="menuitem">清除所有紀錄</button>
+      <div class="top-actions">
+        <button class="btn" id="audio-toggle-btn" type="button" aria-pressed="false" title="切換音樂與音效">BGM 開</button>
+        <div class="menu-wrap">
+          <button class="btn" id="more-menu-btn" type="button" aria-haspopup="menu" aria-expanded="false">...</button>
+          <div class="menu-popover" id="more-menu" role="menu">
+            <button class="menu-item" id="menu-restart-normal" type="button" role="menuitem">重新開始（標準模式）</button>
+            <button class="menu-item" id="menu-restart-easy" type="button" role="menuitem">重新開始（簡單模式）</button>
+            <div class="menu-divider"></div>
+            <button class="menu-item" id="menu-save" type="button" role="menuitem">存檔</button>
+            <button class="menu-item" id="menu-load" type="button" role="menuitem">讀檔</button>
+            <div class="menu-divider"></div>
+            <button class="menu-item" id="menu-codex" type="button" role="menuitem">結局圖鑑</button>
+            <button class="menu-item" id="menu-leaderboard" type="button" role="menuitem">挑戰紀錄</button>
+            <div class="menu-divider"></div>
+            <button class="menu-item danger" id="menu-clear-all" type="button" role="menuitem">清除所有紀錄</button>
+          </div>
         </div>
       </div>
     </header>
@@ -212,6 +217,149 @@
     const SAVE_KEY = "abyss_expedition_save_v8_0";
     const CODEX_KEY = "abyss_expedition_codex_v8_0";
     const LEADERBOARD_KEY = "abyss_expedition_leaderboard_v8_0";
+    const AUDIO_KEY = "abyss_expedition_audio_v8_0";
+
+    const AudioEngine = (() => {
+      let ctx = null;
+      let masterGain = null;
+      let bgmTimer = null;
+      let currentTrack = null;
+      let muted = false;
+      try {
+        const saved = JSON.parse(localStorage.getItem(AUDIO_KEY) || "null");
+        if (saved && typeof saved.muted === "boolean") muted = saved.muted;
+      } catch (e) {}
+
+      function persistPref() {
+        try { localStorage.setItem(AUDIO_KEY, JSON.stringify({ muted })); } catch (e) {}
+      }
+
+      function ensureCtx() {
+        if (!ctx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return null;
+          ctx = new AC();
+          masterGain = ctx.createGain();
+          masterGain.gain.value = muted ? 0 : 0.24;
+          masterGain.connect(ctx.destination);
+        }
+        if (ctx.state === "suspended") ctx.resume().catch(() => {});
+        return ctx;
+      }
+
+      function playTone(freq, duration, type = "sine", peak = 0.16, delay = 0) {
+        const c = ensureCtx();
+        if (!c || muted || !masterGain) return;
+        const now = c.currentTime + delay;
+        const osc = c.createOscillator();
+        const gain = c.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.exponentialRampToValueAtTime(peak, now + 0.025);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+        osc.connect(gain);
+        gain.connect(masterGain);
+        osc.start(now);
+        osc.stop(now + duration + 0.04);
+      }
+
+      function stopBgmTimer() {
+        if (bgmTimer) {
+          clearInterval(bgmTimer);
+          bgmTimer = null;
+        }
+      }
+
+      function setBgm(track) {
+        if (currentTrack === track && (bgmTimer || track === "gameover")) return;
+        currentTrack = track;
+        stopBgmTimer();
+        if (!track || muted) return;
+
+        if (track === "gameover") {
+          playTone(146.83, 1.4, "sine", 0.09, 0);
+          playTone(110.0, 2.0, "triangle", 0.07, 0.35);
+          return;
+        }
+
+        const presets = {
+          town:  { notes: [146.83, 174.61, 130.81, 164.81], type: "triangle", dur: 1.45, interval: 1550, peak: 0.075 },
+          abyss: { notes: [110.0, 116.54, 98.0, 103.83],    type: "sine",     dur: 1.75, interval: 1850, peak: 0.095 },
+          boss:  { notes: [73.42, 77.78, 69.30, 82.41],     type: "sawtooth", dur: 1.15, interval: 1200, peak: 0.055 }
+        };
+        const cfg = presets[track] || presets.abyss;
+        let step = 0;
+        const tick = () => {
+          if (muted) return;
+          const freq = cfg.notes[step % cfg.notes.length];
+          playTone(freq, cfg.dur, cfg.type, cfg.peak, 0);
+          if (track === "abyss" && step % 2 === 1) {
+            playTone(freq * 1.5, cfg.dur * 0.8, "sine", 0.03, 0.25);
+          }
+          step += 1;
+        };
+        tick();
+        bgmTimer = setInterval(tick, cfg.interval);
+      }
+
+      function sfx(name) {
+        if (muted) return;
+        if (name === "descend") {
+          playTone(250, 0.24, "sine", 0.16, 0);
+          playTone(145, 0.38, "sine", 0.18, 0.12);
+        } else if (name === "descend_fail") {
+          playTone(220, 0.2, "sawtooth", 0.11, 0);
+          playTone(115, 0.42, "sine", 0.18, 0.1);
+        } else if (name === "ascend") {
+          playTone(190, 0.18, "triangle", 0.14, 0);
+          playTone(310, 0.24, "triangle", 0.14, 0.1);
+        } else if (name === "relic") {
+          playTone(523.25, 0.15, "triangle", 0.17, 0);
+          playTone(659.25, 0.18, "triangle", 0.17, 0.09);
+          playTone(783.99, 0.28, "sine", 0.16, 0.18);
+        } else if (name === "hit") {
+          playTone(125, 0.18, "sawtooth", 0.2, 0);
+          playTone(78, 0.24, "sine", 0.18, 0.04);
+        } else if (name === "compress") {
+          playTone(440, 0.1, "square", 0.08, 0);
+          playTone(220, 0.22, "triangle", 0.16, 0.07);
+        } else if (name === "xia_join") {
+          playTone(587.33, 0.28, "sine", 0.14, 0);
+          playTone(880.0, 0.36, "sine", 0.12, 0.12);
+        } else if (name === "rift") {
+          playTone(246.94, 0.36, "sawtooth", 0.13, 0);
+          playTone(123.47, 0.58, "sine", 0.2, 0.18);
+        } else if (name === "ending") {
+          playTone(392.0, 0.22, "triangle", 0.15, 0);
+          playTone(523.25, 0.28, "triangle", 0.15, 0.12);
+          playTone(659.25, 0.48, "sine", 0.16, 0.24);
+        }
+      }
+
+      function toggleMute() {
+        muted = !muted;
+        persistPref();
+        const c = ensureCtx();
+        if (masterGain && c) {
+          masterGain.gain.setTargetAtTime(muted ? 0 : 0.24, c.currentTime, 0.03);
+        }
+        if (muted) {
+          stopBgmTimer();
+        } else {
+          const prev = currentTrack;
+          currentTrack = null;
+          setBgm(prev || "town");
+          sfx("ascend");
+        }
+        return muted;
+      }
+
+      function isMuted() { return muted; }
+
+      return { ensureCtx, setBgm, sfx, toggleMute, isMuted };
+    })();
+
     function makeArt(title, sub, c1, c2) {
       const svg =
         '<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360" viewBox="0 0 640 360">' +
@@ -326,6 +474,7 @@
     const randInt = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
     const hasRelic = (name) => state.relics.includes(name);
     function triggerTactile(el, fn, pattern = 12) {
+      AudioEngine.ensureCtx();
       if (el) {
         el.classList.add("is-pressed");
         setTimeout(() => el.classList.remove("is-pressed"), 120);
@@ -364,6 +513,7 @@
       if (endingId) unlockEnding(endingId);
       if (state.runRecorded) return;
       state.runRecorded = true;
+      AudioEngine.sfx("ending");
       const list = loadLeaderboard();
       list.push({
         maxDepth: state.depth,
@@ -627,6 +777,7 @@
       $("detail-modal").classList.add("open");
     }
     function triggerRiftEvent() {
+      AudioEngine.sfx("rift");
       state.phase = "event";
       state.pendingEvent = {
         img: IMAGES.xiaWhite,
@@ -688,6 +839,7 @@
           {
             title: "施展壓縮術製作彈藥包", sub: "獲得 +2～4 次抵傷充能（上限 12 次）", img: IMAGES.compression, fallback: FALLBACK_IMAGES.compression,
             action: () => {
+              AudioEngine.sfx("compress");
               const gain = randInt(2, 4);
               state.ammo = Math.min(12, state.ammo + gain);
               state.guilt += 2;
@@ -737,6 +889,7 @@
       if (!unowned.length) return { name: null, extra: null };
       const picked = unowned[randInt(0, unowned.length - 1)];
       state.relics.push(picked.name);
+      AudioEngine.sfx("relic");
       if (hasRelic("凝血聖瓶") && picked.name !== "凝血聖瓶") {
         state.hp = Math.min(state.maxHp, state.hp + 2);
         addLog("凝血聖瓶", "凝血聖瓶湧出溫熱生命力（HP +2）。");
@@ -774,6 +927,7 @@
               options: [{
                 title: "與希亞同行", sub: "主角回復 2 點 SAN，後續下潛 SAN 檢定擲骰 -1", img: IMAGES.meetXiaJoin, fallback: FALLBACK_IMAGES.meetXiaJoin,
                 action: () => {
+                  AudioEngine.sfx("xia_join");
                   state.xia = { state: "white", hp: state.maxHp, maxHp: state.maxHp, san: state.maxSan, maxSan: state.maxSan };
                   state.affection = Math.min(10, state.affection + 5);
                   state.san = Math.min(state.maxSan, state.san + 2); state.phase = "explore";
@@ -789,6 +943,7 @@
               options: [{
                 title: "迎戰審判之光", sub: "承受 5 點真實 HP 傷害（不扣盾、不觸發遺物）", img: IMAGES.enemy, fallback: FALLBACK_IMAGES.enemy,
                 action: () => {
+                  AudioEngine.sfx("hit");
                   state.hp -= 5;
                   if (checkDeath("你在淨化審判之光中倒下……", false)) return;
                   if (isDominate) {
@@ -822,6 +977,7 @@
               {
                 title: "學習「壓縮術」", sub: "解鎖製作彈藥包能力", img: IMAGES.compression, fallback: FALLBACK_IMAGES.compression,
                 action: () => {
+                  AudioEngine.sfx("compress");
                   state.hasCompression = true; state.guilt += 10;
                   const triggeredRift = applyWhiteXiaAffectionDelta(-5, "入隊後學習壓縮術");
                   if (triggeredRift) return;
@@ -853,6 +1009,7 @@
           else { state.xia.hp -= 1; hpDmg = Math.max(0, hpDmg - 1); if (state.xia.hp <= 0) { state.xia = null; state.xiaDied = true; xiaNote = "希亞力竭消逝！"; queueAmmoCraftEvent(true); } else { xiaNote = "希亞替你承擔 1 點 HP 傷害。"; } }
         }
         state.hp -= hpDmg; state.san -= sanDmg;
+        if (hpDmg > 0 || sanDmg > 0) AudioEngine.sfx("hit");
         if (checkDeath("你倒在了【" + e.name + "】的襲擊之下……")) return;
         const badges = [];
         if (hpDmg > 0) badges.push({ cls: "hp", text: "HP -" + hpDmg });
@@ -872,7 +1029,7 @@
           state.pendingEvent = {
             img: IMAGES.altar, fallback: FALLBACK_IMAGES.altar, title: "特殊事件：倒懸祭壇", desc: "石壁嵌著一座倒懸祭壇。",
             options: [
-              { title: "獻出鮮血", sub: "HP -2，SAN +3", img: IMAGES.altar, fallback: FALLBACK_IMAGES.altar, action: () => { state.hp -= 2; state.san = Math.min(state.maxSan, state.san + 3); state.phase = "explore"; if (checkDeath("獻血過多……")) return; setView(IMAGES.altar, "祭壇回響", "HP -2，SAN +3。", [{ cls: "hp", text: "HP -2" }, { cls: "san", text: "SAN +3" }], true, FALLBACK_IMAGES.altar); } },
+              { title: "獻出鮮血", sub: "HP -2，SAN +3", img: IMAGES.altar, fallback: FALLBACK_IMAGES.altar, action: () => { AudioEngine.sfx("hit"); state.hp -= 2; state.san = Math.min(state.maxSan, state.san + 3); state.phase = "explore"; if (checkDeath("獻血過多……")) return; setView(IMAGES.altar, "祭壇回響", "HP -2，SAN +3。", [{ cls: "hp", text: "HP -2" }, { cls: "san", text: "SAN +3" }], true, FALLBACK_IMAGES.altar); } },
               { title: "無視祭壇", sub: "繼續探索", img: IMAGES.descend, fallback: FALLBACK_IMAGES.descend, action: () => { state.phase = "explore"; setView(IMAGES.descend, "無視祭壇", "轉身繼續探索。", [], true, FALLBACK_IMAGES.descend); } }
             ]
           };
@@ -880,6 +1037,7 @@
           state.pendingEvent = {
             img: IMAGES.bell, fallback: FALLBACK_IMAGES.bell, title: "特殊事件：古鐘共鳴", desc: "岩縫傳來低沉古鐘餘音。",
             options: [{ title: "聆聽鐘聲", sub: "回復 2 HP 與 2 SAN", img: IMAGES.bell, fallback: FALLBACK_IMAGES.bell, action: () => {
+              AudioEngine.sfx("relic");
               state.hp = Math.min(state.maxHp, state.hp + 2); state.san = Math.min(state.maxSan, state.san + 2);
               if (state.xia) { state.xia.hp = Math.min(state.xia.maxHp, state.xia.hp + 2); if (state.xia.state === "white") state.xia.san = Math.min(state.xia.maxSan, state.xia.san + 2); }
               state.phase = "explore"; setView(IMAGES.bell, "古鐘共鳴", "疲憊與混亂消散。", [{ cls: "ok", text: "全隊 HP/SAN +2" }], true, FALLBACK_IMAGES.bell);
@@ -890,6 +1048,7 @@
             img: IMAGES.ladder, fallback: FALLBACK_IMAGES.ladder, title: "特殊事件：前人遺留的繩梯", desc: "可免除上升負荷的繩梯。",
             options: [
               { title: "沿繩梯攀爬", sub: "無損上升 1 層", img: IMAGES.ladder, fallback: FALLBACK_IMAGES.ladder, action: () => {
+                AudioEngine.sfx("ascend");
                 state.depth -= 1;
                 if (state.depth === 0) { state.hp = state.maxHp; state.san = state.maxSan; state.expedition += 1; state.phase = "town"; setView(IMAGES.town, "撤退至地面城鎮", "無損回城。", [{ cls: "ok", text: "無損回城" }], true, FALLBACK_IMAGES.town); }
                 else { state.phase = "explore"; setView(IMAGES.ladder, "繩梯攀升", "抵達第 " + state.depth + " 層。", [], true, FALLBACK_IMAGES.ladder); }
@@ -907,6 +1066,7 @@
       if (state.depth === 0 && hasRelic("灰燼羅盤")) state.shield = 2;
       const nextDepth = state.depth + 1;
       if (nextDepth === 8 && state.xia) {
+        AudioEngine.sfx("descend");
         state.depth = 8; state.bossHp = 20; state.phase = "boss";
         setView(IMAGES.boss, "深淵最底層：巨影降臨", "無邊黑暗在最深處凝聚成不可名狀的巨影（HP 20）！", [{ cls: "hp", text: "HP 20" }], true, FALLBACK_IMAGES.boss);
         return;
@@ -918,10 +1078,12 @@
       if (state.xia && state.xia.state === "white") roll -= 1;
       state.depth = nextDepth;
       if (roll < state.san) {
+        AudioEngine.sfx("descend");
         state.san -= 1;
         if (hasRelic("凝神線香")) state.hp = Math.min(state.maxHp, state.hp + 1);
         addLog("下潛至第 " + state.depth + " 層", "SAN 檢定成功（擲骰 " + roll + " < 目前 SAN），SAN -1。");
       } else {
+        AudioEngine.sfx("descend_fail");
         let loss = nextDepth >= 8 ? randInt(1, 3) + 3 : randInt(1, 6);
         if (hasRelic("共鳴骨笛") && loss > 4) loss = 4;
         state.san -= loss;
@@ -933,6 +1095,7 @@
     }
     function doAscend(useAnchor = false) {
       if (useAnchor) {
+        AudioEngine.sfx("ascend");
         state.relics = state.relics.filter((r) => r !== "歸途錨石");
         state.depth = 0; state.hp = state.maxHp; state.san = state.maxSan; state.shield = 0;
         if (state.xia) { state.xia.hp = state.xia.maxHp; if (state.xia.state === "white") state.xia.san = state.xia.maxSan; }
@@ -954,6 +1117,7 @@
       if (state.ammo > 0 && dmg > 0) { const u = Math.min(state.ammo, dmg); state.ammo -= u; dmg -= u; }
       if (state.shield > 0 && dmg > 0) { const b = Math.min(state.shield, dmg); state.shield -= b; dmg -= b; }
       state.hp -= dmg;
+      AudioEngine.sfx(dmg > 0 ? "hit" : "ascend");
       if (checkDeath("上升逆壓撕裂了你的軀體", true, cur === 8)) return;
       state.depth -= 1;
       addLog("撤退至第 " + state.depth + " 層", "承受上升負荷 HP -" + dmg + "。");
@@ -976,6 +1140,7 @@
       if (!state.bossDefeated) triggerLayerEvent();
     }
     function doBossRound() {
+      AudioEngine.sfx("hit");
       const lines = [];
       const candidates = state.relics.map((r, i) => ({ r, i })).filter((x) => x.r !== "彈藥包");
       let burnedRelic = null;
@@ -1103,6 +1268,20 @@
       if (hasRelic("歸途錨石")) actions.push({ title: "啟動【歸途錨石】", sub: "立即傳送回地面城鎮", img: IMAGES.relic, fallback: FALLBACK_IMAGES.relic, onClick: () => { executeWithStatTracking("啟動歸途錨石", () => doAscend(true)); render(); } });
       return actions;
     }
+    function syncAudioButton() {
+      const btn = $("audio-toggle-btn");
+      if (!btn) return;
+      const muted = AudioEngine.isMuted();
+      btn.textContent = muted ? "BGM 關" : "BGM 開";
+      btn.classList.toggle("muted", muted);
+      btn.setAttribute("aria-pressed", String(muted));
+    }
+    function syncPhaseBgm() {
+      if (state.phase === "town") AudioEngine.setBgm("town");
+      else if (state.phase === "gameover") AudioEngine.setBgm("gameover");
+      else if (state.phase === "boss" || state.phase === "throne") AudioEngine.setBgm("boss");
+      else AudioEngine.setBgm("abyss");
+    }
     function render() {
       const v = state.phase === "event" && state.pendingEvent ? state.pendingEvent : state.currentView;
       attachImgFallback($("event-img"), v.img, v.fallback || FALLBACK_IMAGES.ending);
@@ -1144,7 +1323,10 @@
         chip.addEventListener("click", () => triggerTactile(chip, () => openRelicModal(name), 8));
         relicWrap.appendChild(chip);
       });
-      $("log-count").textContent = state.logs.length; $("stat-log-count").textContent = state.statLogs.length; refreshMenuLoadState();
+      $("log-count").textContent = state.logs.length; $("stat-log-count").textContent = state.statLogs.length;
+      refreshMenuLoadState();
+      syncAudioButton();
+      syncPhaseBgm();
     }
     function openLogDrawer() {
       const list = $("log-list");
@@ -1157,7 +1339,13 @@
       $("stat-log-drawer").classList.add("open");
     }
     function closeMoreMenu() { $("more-menu").classList.remove("open"); $("more-menu-btn").setAttribute("aria-expanded", "false"); }
-    $("more-menu-btn").addEventListener("click", (e) => { e.stopPropagation(); const open = !$("more-menu").classList.contains("open"); $("more-menu").classList.toggle("open", open); $("more-menu-btn").setAttribute("aria-expanded", String(open)); refreshMenuLoadState(); });
+    document.addEventListener("pointerdown", () => AudioEngine.ensureCtx(), { once: true });
+    $("audio-toggle-btn").addEventListener("click", () => {
+      const muted = AudioEngine.toggleMute();
+      syncAudioButton();
+      showToast(muted ? "已靜音" : "已開啟音樂與音效");
+    });
+    $("more-menu-btn").addEventListener("click", (e) => { AudioEngine.ensureCtx(); e.stopPropagation(); const open = !$("more-menu").classList.contains("open"); $("more-menu").classList.toggle("open", open); $("more-menu-btn").setAttribute("aria-expanded", String(open)); refreshMenuLoadState(); });
     document.addEventListener("click", () => closeMoreMenu());
     $("menu-restart-normal").addEventListener("click", () => { closeMoreMenu(); confirmAndRestart("normal"); });
     $("menu-restart-easy").addEventListener("click", () => { closeMoreMenu(); confirmAndRestart("easy"); });
