@@ -244,7 +244,8 @@
 <body>
   <div class="fx-vignette" id="fx-vignette" aria-hidden="true"></div>
   <div class="fx-ending" id="fx-ending" aria-hidden="true"></div>
-  <audio id="bgm-player" loop preload="auto" style="display:none;"></audio>
+  <audio id="bgm-player-a" loop preload="auto" style="display:none;"></audio>
+  <audio id="bgm-player-b" loop preload="auto" style="display:none;"></audio>
 
   <div class="app" id="app-root">
     <header class="topbar">
@@ -377,15 +378,19 @@
     };
 
     let bgmEnabled = false;
+    let activeBgmSlot = "a";
     let currentBgmUrl = "";
-    let bgmFadeTimer = null;
     let bgmAttemptToken = 0;
     let bgmEventsBound = false;
+    let bgmPreloaded = false;
     let bgmMissingToastShown = false;
     let bgmFallbackToastShown = false;
     const BGM_TARGET_VOL = 0.42;
+    const BGM_CROSSFADE_MS = 350;
+    const bgmFadeTimers = { a: null, b: null };
     const bgmFailedUrls = new Set();
     const bgmFailReasons = new Map();
+    const bgmPreloadPool = [];
 
     const $ = (id) => document.getElementById(id);
     const randInt = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
@@ -421,6 +426,10 @@
       btn.setAttribute("aria-pressed", String(bgmEnabled));
     }
 
+    function getBgmPlayer(slot) {
+      return $(slot === "b" ? "bgm-player-b" : "bgm-player-a");
+    }
+
     function getDesiredBgmKey() {
       if (typeof state === "undefined" || state.depth === 0) return "town";
       if (state.phase === "boss" || state.depth === 8) return "boss";
@@ -448,10 +457,10 @@
       return urls.every((u) => bgmFailedUrls.has(u));
     }
 
-    function clearBgmFadeTimer() {
-      if (bgmFadeTimer !== null) {
-        clearInterval(bgmFadeTimer);
-        bgmFadeTimer = null;
+    function clearSlotFadeTimer(slot) {
+      if (bgmFadeTimers[slot] !== null) {
+        clearInterval(bgmFadeTimers[slot]);
+        bgmFadeTimers[slot] = null;
       }
     }
 
@@ -460,20 +469,20 @@
       try { audio.volume = Math.max(0, Math.min(1, vol)); } catch (e) {}
     }
 
-    function fadeBgmTo(targetVol, durationMs = 450, onDone = null) {
-      const audio = $("bgm-player");
+    function fadeSlotTo(slot, targetVol, durationMs = BGM_CROSSFADE_MS, onDone = null) {
+      const audio = getBgmPlayer(slot);
       if (!audio) return;
-      clearBgmFadeTimer();
+      clearSlotFadeTimer(slot);
       let startVol = 0;
       try { startVol = Number.isFinite(audio.volume) ? audio.volume : 0; } catch (e) { startVol = 0; }
       const steps = Math.max(1, Math.round(durationMs / 30));
       let step = 0;
-      bgmFadeTimer = setInterval(() => {
+      bgmFadeTimers[slot] = setInterval(() => {
         step += 1;
         const ratio = Math.min(1, step / steps);
         safeSetAudioVolume(audio, startVol + (targetVol - startVol) * ratio);
         if (ratio >= 1) {
-          clearBgmFadeTimer();
+          clearSlotFadeTimer(slot);
           if (onDone) onDone();
         }
       }, 30);
@@ -486,17 +495,38 @@
       if (currentBgmUrl === url) currentBgmUrl = "";
     }
 
+    function preloadBgmTracks() {
+      if (bgmPreloaded) return;
+      bgmPreloaded = true;
+      const urls = [...new Set(Object.values(BGM_TRACKS).map((u) => (u || "").trim()).filter(Boolean))];
+      urls.forEach((url) => {
+        try {
+          const pre = new Audio();
+          pre.preload = "auto";
+          pre.addEventListener("error", () => {
+            markBgmUrlFailed(url, "preload_error");
+            updateBgmButtonUI();
+          }, { once: true });
+          pre.src = url;
+          pre.load();
+          bgmPreloadPool.push(pre);
+        } catch (e) {}
+      });
+    }
+
     function enterBgmSilentFallback(notifyUser = false) {
       bgmAttemptToken += 1;
-      clearBgmFadeTimer();
-      const audio = $("bgm-player");
-      if (audio) {
-        try {
-          audio.pause();
-          audio.removeAttribute("src");
-          audio.load();
-        } catch (e) {}
-      }
+      ["a", "b"].forEach((slot) => {
+        clearSlotFadeTimer(slot);
+        const audio = getBgmPlayer(slot);
+        if (audio) {
+          try {
+            audio.pause();
+            audio.removeAttribute("src");
+            audio.load();
+          } catch (e) {}
+        }
+      });
       currentBgmUrl = "";
       updateBgmButtonUI();
       if (notifyUser && !bgmMissingToastShown) {
@@ -507,41 +537,78 @@
 
     function bindBgmAudioEvents() {
       if (bgmEventsBound) return;
-      const audio = $("bgm-player");
-      if (!audio) return;
+      const playerA = getBgmPlayer("a");
+      const playerB = getBgmPlayer("b");
+      if (!playerA || !playerB) return;
       bgmEventsBound = true;
 
-      const handleMediaFailure = (sourceLabel) => {
-        const failedUrl = audio.currentSrc || currentBgmUrl || audio.getAttribute("src") || "";
-        if (!failedUrl) return;
-        const code = audio.error ? audio.error.code : 0;
-        markBgmUrlFailed(failedUrl, sourceLabel + ":" + code);
-        updateBgmButtonUI();
-        if (bgmEnabled) {
-          syncBgmPlayback(false);
-        }
+      const attachSlot = (slot, audio) => {
+        const handleMediaFailure = (sourceLabel) => {
+          const failedUrl = audio.currentSrc || audio.getAttribute("src") || "";
+          if (!failedUrl) return;
+          const code = audio.error ? audio.error.code : 0;
+          markBgmUrlFailed(failedUrl, slot + ":" + sourceLabel + ":" + code);
+          updateBgmButtonUI();
+          if (bgmEnabled && slot === activeBgmSlot) {
+            syncBgmPlayback(false);
+          }
+        };
+        audio.addEventListener("error", () => handleMediaFailure("media_error"));
+        audio.addEventListener("abort", () => {
+          if (bgmEnabled && slot === activeBgmSlot && currentBgmUrl) handleMediaFailure("abort");
+        });
       };
 
-      audio.addEventListener("error", () => handleMediaFailure("media_error"));
-      audio.addEventListener("abort", () => {
-        if (bgmEnabled && currentBgmUrl) handleMediaFailure("abort");
-      });
+      attachSlot("a", playerA);
+      attachSlot("b", playerB);
     }
 
-    function tryPlayCandidateList(candidates, token, userInitiated, index = 0) {
+    function isAnySlotPlayingSameUrl(url) {
+      for (const slot of ["a", "b"]) {
+        const audio = getBgmPlayer(slot);
+        if (audio && !audio.paused && (audio.currentSrc || audio.getAttribute("src")) === url) {
+          return slot;
+        }
+      }
+      return null;
+    }
+
+    function tryCrossfadeCandidates(candidates, token, userInitiated, index = 0) {
       if (token !== bgmAttemptToken) return;
       if (!bgmEnabled) return;
-      const audio = $("bgm-player");
-      if (!audio) return;
 
       if (index >= candidates.length) {
+        const activeAudio = getBgmPlayer(activeBgmSlot);
+        if (activeAudio && !activeAudio.paused && currentBgmUrl) {
+          updateBgmButtonUI();
+          return;
+        }
         enterBgmSilentFallback(userInitiated || !bgmMissingToastShown);
         return;
       }
 
       const cand = candidates[index];
       if (bgmFailedUrls.has(cand.url)) {
-        tryPlayCandidateList(candidates, token, userInitiated, index + 1);
+        tryCrossfadeCandidates(candidates, token, userInitiated, index + 1);
+        return;
+      }
+
+      const existingSlot = isAnySlotPlayingSameUrl(cand.url);
+      if (existingSlot) {
+        activeBgmSlot = existingSlot;
+        currentBgmUrl = cand.url;
+        const otherSlot = existingSlot === "a" ? "b" : "a";
+        const otherAudio = getBgmPlayer(otherSlot);
+        clearSlotFadeTimer(otherSlot);
+        if (otherAudio && !otherAudio.paused) {
+          fadeSlotTo(otherSlot, 0, BGM_CROSSFADE_MS, () => {
+            if (activeBgmSlot !== otherSlot) {
+              try { otherAudio.pause(); } catch (e) {}
+            }
+          });
+        }
+        fadeSlotTo(existingSlot, BGM_TARGET_VOL, BGM_CROSSFADE_MS);
+        updateBgmButtonUI();
         return;
       }
 
@@ -550,21 +617,27 @@
         showToast("部分 BGM 缺檔，已改用備援音軌");
       }
 
-      currentBgmUrl = cand.url;
+      const prevSlot = activeBgmSlot;
+      const nextSlot = prevSlot === "a" ? "b" : "a";
+      const prevAudio = getBgmPlayer(prevSlot);
+      const nextAudio = getBgmPlayer(nextSlot);
+      if (!nextAudio) return;
+
+      clearSlotFadeTimer(nextSlot);
       try {
-        audio.pause();
-        audio.src = cand.url;
-        audio.load();
+        nextAudio.pause();
+        nextAudio.src = cand.url;
+        nextAudio.load();
       } catch (e) {
         markBgmUrlFailed(cand.url, "src_error");
-        tryPlayCandidateList(candidates, token, userInitiated, index + 1);
+        tryCrossfadeCandidates(candidates, token, userInitiated, index + 1);
         return;
       }
 
-      safeSetAudioVolume(audio, 0);
+      safeSetAudioVolume(nextAudio, 0.12);
       let playPromise = null;
       try {
-        playPromise = audio.play();
+        playPromise = nextAudio.play();
       } catch (err) {
         const isAutoplayBlock = err && err.name === "NotAllowedError";
         if (isAutoplayBlock) {
@@ -572,16 +645,27 @@
           return;
         }
         markBgmUrlFailed(cand.url, "play_throw");
-        tryPlayCandidateList(candidates, token, userInitiated, index + 1);
+        tryCrossfadeCandidates(candidates, token, userInitiated, index + 1);
         return;
       }
 
+      const commitCrossfade = () => {
+        if (token !== bgmAttemptToken || !bgmEnabled) return;
+        activeBgmSlot = nextSlot;
+        currentBgmUrl = cand.url;
+        fadeSlotTo(nextSlot, BGM_TARGET_VOL, BGM_CROSSFADE_MS);
+        if (prevAudio && prevSlot !== nextSlot && !prevAudio.paused) {
+          fadeSlotTo(prevSlot, 0, BGM_CROSSFADE_MS, () => {
+            if (activeBgmSlot !== prevSlot) {
+              try { prevAudio.pause(); } catch (e) {}
+            }
+          });
+        }
+        updateBgmButtonUI();
+      };
+
       if (playPromise && typeof playPromise.then === "function") {
-        playPromise.then(() => {
-          if (token !== bgmAttemptToken || !bgmEnabled) return;
-          fadeBgmTo(BGM_TARGET_VOL, 500);
-          updateBgmButtonUI();
-        }).catch((err) => {
+        playPromise.then(commitCrossfade).catch((err) => {
           if (token !== bgmAttemptToken) return;
           const isAutoplayBlock = err && err.name === "NotAllowedError";
           if (isAutoplayBlock) {
@@ -589,23 +673,27 @@
             return;
           }
           markBgmUrlFailed(cand.url, "play_reject");
-          tryPlayCandidateList(candidates, token, userInitiated, index + 1);
+          tryCrossfadeCandidates(candidates, token, userInitiated, index + 1);
         });
+      } else {
+        commitCrossfade();
       }
     }
 
     function syncBgmPlayback(userInitiated = false) {
       bindBgmAudioEvents();
-      const audio = $("bgm-player");
-      if (!audio) return;
+      preloadBgmTracks();
 
       if (!bgmEnabled) {
         bgmAttemptToken += 1;
-        if (!audio.paused) {
-          fadeBgmTo(0, 260, () => {
-            try { audio.pause(); } catch (e) {}
-          });
-        }
+        ["a", "b"].forEach((slot) => {
+          const audio = getBgmPlayer(slot);
+          if (audio && !audio.paused) {
+            fadeSlotTo(slot, 0, 260, () => {
+              try { audio.pause(); } catch (e) {}
+            });
+          }
+        });
         updateBgmButtonUI();
         return;
       }
@@ -617,20 +705,14 @@
       }
 
       const desired = candidates[0];
-      if (currentBgmUrl === desired.url && !audio.paused && !audio.error) {
+      const activeAudio = getBgmPlayer(activeBgmSlot);
+      if (currentBgmUrl === desired.url && activeAudio && !activeAudio.paused && !activeAudio.error) {
         updateBgmButtonUI();
         return;
       }
 
       const token = ++bgmAttemptToken;
-      if (!audio.paused && currentBgmUrl && currentBgmUrl !== desired.url) {
-        fadeBgmTo(0, 220, () => {
-          if (token !== bgmAttemptToken) return;
-          tryPlayCandidateList(candidates, token, userInitiated, 0);
-        });
-      } else {
-        tryPlayCandidateList(candidates, token, userInitiated, 0);
-      }
+      tryCrossfadeCandidates(candidates, token, userInitiated, 0);
     }
 
     function unlockBgmOnFirstGesture() {
@@ -1491,7 +1573,7 @@
               {
                 title: "學習「壓縮術」", sub: "解鎖製作彈藥包能力", img: IMAGES.compression, fallback: FALLBACK_IMAGES.compression,
                 action: () => {
-                  state.hasCompression = true; state.guilt += 10;
+                  state.hasCompression = true; state.guilt += 5;
                   const triggeredRift = applyWhiteXiaAffectionDelta(-5, "入隊後學習壓縮術");
                   if (triggeredRift) return;
                   state.phase = "explore";
@@ -1867,6 +1949,7 @@
       if (bgmEnabled && areAllBgmTracksFailed()) {
         bgmFailedUrls.clear();
         bgmFailReasons.clear();
+        bgmPreloaded = false;
         bgmMissingToastShown = false;
         bgmFallbackToastShown = false;
       }
@@ -1900,6 +1983,7 @@
     $("copy-stat-log-btn").addEventListener("click", async () => { const text = state.statLogs.map((entry) => "#" + entry.step + " [" + entry.tag + "] " + entry.action + "\n快照: " + entry.snapshot).join("\n\n"); if (text) { await navigator.clipboard?.writeText(text); showToast("已複製詳細數值變化日誌"); } });
 
     initBgmPref();
+    preloadBgmTracks();
     unlockBgmOnFirstGesture();
     startNewRun("normal");
   </script>
