@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
-  <title>深淵探索 — ABYSS EXPEDITION (V10.0)</title>
+  <title>深淵探索 — ABYSS EXPEDITION (V10.1)</title>
   <style>
     :root {
       --bg: #0c1017; --panel: #141a24; --panel-2: #1a2230; --card: #1e2738;
@@ -221,7 +221,7 @@
     <header class="topbar">
       <div>
         <div class="brand-title">深淵探索</div>
-        <div class="brand-sub">ABYSS EXPEDITION · V10.0</div>
+        <div class="brand-sub">ABYSS EXPEDITION · V10.1</div>
       </div>
       <div class="topbar-actions">
         <button class="btn bgm-btn" id="bgm-toggle-btn" type="button" aria-pressed="false" title="切換背景音樂">🔇 音樂關</button>
@@ -756,7 +756,7 @@
         img: IMAGES.endPeace,
         fallback: FALLBACK_IMAGES.endPeace,
         hint: "願你安息",
-        desc: "擊敗深淵之主後，你在再無低語的深淵最底層迎來了再無波瀾的永恆寧靜。"
+        desc: "擊敗深淵之主後，你在再無低語的深淵最底層迎來了永恆寧靜。"
       },
       {
         id: "return_daily",
@@ -1365,7 +1365,7 @@
             action: () => {
               state.phase = "gameover";
               if (state.guilt < 5) {
-                setView(IMAGES.endPeace, "遠征終局", "擊敗深淵之主後，你耗盡了最後一絲氣力，在再無低語的深淵最底層靜靜閉上雙眼，迎來了再無波瀾的永恆寧靜。", [{ cls: "ok", text: "靜謐終局" }], true, FALLBACK_IMAGES.endPeace);
+                setView(IMAGES.endPeace, "遠征終局", "擊敗深淵之主後，你在再無低語的深淵最底層迎來了永恆寧靜。", [{ cls: "ok", text: "靜謐終局" }], true, FALLBACK_IMAGES.endPeace);
                 recordRunResult("永恆寧靜", "eternal_stillness");
               } else {
                 setView(IMAGES.endRhapsody, "遠征終局", "在空無一人的深淵底層，你的意識融入無窮低語，陷入永無止境的深淵狂想……", [{ cls: "warn", text: "底層終局" }], true, FALLBACK_IMAGES.endRhapsody);
@@ -1379,7 +1379,6 @@
 
     function checkDeath(reason, allowWatch = true, isBossAscentDeath = false, allowXiaSacrifice = true) {
       if (state.hp <= 0 || state.san <= 0) {
-        // 1. 遺物判定先於希亞犧牲判定
         if (allowWatch && hasRelic("潮汐懷錶")) {
           state.relics = state.relics.filter((r) => r !== "潮汐懷錶");
           if (state.hp <= 0) state.hp = 2;
@@ -1388,14 +1387,12 @@
           return false;
         }
 
-        // 2. 擊敗 Boss 後返程中途歸零：觸發光點事件（Boss 戰不觸發）
         const isPostBossReturn = state.bossDefeated && (state.depth > 0 || isBossAscentDeath);
         if (allowXiaSacrifice && state.xia && isPostBossReturn) {
           triggerBossReturnLightSpotEvent();
           return true;
         }
 
-        // 3. 一般探索／下潛／撤退歸零（非 Boss 戰、非 Boss 擊敗後返程）：希亞犧牲救援回城
         if (allowXiaSacrifice && state.xia && state.phase !== "boss" && !isPostBossReturn) {
           const haloLog = handlePartyXiaDeath("希亞犧牲生命，替你抵擋了致命崩潰！");
           state.depth = 0;
@@ -1675,7 +1672,7 @@
       if (checkDeath("你倒在了深淵巨影的無盡黑暗之中……", true, false, false)) return;
       if (state.bossHp <= 0) {
         state.bossDefeated = true; state.phase = "throne";
-        setView(IMAGES.throneChoice, "終局抉擇：王座之前", "隨著最後一擊落下，盤踞在深淵最底層的巨影徹底崩解消散！無主的王座在黑暗盡頭靜靜顯現……\n請決定你與深淵的最終命運：", [{ cls: "ok", text: "巨影已散" }], true, FALLBACK_IMAGES.throneChoice);
+        setView(IMAGES.throneChoice, "終局抉擇：王座之前", "隨著最後一擊落下，盤踞在深淵最底層的巨影徹底崩解消散！無主的深淵王座在黑暗盡頭靜靜顯現……\n請決定你與深淵的最終命運：", [{ cls: "ok", text: "巨影已散" }], true, FALLBACK_IMAGES.throneChoice);
         return;
       }
       setView(IMAGES.boss, "對峙巨影（剩餘 HP " + state.bossHp + "/20）", lines.join("\n"), [{ cls: "hp", text: "HP " + state.bossHp + "/20" }], true, FALLBACK_IMAGES.boss);
@@ -1713,7 +1710,7 @@
                   setView(IMAGES.endNewLord, "遠征終局", hasBlackXia ? "你體內深不可測的深淵氣息與王座權柄完美契合。你踏上骸骨王座，覆著漆黑光環的希亞單膝跪侍於側，深淵迎來了新的主宰！" : "你獨自走上深淵最底層的王座，體內沸騰的深淵力量回應了這片無主之地，你加冕成為新的主宰！", [{ cls: "warn", text: "王座終局" }], true, FALLBACK_IMAGES.endNewLord);
                   recordRunResult("新深淵之主", "new_lord");
                 } else if (state.guilt < 5 && isXiaDead) {
-                  setView(IMAGES.endPeace, "遠征終局", "擊敗巨影後，你耗盡了最後一絲氣力，在再無低語的深淵最底層靜靜閉上雙眼。", [{ cls: "ok", text: "靜謐終局" }], true, FALLBACK_IMAGES.endPeace);
+                  setView(IMAGES.endPeace, "遠征終局", "擊敗深淵之主後，你在再無低語的深淵最底層迎來了永恆寧靜。", [{ cls: "ok", text: "靜謐終局" }], true, FALLBACK_IMAGES.endPeace);
                   recordRunResult("永恆寧靜", "eternal_stillness");
                 } else {
                   setView(IMAGES.endRhapsody, "遠征終局", hasBlackXia ? "你試圖留在深淵底層，卻因自身承載的力量尚不足以駕馭王座而遭到無主深淵反噬。在籠罩於漆黑光環的希亞陪伴下，你的意識融入無窮低語……" : "在空無一人的深淵底層，你的意識融入無窮低語，陷入永無止境的深淵狂想……", [{ cls: "warn", text: "底層終局" }], true, FALLBACK_IMAGES.endRhapsody);
