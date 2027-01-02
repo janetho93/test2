@@ -15,12 +15,12 @@
     .app { max-width: 680px; margin: 0 auto; display: grid; gap: 12px; position: relative; z-index: 1; }
     .app.shake-hp { animation: hpShake .36s cubic-bezier(.36,.07,.19,.97); }
     .app.shake-hp-heavy { animation: hpShakeHeavy .44s cubic-bezier(.36,.07,.19,.97); }
-  
+
     /* HP / SAN 瞬時暗角遮罩 */
     .fx-vignette { position: fixed; inset: 0; pointer-events: none; z-index: 180; opacity: 0; transition: opacity .16s ease; }
     .fx-vignette.hp-hit { opacity: 1; background: radial-gradient(circle at center, transparent 48%, rgba(224, 90, 90, .48) 100%); animation: vigPulse .42s ease-out forwards; }
     .fx-vignette.san-hit { opacity: 1; background: radial-gradient(circle at center, transparent 44%, rgba(71, 184, 245, .36) 78%, rgba(138, 92, 246, .46) 100%); animation: vigPulse .48s ease-out forwards; }
-  
+
     /* 結局專屬全螢幕光影層 */
     .fx-ending { position: fixed; inset: 0; pointer-events: none; z-index: 175; opacity: 0; }
     .fx-ending.ending-normal_dawn {
@@ -59,7 +59,7 @@
       background: radial-gradient(circle at center, rgba(30, 41, 59, .22) 28%, rgba(5, 7, 12, .82) 100%);
       animation: endNormalDeathVig 1.6s ease-out forwards;
     }
-  
+
     .topbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 4px 2px; position: relative; }
     .brand-title { font-size: 19px; font-weight: 800; letter-spacing: 0.5px; }
     .brand-sub { font-size: 11px; color: var(--muted); letter-spacing: 1px; }
@@ -81,41 +81,41 @@
     .menu-divider { height: 1px; background: var(--border); margin: 2px 4px; }
     .toast { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%) translateY(6px); background: var(--panel-2); color: var(--text); border: 1px solid var(--accent); border-radius: 999px; padding: 8px 14px; font-size: 12px; font-weight: 600; opacity: 0; pointer-events: none; transition: opacity .18s ease, transform .18s ease; z-index: 200; }
     .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
-  
+
     /* 事件與結局卡片特效 */
     .event-card { background: var(--panel); border: 1px solid var(--border); border-radius: 14px; overflow: hidden; transition: border-color .4s ease, box-shadow .4s ease, filter .4s ease, transform .4s ease; }
     .event-card.end-card-normal_dawn { border-color: rgba(255, 208, 123, .7); box-shadow: 0 0 24px rgba(255, 208, 123, .22); }
     .event-card.end-card-normal_dawn .event-img-wrap img { animation: endDawnImg 1.8s ease-out forwards; }
     .event-card.end-card-normal_dawn .event-title { text-shadow: 0 0 12px rgba(255, 214, 128, .65); }
-  
+
     .event-card.end-card-solo_bloody { border-color: rgba(224, 90, 90, .75); box-shadow: 0 0 22px rgba(185, 28, 28, .32); animation: endBloodyCard 1.5s ease-out forwards; }
     .event-card.end-card-solo_bloody .event-img-wrap img { filter: contrast(1.12) saturate(0.82); }
     .event-card.end-card-solo_bloody .event-title { text-shadow: -1px 0 rgba(224, 90, 90, .75), 1px 0 rgba(120, 20, 20, .75); }
-  
+
     .event-card.end-card-white_world { border-color: rgba(255, 255, 255, .85); box-shadow: 0 0 30px rgba(255, 255, 255, .36); }
     .event-card.end-card-white_world .event-img-wrap img { animation: endWhiteImg 2.2s ease-out forwards; }
     .event-card.end-card-white_world .event-title { color: #ffffff; text-shadow: 0 0 14px rgba(255, 255, 255, .85); }
-  
+
     .event-card.end-card-new_lord { border-color: rgba(168, 85, 247, .75); box-shadow: 0 0 28px rgba(126, 34, 206, .36); }
     .event-card.end-card-new_lord .event-title { color: #f3e8ff; text-shadow: 0 2px 12px rgba(168, 85, 247, .85), 0 0 2px rgba(250, 204, 21, .6); }
-  
+
     .event-card.end-card-abyss_rhapsody { border-color: rgba(129, 140, 248, .72); box-shadow: 0 0 24px rgba(71, 184, 245, .25); }
     .event-card.end-card-abyss_rhapsody .event-img-wrap img { animation: endRhapsodyImg 1.8s ease-out, endRhapsodyLoop 3.0s ease-in-out 1.8s infinite; }
     .event-card.end-card-abyss_rhapsody .event-title { animation: endRhapsodyTitle 3.0s ease-in-out infinite; }
-  
+
     .event-card.end-card-eternal_stillness { border-color: rgba(148, 163, 184, .55); box-shadow: 0 0 20px rgba(148, 163, 184, .14); animation: endStillnessFade 2.4s ease-out forwards; }
     .event-card.end-card-eternal_stillness .event-img-wrap img { filter: saturate(0.45) contrast(0.94); transition: filter 2.4s ease; }
-  
+
     .event-card.end-card-return_daily { border-color: rgba(253, 224, 71, .55); box-shadow: 0 0 22px rgba(253, 224, 71, .16); }
     .event-card.end-card-return_daily .event-img-wrap img { animation: endDailyImg 1.6s ease-out forwards; }
-  
+
     .event-card.end-card-no_return { border-color: rgba(185, 28, 28, .78); box-shadow: 0 0 26px rgba(127, 29, 29, .4); animation: endNoReturnSink 1.8s cubic-bezier(.22,1,.36,1) forwards; }
     .event-card.end-card-no_return .event-img-wrap img { filter: brightness(0.76) saturate(0.72); transition: filter 1.8s ease; }
-  
+
     .event-card.end-card-normal_death { border-color: rgba(100, 116, 139, .55); box-shadow: 0 0 20px rgba(15, 23, 42, .45); }
     .event-card.end-card-normal_death .event-img-wrap img { filter: brightness(0.78) saturate(0.55); transition: filter 1.6s ease; }
     .event-card.end-card-normal_death .event-title { color: #cbd5e1; text-shadow: 0 0 10px rgba(148, 163, 184, .35); }
-  
+
     .event-img-wrap { width: 100%; aspect-ratio: 16 / 9; max-height: 240px; background: #0f1520; overflow: hidden; position: relative; }
     .event-img-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; transition: opacity .16s ease, filter .25s ease; }
     .event-img-wrap.san-glitch img { animation: sanGlitch .46s ease; }
@@ -131,7 +131,7 @@
     .badge.san { color: #7cd1ff; border-color: rgba(71,184,245,.45); background: rgba(71,184,245,.12); }
     .badge.ok { color: #72e2b0; border-color: rgba(63,185,132,.45); background: rgba(63,185,132,.12); }
     .badge.warn { color: #ffd07b; border-color: rgba(229,169,60,.45); background: rgba(229,169,60,.12); }
-  
+
     .status-panel { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 11px 13px; display: grid; gap: 9px; transition: border-color .2s ease, box-shadow .2s ease; }
     .status-panel.heal-hp-glow { animation: healHpPulse .58s ease; }
     .status-panel.low-hp { animation: lowHpBreath 2.1s ease-in-out infinite; }
@@ -152,13 +152,13 @@
     .bar-hp.heal-sweep::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, transparent, rgba(255,255,255,.65), transparent); animation: barSweep .52s ease; }
     .bar-san { background: var(--san); }
     .bar-san.heal-glow { animation: healSanGlow .62s ease; }
-  
+
     .float-delta { position: absolute; right: 0; top: -18px; font-size: 12px; font-weight: 800; pointer-events: none; z-index: 30; animation: floatUp .78s cubic-bezier(.16,1,.3,1) forwards; }
     .float-delta.dmg-hp { color: #ff7b7b; text-shadow: 0 2px 8px rgba(224,90,90,.65); }
     .float-delta.heal-hp { color: #6ef0b4; text-shadow: 0 2px 8px rgba(63,185,132,.6); }
     .float-delta.dmg-san { color: #a78bfa; font-style: italic; text-shadow: 0 0 8px rgba(71,184,245,.75); }
     .float-delta.heal-san { color: #7ce3ff; text-shadow: 0 0 8px rgba(71,184,245,.65); }
-  
+
     .companion-btn { cursor: pointer; width: 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 12px; padding: 7px 10px; border-radius: 8px; background: var(--panel-2); border: 1px solid var(--border); color: var(--text); text-align: left; transition: transform .08s cubic-bezier(.22,1,.36,1), border-color .14s ease, background .14s ease, box-shadow .14s ease; }
     .companion-btn:hover { border-color: var(--accent); background: var(--card); }
     .companion-btn:active, .companion-btn.is-pressed { transform: translateY(2px) scale(0.985); box-shadow: inset 0 2px 6px rgba(0,0,0,.38); border-color: var(--accent); }
@@ -210,7 +210,7 @@
     .lb-title { font-size: 13px; font-weight: 700; color: #f3f7ff; }
     .lb-meta { font-size: 11px; color: var(--muted); }
     .lb-score { font-size: 12px; font-weight: 700; color: #72e2b0; text-align: right; }
-  
+
     @keyframes popIn { from { opacity: 0; transform: translateY(-4px) scale(.97); } to { opacity: 1; transform: translateY(0) scale(1); } }
     @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
     @keyframes sheetUp { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: translateY(0); } }
@@ -227,7 +227,7 @@
     @keyframes barSweep { 0%{transform:translateX(-100%)} 100%{transform:translateX(120%)} }
     @keyframes lowHpBreath { 0%,100%{border-color:var(--border);box-shadow:none} 50%{border-color:rgba(224,90,90,.65);box-shadow:0 0 14px rgba(224,90,90,.22)} }
     @keyframes floatUp { 0%{opacity:0;transform:translateY(4px)} 20%{opacity:1} 100%{opacity:0;transform:translateY(-18px)} }
-  
+
     /* 結局進場與餘韻關鍵幀 */
     @keyframes endDawnVig { 0%{opacity:0} 35%{opacity:1} 100%{opacity:.52} }
     @keyframes endDawnImg { 0%{filter:brightness(.62) saturate(.7)} 100%{filter:brightness(1.08) saturate(1.1)} }
@@ -255,7 +255,7 @@
   <div class="fx-vignette" id="fx-vignette" aria-hidden="true"></div>
   <div class="fx-ending" id="fx-ending" aria-hidden="true"></div>
   <audio id="bgm-player" loop preload="auto" style="display:none;"></audio>
-  
+
   <div class="app" id="app-root">
     <header class="topbar">
       <div>
@@ -281,7 +281,7 @@
         </div>
       </div>
     </header>
-  
+
     <section class="event-card" id="event-card" aria-live="polite">
       <div class="event-img-wrap" id="event-img-wrap"><img id="event-img" alt="事件場景圖" referrerpolicy="no-referrer" decoding="async" /></div>
       <div class="event-body">
@@ -290,7 +290,7 @@
         <div class="badges" id="event-badges"></div>
       </div>
     </section>
-  
+
     <section class="status-panel" id="status-panel" aria-label="角色狀態">
       <div class="status-top">
         <div>
@@ -316,10 +316,10 @@
       </div>
       <button class="companion-btn" id="companion-box" type="button" style="display:none;" aria-label="查看同伴詳情"></button>
     </section>
-  
+
     <div class="section-label">選擇行動</div>
     <section class="choices" id="choices"></section>
-  
+
     <footer class="footer-bar">
       <div class="relic-wrap"><span>持有遺物：</span><span id="relic-text">無</span></div>
       <div class="footer-buttons">
@@ -328,7 +328,7 @@
       </div>
     </footer>
   </div>
-  
+
   <div class="drawer-backdrop" id="log-drawer" role="dialog" aria-modal="true" aria-labelledby="log-drawer-title">
     <div class="drawer">
       <div class="drawer-head">
@@ -341,7 +341,7 @@
       <div class="drawer-body" id="log-list"></div>
     </div>
   </div>
-  
+
   <div class="drawer-backdrop" id="stat-log-drawer" role="dialog" aria-modal="true" aria-labelledby="stat-log-drawer-title">
     <div class="drawer">
       <div class="drawer-head">
@@ -354,7 +354,7 @@
       <div class="drawer-body" id="stat-log-list"></div>
     </div>
   </div>
-  
+
   <div class="modal-backdrop" id="detail-modal" role="dialog" aria-modal="true" aria-labelledby="detail-modal-title">
     <div class="modal-card">
       <div class="modal-head">
@@ -364,27 +364,27 @@
       <div class="modal-body" id="detail-modal-body"></div>
     </div>
   </div>
-  
+
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
-  
+
   <script>
     const SAVE_KEY = "abyss_expedition_save_v8_0";
     const CODEX_KEY = "abyss_expedition_codex_v8_0";
     const LEADERBOARD_KEY = "abyss_expedition_leaderboard_v8_0";
     const BGM_PREF_KEY = "abyss_expedition_bgm_enabled_v8_9";
-  
+
     /* 背景音樂配置（與《深淵遊戲整理》音樂需求總表對齊） */
     const BGM_TRACKS = {
       town: "./town_bgm.mp3",
       explore: "",
       boss: ""
     };
-  
+
     let bgmEnabled = false;
     let currentBgmUrl = "";
     let bgmFadeTimer = null;
     const BGM_TARGET_VOL = 0.42;
-  
+
     function initBgmPref() {
       try {
         const saved = localStorage.getItem(BGM_PREF_KEY);
@@ -392,11 +392,11 @@
       } catch (e) { bgmEnabled = true; }
       updateBgmButtonUI();
     }
-  
+
     function saveBgmPref() {
       try { localStorage.setItem(BGM_PREF_KEY, bgmEnabled ? "1" : "0"); } catch (e) {}
     }
-  
+
     function updateBgmButtonUI() {
       const btn = $("bgm-toggle-btn");
       if (!btn) return;
@@ -404,14 +404,13 @@
       btn.classList.toggle("playing", bgmEnabled);
       btn.setAttribute("aria-pressed", String(bgmEnabled));
     }
-  
-    function resolveDesiredBgmUrl() {
 
+    function resolveDesiredBgmUrl() {
       if (state.depth === 0) return BGM_TRACKS.town || "";
-|---|
+      if (state.phase === "boss" || state.depth === 8) return BGM_TRACKS.boss || BGM_TRACKS.explore || "";
       return BGM_TRACKS.explore || BGM_TRACKS.town || "";
     }
-  
+
     function fadeBgmTo(targetVol, durationMs = 450, onDone = null) {
       const audio = $("bgm-player");
       if (!audio) return;
@@ -429,7 +428,7 @@
         }
       }, 30);
     }
-  
+
     function syncBgmPlayback(userInitiated = false) {
       const audio = $("bgm-player");
       if (!audio) return;
@@ -467,7 +466,7 @@
         }
       }
     }
-  
+
     function unlockBgmOnFirstGesture() {
       const unlock = () => {
         if (bgmEnabled) syncBgmPlayback(false);
@@ -477,7 +476,7 @@
       document.addEventListener("pointerdown", unlock, { passive: true });
       document.addEventListener("keydown", unlock, { passive: true });
     }
-  
+
     function makeArt(title, sub, c1, c2) {
       const svg =
         '<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360" viewBox="0 0 640 360">' +
@@ -490,7 +489,7 @@
         '</svg>';
       return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
     }
-  
+
     const FALLBACK_IMAGES = {
       town: makeArt("地面城鎮基地", "SURFACE OUTPOST", "#1a2940", "#0e1522"),
       descend: makeArt("向下潛入深淵", "DESCEND INTO THE ABYSS", "#15253b", "#0b111c"),
@@ -519,7 +518,7 @@
       endNoReturn: makeArt("沒有歸途", "NO RETURN", "#2e1820", "#0d0d12"),
       ending: makeArt("探索終局結算", "EXPEDITION ENDING", "#1e324a", "#0d1420")
     };
-  
+
     const DRIVE_THUMB_MAP = {
       town: "https://drive.google.com/thumbnail?id=1x5BFa4NInlrjKpkzeK4BVkrbuMpp8SNl&sz=w1600",
       descend: "https://drive.google.com/thumbnail?id=1Sj2XXPDB64zLfoR4hwNrahWJy8wJ9-4A&sz=w1600",
@@ -548,7 +547,7 @@
       xiaSplit: "https://drive.google.com/thumbnail?id=1n-aFjUFPLypgb_cORcpmr5EtLhq-rfeK&sz=w1600",
       throneChoice: "https://drive.google.com/thumbnail?id=1gjOAUVkaPB8hro6YspA53Da8u6zyoEFx&sz=w1600"
     };
-  
+
     const IMAGES = {
       town: DRIVE_THUMB_MAP.town || FALLBACK_IMAGES.town,
       descend: DRIVE_THUMB_MAP.descend || FALLBACK_IMAGES.descend,
@@ -577,7 +576,7 @@
       endNoReturn: DRIVE_THUMB_MAP.endNoReturn || FALLBACK_IMAGES.endNoReturn,
       ending: DRIVE_THUMB_MAP.ending || FALLBACK_IMAGES.ending
     };
-  
+
     const ENDING_CATALOG = [
       { id: "normal_dawn", title: "【第 7 層獨自通關】常規結局｜深淵破曉", tag: "終局紀錄", img: IMAGES.endDawn, fallback: FALLBACK_IMAGES.endDawn },
       { id: "solo_bloody", title: "【第 7 層獨自通關】孤身結局｜染血的彈藥箱", tag: "終局紀錄", img: IMAGES.endSolo, fallback: FALLBACK_IMAGES.endSolo },
@@ -588,7 +587,7 @@
       { id: "return_daily", title: "回歸日常？", tag: "終局紀錄", img: IMAGES.endDaily, fallback: FALLBACK_IMAGES.endDaily },
       { id: "no_return", title: "沒有歸途", tag: "終局紀錄", img: IMAGES.endNoReturn, fallback: FALLBACK_IMAGES.endNoReturn }
     ];
-  
+
     const ENDING_VIBRATE_MAP = {
       normal_dawn: 25,
       solo_bloody: [40, 40, 60],
@@ -600,7 +599,7 @@
       no_return: [50, 30, 70],
       normal_death: [35, 45, 35]
     };
-  
+
     const RELIC_POOL = [
       { name: "翡翠刻紋殘片", desc: "每次下潛時，SAN 檢定擲骰值 -2。", uses: null },
       { name: "共鳴骨笛", desc: "下潛 SAN 檢定失敗時，單次扣除的 SAN 上限為 4 點。", uses: null },
@@ -615,7 +614,7 @@
       { name: "貪婪石像", desc: "拾取遺物時，有 20% 機率額外獲得 1 件未持有遺物（不連鎖觸發）。", uses: null },
       { name: "潮汐懷錶", desc: "HP 或 SAN 歸零瀕死時自動碎裂並移除，將歸零項鎖定為 2 點（限 1 次）。", uses: "限 1 次" }
     ];
-  
+
     const ENEMIES = [
       { name: "霧語拾荒者", layers: [1, 2], hp: 0, san: 1, text: "黑霧中竄出拾荒者搶奪補給，精神受到驚嚇！" },
       { name: "石殼守衛", layers: [1, 4], hp: 2, san: 0, text: "岩壁剝落化為石殼守衛揮擊而來，你硬扛下一擊。" },
@@ -624,7 +623,7 @@
       { name: "蛇首哨兵", layers: [5, 7], hp: 3, san: 1, text: "刻滿古紋的蛇首哨兵攔住去路，沉重尾擊震傷內腑！" },
       { name: "深淵凝視者", layers: [6, 7], hp: 1, san: 3, text: "無數瞳孔在深處同時睜開，直視深淵令精神劇烈撕裂！" }
     ];
-  
+
     const state = {
       mode: "normal", maxHp: 10, maxSan: 10, hp: 10, san: 10, shield: 0,
       depth: 0, expedition: 1, steps: 0, guilt: 0, affection: 0,
@@ -635,22 +634,22 @@
       runRecorded: false, currentEndingId: null,
       currentView: { img: IMAGES.town, fallback: FALLBACK_IMAGES.town, title: "地面基地整備", desc: "", badges: [] }
     };
-  
+
     const $ = (id) => document.getElementById(id);
     const randInt = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
     const hasRelic = (name) => state.relics.includes(name);
-  
+
     let lastRenderedHp = null;
     let lastRenderedSan = null;
     let skipNextStatFx = true;
     let ghostTimer = null;
-  
+
     function resetStatFxBaseline() {
       lastRenderedHp = state.hp;
       lastRenderedSan = state.san;
       skipNextStatFx = true;
     }
-  
+
     function clearEndingFx() {
       state.currentEndingId = null;
       const fxEl = $("fx-ending");
@@ -658,7 +657,7 @@
       if (fxEl) fxEl.className = "fx-ending";
       if (cardEl) cardEl.className = "event-card";
     }
-  
+
     function applyEndingFx(endingId, withVibrate = true) {
       const fxEl = $("fx-ending");
       const cardEl = $("event-card");
@@ -673,7 +672,7 @@
         try { if (navigator.vibrate) navigator.vibrate(ENDING_VIBRATE_MAP[endingId]); } catch (e) {}
       }
     }
-  
+
     function spawnFloatDelta(boxEl, text, cls) {
       if (!boxEl) return;
       const el = document.createElement("span");
@@ -682,7 +681,7 @@
       boxEl.appendChild(el);
       setTimeout(() => el.remove(), 820);
     }
-  
+
     function triggerVignette(cls) {
       const vig = $("fx-vignette");
       vig.className = "fx-vignette";
@@ -690,7 +689,7 @@
       vig.classList.add(cls);
       setTimeout(() => { vig.className = "fx-vignette"; }, 520);
     }
-  
+
     function playHpSanEffects(diffHp, diffSan) {
       const app = $("app-root");
       const hpBox = $("hp-stat-box");
@@ -702,7 +701,7 @@
       const panel = $("status-panel");
       const imgWrap = $("event-img-wrap");
       const titleEl = $("event-title");
-  
+
       if (diffHp < 0) {
         const loss = Math.abs(diffHp);
         spawnFloatDelta(hpBox, "-" + loss, "dmg-hp");
@@ -729,7 +728,7 @@
         panel.classList.add("heal-hp-glow");
         setTimeout(() => panel.classList.remove("heal-hp-glow"), 620);
       }
-  
+
       if (diffSan < 0) {
         const loss = Math.abs(diffSan);
         spawnFloatDelta(sanBox, "-" + loss, "dmg-san");
@@ -759,7 +758,7 @@
         setTimeout(() => imgWrap.classList.remove("san-clarify"), 580);
       }
     }
-  
+
     function triggerTactile(el, fn, pattern = 12) {
       if (el) {
         el.classList.add("is-pressed");
@@ -768,7 +767,7 @@
       try { if (navigator.vibrate) navigator.vibrate(pattern); } catch (e) {}
       setTimeout(fn, 85);
     }
-  
+
     function loadCodex() {
       try {
         const raw = localStorage.getItem(CODEX_KEY);
@@ -776,11 +775,11 @@
         return Array.isArray(arr) ? arr.filter((x) => typeof x === "string") : [];
       } catch (e) { return []; }
     }
-  
+
     function saveCodex(arr) {
       try { localStorage.setItem(CODEX_KEY, JSON.stringify([...new Set(arr)])); } catch (e) {}
     }
-  
+
     function unlockEnding(endingId) {
       const codex = loadCodex();
       if (!codex.includes(endingId)) {
@@ -788,7 +787,7 @@
         saveCodex(codex);
       }
     }
-  
+
     function loadLeaderboard() {
       try {
         const raw = localStorage.getItem(LEADERBOARD_KEY);
@@ -796,11 +795,11 @@
         return Array.isArray(arr) ? arr : [];
       } catch (e) { return []; }
     }
-  
+
     function saveLeaderboard(arr) {
       try { localStorage.setItem(LEADERBOARD_KEY, JSON.stringify(arr.slice(0, 5))); } catch (e) {}
     }
-  
+
     function recordRunResult(outcomeTitle, endingId = null, fxEndingId = endingId) {
       if (endingId) {
         unlockEnding(endingId);
@@ -826,13 +825,13 @@
       });
       saveLeaderboard(list.slice(0, 5));
     }
-  
+
     function formatTime(ts) {
       try {
         return new Date(ts).toLocaleString("zh-Hant", { hour12: false });
       } catch (e) { return ""; }
     }
-  
+
     function takeStatSnapshot() {
       return {
         depth: state.depth, expedition: state.expedition, steps: state.steps, hp: state.hp, maxHp: state.maxHp,
@@ -845,12 +844,12 @@
         xiaState: state.xia ? state.xia.state : "none", xiaHp: state.xia ? state.xia.hp : 0, xiaSan: state.xia ? state.xia.san : 0
       };
     }
-  
+
     function getSnapshotString(s) {
       const xiaStr = s.xiaState === "none" ? "無" : (s.xiaState === "white" ? "同行A(HP " + s.xiaHp + "/SAN " + s.xiaSan + ")" : "同行B(HP " + s.xiaHp + "/SAN 0)");
       return "步數 " + s.steps + " | HP " + s.hp + "/" + s.maxHp + " | SAN " + s.san + "/" + s.maxSan + " | 護盾 " + s.shield + " | 罪惡值 guilt: " + s.guilt + " | 好感度 aff: " + s.affection + " | 壓縮術: " + s.hasCompression + " | 彈藥: " + s.ammo + "/12 | 希亞: " + xiaStr + " | 遇希亞: " + s.xiaMet + " | 希亞亡: " + s.xiaDied + " | 離隊: " + s.xiaLeft + " | 鎖決裂: " + s.riftLocked + (s.bossHp > 0 ? " | BOSS HP: " + s.bossHp : "");
     }
-  
+
     function recordStatDiff(actionLabel, beforeSnap) {
       const after = takeStatSnapshot();
       const diffs = [];
@@ -871,7 +870,7 @@
       const tag = state.depth === 0 ? "地面" : "第" + state.depth + "層";
       state.statLogs.push({ step: state.statLogs.length + 1, tag, action: actionLabel, diffs, snapshot: getSnapshotString(after) });
     }
-  
+
     function executeWithStatTracking(actionLabel, fn, countStep = true) {
       if (countStep) state.steps += 1;
       const before = takeStatSnapshot();
@@ -879,29 +878,29 @@
       recordStatDiff(actionLabel, before);
       return res;
     }
-  
+
     let toastTimer = null;
     function showToast(msg) {
       const el = $("toast"); el.textContent = msg; el.classList.add("show");
       clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove("show"), 2000);
     }
-  
+
     function addLog(title, detail) {
       const tag = state.depth === 0 ? "地面" : "第" + state.depth + "層";
       state.logs.push({ tag, title, detail });
     }
-  
+
     function setView(img, title, desc, badges = [], logIt = true, fallback = FALLBACK_IMAGES.endNoReturn) {
       state.currentView = { img, fallback, title, desc, badges };
       if (logIt) addLog(title, desc);
     }
-  
+
     function attachImgFallback(imgEl, primarySrc, fallbackSrc) {
       imgEl.referrerPolicy = "no-referrer"; imgEl.decoding = "async";
       imgEl.onerror = () => { if (imgEl.src !== fallbackSrc) imgEl.src = fallbackSrc; };
       imgEl.src = primarySrc || fallbackSrc;
     }
-  
+
     function startNewRun(mode) {
       clearEndingFx();
       state.mode = mode; state.maxHp = mode === "easy" ? 20 : 10; state.maxSan = mode === "easy" ? 20 : 10;
@@ -925,14 +924,14 @@
       $("hp-ghost").style.width = "100%";
       render();
     }
-  
+
     function confirmAndRestart(mode) {
       const label = mode === "easy" ? "簡單模式（20/20）" : "標準模式（10/10）";
       if (state.logs.length > 1 && !window.confirm("確定要放棄目前進度，並以" + label + "重新開始嗎？")) return;
       startNewRun(mode);
       showToast("已重新開始（" + (mode === "easy" ? "簡單模式" : "標準模式") + "）");
     }
-  
+
     function saveGame() {
       try {
         const payload = {
@@ -951,12 +950,12 @@
         showToast("已存檔");
       } catch (e) { showToast("存檔失敗：瀏覽器限制儲存空間"); }
     }
-  
+
     function parseSafeNum(val, fallback, minVal = 0) {
       const n = Number(val);
       return Number.isFinite(n) ? Math.max(minVal, n) : fallback;
     }
-  
+
     function loadGame() {
       try {
         const raw = localStorage.getItem(SAVE_KEY);
@@ -1009,11 +1008,11 @@
         showToast("已讀取存檔");
       } catch (e) { showToast("讀檔失敗：存檔資料損毀"); }
     }
-  
+
     function refreshMenuLoadState() {
       try { $("menu-load").disabled = !localStorage.getItem(SAVE_KEY); } catch (e) { $("menu-load").disabled = true; }
     }
-  
+
     function openCodexModal() {
       const unlocked = loadCodex();
       $("detail-modal-title").textContent = "結局圖鑑（已解鎖 " + unlocked.length + " / " + ENDING_CATALOG.length + "）";
@@ -1032,7 +1031,7 @@
       $("detail-modal-body").innerHTML = '<div class="codex-grid">' + cards + '</div>';
       $("detail-modal").classList.add("open");
     }
-  
+
     function openLeaderboardModal() {
       const list = loadLeaderboard();
       $("detail-modal-title").textContent = "挑戰紀錄（前 5 名）";
@@ -1050,7 +1049,7 @@
       }
       $("detail-modal").classList.add("open");
     }
-  
+
     function clearAllRecords() {
       if (!window.confirm("確定要清除所有紀錄嗎？這會一併刪除「結局圖鑑」、「挑戰紀錄」與「既有存檔（SAVE_KEY）」。")) return;
       if (!window.confirm("再次確認：清除後無法復原，確定繼續嗎？")) return;
@@ -1062,7 +1061,7 @@
       refreshMenuLoadState();
       showToast("已清除所有紀錄與存檔");
     }
-  
+
     function openCompanionModal() {
       if (!state.xia) return;
       const isWhite = state.xia.state === "white";
@@ -1083,7 +1082,7 @@
       attachImgFallback($("modal-avatar-img"), IMAGES.xiaAvatar, FALLBACK_IMAGES.xiaAvatar);
       $("detail-modal").classList.add("open");
     }
-  
+
     function openRelicModal(relicName) {
       if (relicName === "彈藥包") {
         $("detail-modal-title").textContent = "遺物／道具詳情";
@@ -1104,7 +1103,7 @@
         '<div class="modal-desc"><strong>功能：</strong>' + descText + '</div>';
       $("detail-modal").classList.add("open");
     }
-  
+
     function triggerRiftEvent() {
       state.phase = "event";
       state.pendingEvent = {
@@ -1143,7 +1142,7 @@
         ]
       };
     }
-  
+
     function applyWhiteXiaAffectionDelta(delta, sourceLabel) {
       if (!state.xia || state.xia.state !== "white") return false;
       if (delta > 0) {
@@ -1158,7 +1157,7 @@
       }
       return false;
     }
-  
+
     function queueAmmoCraftEvent(forcedByXiaDeath = false) {
       if (!state.hasCompression || state.ammo >= 12) return;
       state.queuedEvent = {
@@ -1188,12 +1187,12 @@
         ]
       };
     }
-  
+
     function consumeQueuedEventIfAny() {
       if (state.queuedEvent) { state.pendingEvent = state.queuedEvent; state.queuedEvent = null; state.phase = "event"; return true; }
       return false;
     }
-  
+
     function checkDeath(reason, allowWatch = true, isBossAscentDeath = false) {
       if (state.hp <= 0 || state.san <= 0) {
         if (allowWatch && hasRelic("潮汐懷錶")) {
@@ -1216,7 +1215,7 @@
       }
       return false;
     }
-  
+
     function grantSingleRelic(allowChain = true) {
       const unowned = RELIC_POOL.filter((item) => !hasRelic(item.name));
       if (!unowned.length) return { name: null, extra: null };
@@ -1233,7 +1232,7 @@
       }
       return { name: picked.name, extra: extraName };
     }
-  
+
     function triggerLayerEvent() {
       const d = state.depth;
       if (d === 7) {
@@ -1251,7 +1250,7 @@
         state.phase = "explore";
         return;
       }
-  
+
       if (!state.xiaMet && !state.xiaLeft && (d === 5 || d === 6)) {
         const chance = d === 5 ? 0.6 : 0.85;
         if (Math.random() < chance) {
@@ -1311,7 +1310,7 @@
           return;
         }
       }
-  
+
       if (!state.compressionOffered && d >= 2 && d <= 4) {
         const rate = d === 2 ? 0.5 : d === 3 ? 0.8 : 1.0;
         if (Math.random() < rate) {
@@ -1339,7 +1338,7 @@
           return;
         }
       }
-  
+
       const r = Math.random();
       const enemyRate = d <= 2 ? 0.45 : d <= 4 ? 0.55 : 0.65;
       const relicRate = d <= 2 ? 0.45 : d <= 4 ? 0.35 : 0.25;
@@ -1401,12 +1400,12 @@
           };
         }
       }
-  
+
       if (state.phase === "explore" && state.hasCompression && state.san <= Math.floor(state.maxSan * 0.7) && state.ammo < 12 && Math.random() < 0.85) {
         queueAmmoCraftEvent(false); consumeQueuedEventIfAny();
       }
     }
-  
+
     function doDescend() {
       if (state.depth === 0 && hasRelic("灰燼羅盤")) state.shield = 2;
       const nextDepth = state.depth + 1;
@@ -1435,7 +1434,7 @@
       if (checkDeath("心智或肉體在深淵中崩潰……")) return;
       triggerLayerEvent();
     }
-  
+
     function doAscend(useAnchor = false) {
       if (useAnchor) {
         state.relics = state.relics.filter((r) => r !== "歸途錨石");
@@ -1454,7 +1453,7 @@
         setView(IMAGES.town, "啟動歸途錨石", "免除上升負荷回到地面城鎮。", [{ cls: "ok", text: "無傷回城" }], true, FALLBACK_IMAGES.town);
         return;
       }
-  
+
       const cur = state.depth;
       let dmg = cur >= 8 ? (hasRelic("餘燼提燈") ? cur * 2 - 1 : cur * 2) : (hasRelic("餘燼提燈") ? Math.max(0, cur - 1) : cur);
       if (state.ammo > 0 && dmg > 0) { const u = Math.min(state.ammo, dmg); state.ammo -= u; dmg -= u; }
@@ -1481,7 +1480,7 @@
       }
       if (!state.bossDefeated) triggerLayerEvent();
     }
-  
+
     function doBossRound() {
       const lines = [];
       const candidates = state.relics.map((r, i) => ({ r, i })).filter((x) => x.r !== "彈藥包");
@@ -1511,7 +1510,7 @@
       }
       setView(IMAGES.boss, "對峙巨影（剩餘 HP " + state.bossHp + "/20）", lines.join("\n"), [{ cls: "hp", text: "HP " + state.bossHp + "/20" }], true, FALLBACK_IMAGES.boss);
     }
-  
+
     function getChoices() {
       if (state.phase === "gameover") return [
         { title: "重新開始（標準模式）", sub: "HP 10 / SAN 10", img: IMAGES.town, fallback: FALLBACK_IMAGES.town, onClick: () => startNewRun("normal") },
@@ -1533,7 +1532,7 @@
         const hasWhiteXia = !!(state.xia && state.xia.state === "white");
         const hasBlackXia = !!(state.xia && state.xia.state === "black");
         const lostXia = !state.xia;
-  
+
         if (hasWhiteXia) {
           opts.push({
             title: "與希亞合力淨化深淵", sub: "伸出援手，迎向光輝", img: IMAGES.endWhiteWorld, fallback: FALLBACK_IMAGES.endWhiteWorld,
@@ -1547,7 +1546,7 @@
             }
           });
         }
-  
+
         if (state.guilt > 30) {
           const throneTitle = hasBlackXia ? "與希亞一同坐上王座" : (hasWhiteXia ? "坐上王座" : "獨自坐上王座");
           const throneDesc = hasBlackXia
@@ -1567,7 +1566,7 @@
             }
           });
         }
-  
+
         if (hasBlackXia && state.guilt <= 30) {
           opts.push({
             title: "留在深淵底層", sub: "駐足深淵底層", img: IMAGES.endRhapsody, fallback: FALLBACK_IMAGES.endRhapsody,
@@ -1581,7 +1580,7 @@
             }
           });
         }
-  
+
         if (lostXia && state.guilt <= 30) {
           opts.push({
             title: "原地休息", sub: "於此閉目調息", img: IMAGES.endPeace, fallback: FALLBACK_IMAGES.endPeace,
@@ -1595,7 +1594,7 @@
             }
           });
         }
-  
+
         opts.push({
           title: "轉身向上返回地面城鎮", sub: "踏上返程，承受深淵逆壓", img: IMAGES.retreat, fallback: FALLBACK_IMAGES.retreat,
           onClick: () => {
@@ -1606,7 +1605,7 @@
             render();
           }
         });
-  
+
         return opts;
       }
       const nextD = state.depth + 1;
@@ -1617,7 +1616,7 @@
       if (hasRelic("歸途錨石")) actions.push({ title: "啟動【歸途錨石】", sub: "立即傳送回地面城鎮", img: IMAGES.relic, fallback: FALLBACK_IMAGES.relic, onClick: () => { executeWithStatTracking("啟動歸途錨石", () => doAscend(true)); render(); } });
       return actions;
     }
-  
+
     function render() {
       const v = state.phase === "event" && state.pendingEvent ? state.pendingEvent : state.currentView;
       attachImgFallback($("event-img"), v.img, v.fallback || FALLBACK_IMAGES.endNoReturn);
@@ -1627,7 +1626,7 @@
       $("depth-label").textContent = state.depth === 0 ? "地面城鎮（第 0 層）" : "第 " + state.depth + " 層｜深淵層級";
       $("mode-label").textContent = state.mode === "easy" ? "簡單模式" : "標準模式";
       $("expedition-label").textContent = "第 " + state.expedition + " 趟遠征 · " + state.steps + " 步";
-  
+
       const hpPct = Math.max(0, Math.min(100, (state.hp / state.maxHp) * 100));
       const sanPct = Math.max(0, Math.min(100, (state.san / state.maxSan) * 100));
       $("hp-text").textContent = state.hp + " / " + state.maxHp + (state.shield > 0 ? " (+" + state.shield + "盾)" : "");
@@ -1635,11 +1634,11 @@
       $("hp-bar").style.width = hpPct + "%";
       $("san-bar").style.width = sanPct + "%";
       if (!$("hp-ghost").classList.contains("show")) $("hp-ghost").style.width = hpPct + "%";
-  
+
       const isStillness = state.phase === "gameover" && state.currentEndingId === "eternal_stillness";
       $("status-panel").classList.toggle("low-hp", !isStillness && state.hp > 0 && hpPct <= 30);
       $("event-img-wrap").classList.toggle("low-san", !isStillness && state.san > 0 && sanPct <= 30);
-  
+
       if (!skipNextStatFx && lastRenderedHp !== null && lastRenderedSan !== null) {
         const diffHp = state.hp - lastRenderedHp;
         const diffSan = state.san - lastRenderedSan;
@@ -1648,7 +1647,7 @@
       lastRenderedHp = state.hp;
       lastRenderedSan = state.san;
       skipNextStatFx = false;
-  
+
       const compBox = $("companion-box");
       if (state.xia) {
         compBox.style.display = "flex"; compBox.className = "companion-btn " + (state.xia.state === "black" ? "black" : "");
@@ -1680,19 +1679,19 @@
       $("log-count").textContent = state.logs.length; $("stat-log-count").textContent = state.statLogs.length; refreshMenuLoadState();
       syncBgmPlayback(false);
     }
-  
+
     function openLogDrawer() {
       const list = $("log-list");
       list.innerHTML = state.logs.length ? state.logs.map((e, i) => '<div class="log-item"><div class="log-meta">#' + (i + 1) + ' · ' + e.tag + ' · ' + e.title + '</div><div>' + e.detail + '</div></div>').join("") : '<div class="log-item">尚無冒險紀錄。</div>';
       $("log-drawer").classList.add("open");
     }
-  
+
     function openStatLogDrawer() {
       const list = $("stat-log-list");
       list.innerHTML = state.statLogs.length ? state.statLogs.map((entry) => '<div class="log-item"><div class="log-meta">#' + entry.step + ' · ' + entry.tag + ' · ' + entry.action + '</div><div>快照: ' + entry.snapshot + '</div></div>').join("") : '<div class="log-item">尚無數值變化紀錄。</div>';
       $("stat-log-drawer").classList.add("open");
     }
-  
+
     $("bgm-toggle-btn").addEventListener("click", () => {
       bgmEnabled = !bgmEnabled;
       saveBgmPref();
@@ -1700,7 +1699,7 @@
       syncBgmPlayback(true);
       showToast(bgmEnabled ? "背景音樂已開啟" : "背景音樂已靜音");
     });
-  
+
     function closeMoreMenu() { $("more-menu").classList.remove("open"); $("more-menu-btn").setAttribute("aria-expanded", "false"); }
     $("more-menu-btn").addEventListener("click", (e) => { e.stopPropagation(); const open = !$("more-menu").classList.contains("open"); $("more-menu").classList.toggle("open", open); $("more-menu-btn").setAttribute("aria-expanded", String(open)); refreshMenuLoadState(); });
     document.addEventListener("click", () => closeMoreMenu());
@@ -1711,23 +1710,22 @@
     $("menu-codex").addEventListener("click", () => { closeMoreMenu(); openCodexModal(); });
     $("menu-leaderboard").addEventListener("click", () => { closeMoreMenu(); openLeaderboardModal(); });
     $("menu-clear-all").addEventListener("click", () => { closeMoreMenu(); clearAllRecords(); });
-  
+
     $("companion-box").addEventListener("click", () => triggerTactile($("companion-box"), openCompanionModal, 8));
     $("close-detail-btn").addEventListener("click", () => $("detail-modal").classList.remove("open"));
     $("detail-modal").addEventListener("click", (e) => { if (e.target === $("detail-modal")) $("detail-modal").classList.remove("open"); });
-  
+
     $("open-log-bottom").addEventListener("click", openLogDrawer); $("close-log-btn").addEventListener("click", () => $("log-drawer").classList.remove("open"));
     $("log-drawer").addEventListener("click", (e) => { if (e.target === $("log-drawer")) $("log-drawer").classList.remove("open"); });
     $("copy-log-btn").addEventListener("click", async () => { const text = state.logs.map((l, i) => "#" + (i + 1) + " [" + l.tag + "] " + l.title + "：" + l.detail).join("\n"); if (text) { await navigator.clipboard?.writeText(text); showToast("已複製冒險日誌"); } });
-  
+
     $("open-stat-log-bottom").addEventListener("click", openStatLogDrawer); $("close-stat-log-btn").addEventListener("click", () => $("stat-log-drawer").classList.remove("open"));
     $("stat-log-drawer").addEventListener("click", (e) => { if (e.target === $("stat-log-drawer")) $("stat-log-drawer").classList.remove("open"); });
     $("copy-stat-log-btn").addEventListener("click", async () => { const text = state.statLogs.map((entry) => "#" + entry.step + " [" + entry.tag + "] " + entry.action + "\n快照: " + entry.snapshot).join("\n\n"); if (text) { await navigator.clipboard?.writeText(text); showToast("已複製詳細數值變化日誌"); } });
-  
+
     initBgmPref();
     unlockBgmOnFirstGesture();
     startNewRun("normal");
   </script>
 </body>
 </html>
-
