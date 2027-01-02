@@ -27,10 +27,6 @@
       background: radial-gradient(circle at 50% 25%, rgba(255, 214, 128, .28), rgba(104, 164, 255, .14) 55%, rgba(12, 16, 23, .45) 100%);
       animation: endDawnVig 1.8s cubic-bezier(.22,1,.36,1) forwards;
     }
-    .fx-ending.ending-solo_bloody {
-      background: radial-gradient(circle at center, rgba(160, 32, 48, .12) 35%, rgba(92, 14, 24, .68) 100%);
-      animation: endBloodyVig 1.5s ease-out forwards;
-    }
     .fx-ending.ending-white_world {
       background: radial-gradient(circle at center, rgba(255, 255, 255, .88) 0%, rgba(224, 242, 255, .45) 55%, rgba(255, 255, 255, .18) 100%);
       animation: endWhiteVig 2.2s cubic-bezier(.22,1,.36,1) forwards;
@@ -87,10 +83,6 @@
     .event-card.end-card-normal_dawn { border-color: rgba(255, 208, 123, .7); box-shadow: 0 0 24px rgba(255, 208, 123, .22); }
     .event-card.end-card-normal_dawn .event-img-wrap img { animation: endDawnImg 1.8s ease-out forwards; }
     .event-card.end-card-normal_dawn .event-title { text-shadow: 0 0 12px rgba(255, 214, 128, .65); }
-
-    .event-card.end-card-solo_bloody { border-color: rgba(224, 90, 90, .75); box-shadow: 0 0 22px rgba(185, 28, 28, .32); animation: endBloodyCard 1.5s ease-out forwards; }
-    .event-card.end-card-solo_bloody .event-img-wrap img { filter: contrast(1.12) saturate(0.82); }
-    .event-card.end-card-solo_bloody .event-title { text-shadow: -1px 0 rgba(224, 90, 90, .75), 1px 0 rgba(120, 20, 20, .75); }
 
     .event-card.end-card-white_world { border-color: rgba(255, 255, 255, .85); box-shadow: 0 0 30px rgba(255, 255, 255, .36); }
     .event-card.end-card-white_world .event-img-wrap img { animation: endWhiteImg 2.2s ease-out forwards; }
@@ -231,8 +223,6 @@
     /* 結局進場與餘韻關鍵幀 */
     @keyframes endDawnVig { 0%{opacity:0} 35%{opacity:1} 100%{opacity:.52} }
     @keyframes endDawnImg { 0%{filter:brightness(.62) saturate(.7)} 100%{filter:brightness(1.08) saturate(1.1)} }
-    @keyframes endBloodyVig { 0%{opacity:0} 22%{opacity:1} 100%{opacity:.68} }
-    @keyframes endBloodyCard { 0%{transform:translateX(0)} 10%{transform:translateX(-6px)} 20%{transform:translateX(5px)} 30%{transform:translateX(-3px)} 40%,100%{transform:translateX(0)} }
     @keyframes endWhiteVig { 0%{opacity:0;transform:scale(.92)} 45%{opacity:1;transform:scale(1.03)} 100%{opacity:.34;transform:scale(1)} }
     @keyframes endWhiteImg { 0%{filter:brightness(1.45) contrast(.9)} 100%{filter:brightness(1.1) saturate(1.12)} }
     @keyframes endLordVig { 0%{opacity:0;transform:scale(1.08)} 100%{opacity:.78;transform:scale(1)} }
@@ -407,7 +397,6 @@
 
     function resolveDesiredBgmUrl() {
       if (state.depth === 0) return BGM_TRACKS.town || "";
-      if (state.phase === "boss" || state.depth === 8) return BGM_TRACKS.boss || BGM_TRACKS.explore || "";
       return BGM_TRACKS.explore || BGM_TRACKS.town || "";
     }
 
@@ -509,7 +498,6 @@
       boss: makeArt("隱藏第 8 層 · 深淵之主", "LORD OF THE ABYSS", "#3b151e", "#0c0d12"),
       throneChoice: makeArt("深淵王座之前", "BEFORE THE THRONE", "#222938", "#0d1118"),
       endDawn: makeArt("常規通關：深淵破曉", "ABYSS DAWN", "#233952", "#0f1824"),
-      endSolo: makeArt("孤身結局：染血的彈藥箱", "BLOODY AMMO BOX", "#361c24", "#111017"),
       endWhiteWorld: makeArt("純白新世界", "PURE WHITE NEW WORLD", "#2d435c", "#16202e"),
       endNewLord: makeArt("新深淵之主", "NEW ABYSSAL LORD", "#231a30", "#0c0d14"),
       endRhapsody: makeArt("深淵狂想", "ABYSSAL RHAPSODY", "#2a1936", "#0d0b14"),
@@ -536,7 +524,6 @@
       meetXiaJoin: "https://drive.google.com/thumbnail?id=1IMo2XJ6LdK7VNzzWTxiURAk0SApqvDFP&sz=w1600",
       meetXiaFight: "https://drive.google.com/thumbnail?id=1Ab4OcJ2S0uj3myCqICtg3pkIB0IRl9y5&sz=w1600",
       endDawn: "https://drive.google.com/thumbnail?id=1VyfZU6IXOS_D9FHe9pSYBJpIyv7IcOlS&sz=w1600",
-      endSolo: "https://drive.google.com/thumbnail?id=13JWvPqOlTY_UIpXVEFYXk4gX5JJXMYSM&sz=w1600",
       endWhiteWorld: "https://drive.google.com/thumbnail?id=1kxSq43Ew6ZRLueTsfLsUdW4PpRFKCWoL&sz=w1600",
       endNewLord: "https://drive.google.com/thumbnail?id=15kajj9wQOr9P4AT4AIbFEO5_HMtW8HNG&sz=w1600",
       endRhapsody: "https://drive.google.com/thumbnail?id=1vgM9M0rOPnfm79IFWlVs-tM_wMCZIqRH&sz=w1600",
@@ -567,7 +554,6 @@
       boss: DRIVE_THUMB_MAP.boss || FALLBACK_IMAGES.boss,
       throneChoice: DRIVE_THUMB_MAP.throneChoice || FALLBACK_IMAGES.throneChoice,
       endDawn: DRIVE_THUMB_MAP.endDawn || FALLBACK_IMAGES.endDawn,
-      endSolo: DRIVE_THUMB_MAP.endSolo || FALLBACK_IMAGES.endSolo,
       endWhiteWorld: DRIVE_THUMB_MAP.endWhiteWorld || FALLBACK_IMAGES.endWhiteWorld,
       endNewLord: DRIVE_THUMB_MAP.endNewLord || FALLBACK_IMAGES.endNewLord,
       endRhapsody: DRIVE_THUMB_MAP.endRhapsody || FALLBACK_IMAGES.endRhapsody,
@@ -579,7 +565,6 @@
 
     const ENDING_CATALOG = [
       { id: "normal_dawn", title: "【第 7 層獨自通關】常規結局｜深淵破曉", tag: "終局紀錄", img: IMAGES.endDawn, fallback: FALLBACK_IMAGES.endDawn },
-      { id: "solo_bloody", title: "【第 7 層獨自通關】孤身結局｜染血的彈藥箱", tag: "終局紀錄", img: IMAGES.endSolo, fallback: FALLBACK_IMAGES.endSolo },
       { id: "white_world", title: "純白新世界", tag: "終局紀錄", img: IMAGES.endWhiteWorld, fallback: FALLBACK_IMAGES.endWhiteWorld },
       { id: "new_lord", title: "新深淵之主", tag: "終局紀錄", img: IMAGES.endNewLord, fallback: FALLBACK_IMAGES.endNewLord },
       { id: "abyss_rhapsody", title: "深淵狂想", tag: "終局紀錄", img: IMAGES.endRhapsody, fallback: FALLBACK_IMAGES.endRhapsody },
@@ -588,9 +573,10 @@
       { id: "no_return", title: "沒有歸途", tag: "終局紀錄", img: IMAGES.endNoReturn, fallback: FALLBACK_IMAGES.endNoReturn }
     ];
 
+    const VALID_ENDING_IDS = new Set(ENDING_CATALOG.map((e) => e.id));
+
     const ENDING_VIBRATE_MAP = {
       normal_dawn: 25,
-      solo_bloody: [40, 40, 60],
       white_world: [20, 40, 60],
       new_lord: [60, 50, 80],
       abyss_rhapsody: [15, 30, 15, 30, 40],
@@ -768,22 +754,40 @@
       setTimeout(fn, 85);
     }
 
+    function normalizeEndingId(endingId) {
+      if (endingId === "solo_bloody") return "normal_dawn";
+      return VALID_ENDING_IDS.has(endingId) ? endingId : null;
+    }
+
     function loadCodex() {
       try {
         const raw = localStorage.getItem(CODEX_KEY);
         const arr = raw ? JSON.parse(raw) : [];
-        return Array.isArray(arr) ? arr.filter((x) => typeof x === "string") : [];
+        if (!Array.isArray(arr)) return [];
+        const mapped = arr
+          .filter((x) => typeof x === "string")
+          .map((id) => normalizeEndingId(id))
+          .filter(Boolean);
+        return [...new Set(mapped)];
       } catch (e) { return []; }
     }
 
     function saveCodex(arr) {
-      try { localStorage.setItem(CODEX_KEY, JSON.stringify([...new Set(arr)])); } catch (e) {}
+      try {
+        const mapped = arr
+          .filter((x) => typeof x === "string")
+          .map((id) => normalizeEndingId(id))
+          .filter(Boolean);
+        localStorage.setItem(CODEX_KEY, JSON.stringify([...new Set(mapped)]));
+      } catch (e) {}
     }
 
     function unlockEnding(endingId) {
+      const normalized = normalizeEndingId(endingId);
+      if (!normalized) return;
       const codex = loadCodex();
-      if (!codex.includes(endingId)) {
-        codex.push(endingId);
+      if (!codex.includes(normalized)) {
+        codex.push(normalized);
         saveCodex(codex);
       }
     }
@@ -801,12 +805,14 @@
     }
 
     function recordRunResult(outcomeTitle, endingId = null, fxEndingId = endingId) {
-      if (endingId) {
-        unlockEnding(endingId);
+      const normEnding = normalizeEndingId(endingId);
+      const normFx = normalizeEndingId(fxEndingId) || fxEndingId;
+      if (normEnding) {
+        unlockEnding(normEnding);
       }
-      if (fxEndingId) {
-        state.currentEndingId = fxEndingId;
-        applyEndingFx(fxEndingId, true);
+      if (normFx) {
+        state.currentEndingId = normFx;
+        applyEndingFx(normFx, true);
       }
       if (state.runRecorded) return;
       state.runRecorded = true;
@@ -976,6 +982,7 @@
         const isBlack = restoredXia && restoredXia.state === "black";
         const rawAff = Number(p.affection);
         const safeAff = isBlack ? 0 : (Number.isFinite(rawAff) ? Math.min(10, rawAff) : 0);
+        const restoredEndingId = typeof p.currentEndingId === "string" ? (normalizeEndingId(p.currentEndingId) || p.currentEndingId) : null;
         Object.assign(state, {
           mode: safeMode, maxHp, maxSan,
           hp: Math.min(maxHp, parseSafeNum(p.hp, maxHp, 0)),
@@ -993,7 +1000,7 @@
           bossHp: parseSafeNum(p.bossHp, 0, 0), bossDefeated: !!p.bossDefeated,
           phase: p.phase === "event" ? "explore" : (p.phase || "town"),
           runRecorded: !!p.runRecorded,
-          currentEndingId: typeof p.currentEndingId === "string" ? p.currentEndingId : null,
+          currentEndingId: restoredEndingId,
           pendingEvent: null, queuedEvent: null,
           logs: Array.isArray(p.logs) ? [...p.logs] : [],
           statLogs: Array.isArray(p.statLogs) ? [...p.statLogs] : [],
@@ -1238,13 +1245,10 @@
       if (d === 7) {
         if (!state.xia) {
           state.phase = "gameover";
-          const isSoloBloody = state.xiaDied;
-          const title = isSoloBloody ? "【第 7 層獨自通關】孤身結局｜染血的彈藥箱" : "【第 7 層獨自通關】常規結局｜深淵破曉";
-          const desc = "第 " + state.expedition + " 趟遠征成功！你帶著 " + state.relics.length + " 件遺物抵達深淵第 7 層。";
-          const clearImg = isSoloBloody ? IMAGES.endSolo : IMAGES.endDawn;
-          const clearFallback = isSoloBloody ? FALLBACK_IMAGES.endSolo : FALLBACK_IMAGES.endDawn;
-          setView(clearImg, title, desc, [{ cls: "ok", text: "第 7 層通關" }], true, clearFallback);
-          recordRunResult(title, isSoloBloody ? "solo_bloody" : "normal_dawn");
+          const title = "【第 7 層獨自通關】常規結局｜深淵破曉";
+          const desc = "第 " + state.expedition + " 趟遠征成功！你帶著 " + state.relics.length + " 件遺物抵達深淵第 7 層，揭開了深淵底部的真相！";
+          setView(IMAGES.endDawn, title, desc, [{ cls: "ok", text: "第 7 層通關" }], true, FALLBACK_IMAGES.endDawn);
+          recordRunResult(title, "normal_dawn");
           return;
         }
         state.phase = "explore";
@@ -1359,12 +1363,14 @@
         if (hpDmg > 0) badges.push({ cls: "hp", text: "HP -" + hpDmg });
         if (sanDmg > 0) badges.push({ cls: "san", text: "SAN -" + sanDmg });
         if (!badges.length) badges.push({ cls: "ok", text: "無損化解" });
-        setView(IMAGES.enemy, "遭遇敵人：" + e.name, e.text + (xiaNote ? "\n" + xiaNote : ""), badges, true, FALLBACK_IMAGES.enemy);
+        setView(IMAGES.enemy, "遭遇敵人：" + e.name, e.text + (xiaNote ? "
+" + xiaNote : ""), badges, true, FALLBACK_IMAGES.enemy);
         if (!consumeQueuedEventIfAny()) state.phase = "explore";
       } else if (r < enemyRate + relicRate) {
         const res = grantSingleRelic(true); state.phase = "explore";
         if (!res.name) setView(IMAGES.relic, "遺物探索", "已沒有尚未發掘的新遺物。", [], true, FALLBACK_IMAGES.relic);
-        else setView(IMAGES.relic, "獲得遺物：【" + res.name + "】", "你在深淵殘骸中發現了【" + res.name + "】！" + (res.extra ? "\n額外發現【" + res.extra + "】！" : ""), [{ cls: "ok", text: res.name }], true, FALLBACK_IMAGES.relic);
+        else setView(IMAGES.relic, "獲得遺物：【" + res.name + "】", "你在深淵殘骸中發現了【" + res.name + "】！" + (res.extra ? "
+額外發現【" + res.extra + "】！" : ""), [{ cls: "ok", text: res.name }], true, FALLBACK_IMAGES.relic);
       } else {
         const pick = randInt(0, 2);
         if (hasRelic("凝血聖瓶")) state.hp = Math.min(state.maxHp, state.hp + 2);
@@ -1505,10 +1511,12 @@
       if (checkDeath("你倒在了深淵巨影的無盡黑暗之中……")) return;
       if (state.bossHp <= 0) {
         state.bossDefeated = true; state.phase = "throne";
-        setView(IMAGES.throneChoice, "終局抉擇：王座之前", "隨著最後一擊落下，盤踞在深淵最底層的巨影徹底崩解消散！無主的王座在黑暗盡頭靜靜顯現……\n請決定你與深淵的最終命運：", [{ cls: "ok", text: "巨影已散" }], true, FALLBACK_IMAGES.throneChoice);
+        setView(IMAGES.throneChoice, "終局抉擇：王座之前", "隨著最後一擊落下，盤踞在深淵最底層的巨影徹底崩解消散！無主的王座在黑暗盡頭靜靜顯現……
+請決定你與深淵的最終命運：", [{ cls: "ok", text: "巨影已散" }], true, FALLBACK_IMAGES.throneChoice);
         return;
       }
-      setView(IMAGES.boss, "對峙巨影（剩餘 HP " + state.bossHp + "/20）", lines.join("\n"), [{ cls: "hp", text: "HP " + state.bossHp + "/20" }], true, FALLBACK_IMAGES.boss);
+      setView(IMAGES.boss, "對峙巨影（剩餘 HP " + state.bossHp + "/20）", lines.join("
+"), [{ cls: "hp", text: "HP " + state.bossHp + "/20" }], true, FALLBACK_IMAGES.boss);
     }
 
     function getChoices() {
@@ -1717,11 +1725,15 @@
 
     $("open-log-bottom").addEventListener("click", openLogDrawer); $("close-log-btn").addEventListener("click", () => $("log-drawer").classList.remove("open"));
     $("log-drawer").addEventListener("click", (e) => { if (e.target === $("log-drawer")) $("log-drawer").classList.remove("open"); });
-    $("copy-log-btn").addEventListener("click", async () => { const text = state.logs.map((l, i) => "#" + (i + 1) + " [" + l.tag + "] " + l.title + "：" + l.detail).join("\n"); if (text) { await navigator.clipboard?.writeText(text); showToast("已複製冒險日誌"); } });
+    $("copy-log-btn").addEventListener("click", async () => { const text = state.logs.map((l, i) => "#" + (i + 1) + " [" + l.tag + "] " + l.title + "：" + l.detail).join("
+"); if (text) { await navigator.clipboard?.writeText(text); showToast("已複製冒險日誌"); } });
 
     $("open-stat-log-bottom").addEventListener("click", openStatLogDrawer); $("close-stat-log-btn").addEventListener("click", () => $("stat-log-drawer").classList.remove("open"));
     $("stat-log-drawer").addEventListener("click", (e) => { if (e.target === $("stat-log-drawer")) $("stat-log-drawer").classList.remove("open"); });
-    $("copy-stat-log-btn").addEventListener("click", async () => { const text = state.statLogs.map((entry) => "#" + entry.step + " [" + entry.tag + "] " + entry.action + "\n快照: " + entry.snapshot).join("\n\n"); if (text) { await navigator.clipboard?.writeText(text); showToast("已複製詳細數值變化日誌"); } });
+    $("copy-stat-log-btn").addEventListener("click", async () => { const text = state.statLogs.map((entry) => "#" + entry.step + " [" + entry.tag + "] " + entry.action + "
+快照: " + entry.snapshot).join("
+
+"); if (text) { await navigator.clipboard?.writeText(text); showToast("已複製詳細數值變化日誌"); } });
 
     initBgmPref();
     unlockBgmOnFirstGesture();
