@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
-  <title>深淵探索 — ABYSS EXPEDITION (V9.8)</title>
+  <title>深淵探索 — ABYSS EXPEDITION (V9.9)</title>
   <style>
     :root {
       --bg: #0c1017; --panel: #141a24; --panel-2: #1a2230; --card: #1e2738;
@@ -221,7 +221,7 @@
     <header class="topbar">
       <div>
         <div class="brand-title">深淵探索</div>
-        <div class="brand-sub">ABYSS EXPEDITION · V9.8</div>
+        <div class="brand-sub">ABYSS EXPEDITION · V9.9</div>
       </div>
       <div class="topbar-actions">
         <button class="btn bgm-btn" id="bgm-toggle-btn" type="button" aria-pressed="false" title="切換背景音樂">🔇 音樂關</button>
@@ -1071,7 +1071,7 @@
         snapshot: getSnapshotString(initSnap)
       });
       setView(IMAGES.town, "地面城鎮整補（" + (mode === "easy" ? "簡單模式" : "標準模式") + "）",
-        "主角與同伴上限為 HP " + state.maxHp + " / SAN " + state.maxSan + "。目標為抵達第 7 層，祝你順利生還。",
+        "下潛會消耗理智，上升負荷會侵蝕身體。向著深淵進發！！",
         [{ cls: "ok", text: "上限 " + state.maxHp + "/" + state.maxSan }], true, FALLBACK_IMAGES.town);
       resetStatFxBaseline();
       $("hp-ghost").style.width = "100%";
