@@ -497,7 +497,7 @@
       state.logs.push({ tag, title, detail });
     }
 
-    function setView(img, title, desc, badges = [], logIt = true, fallback = FALLBACK_IMAGES.ending) {
+    function setView(img, title, desc, badges = [], logIt = true, fallback = FALLBACK_IMAGES.endNoReturn) {
       state.currentView = { img, fallback, title, desc, badges };
       if (logIt) addLog(title, desc);
     }
@@ -616,7 +616,7 @@
         const isUnlocked = unlocked.includes(item.id);
         const title = isUnlocked ? item.title : "???";
         const sub = isUnlocked ? item.tag : "尚未解鎖 · 第 " + (idx + 1) + " 則";
-        const imgSrc = isUnlocked ? item.img : FALLBACK_IMAGES.ending;
+        const imgSrc = isUnlocked ? item.img : FALLBACK_IMAGES.endNoReturn;
         return (
           '<div class="codex-card ' + (isUnlocked ? "" : "locked") + '">' +
           '<img class="codex-img ' + (isUnlocked ? "" : "locked-img") + '" src="' + imgSrc + '" alt="' + title + '" referrerpolicy="no-referrer" decoding="async" />' +
@@ -804,9 +804,7 @@
         const text = isNoReturn
           ? "你擊敗了深淵巨影，卻沒能撐過返航的代價——最終倒在再也回不去的歸途中……"
           : reason;
-        const deathImg = isNoReturn ? IMAGES.endNoReturn : IMAGES.ending;
-        const deathFallback = isNoReturn ? FALLBACK_IMAGES.endNoReturn : FALLBACK_IMAGES.ending;
-        setView(deathImg, title, text, [{ cls: "hp", text: "探索終止" }], true, deathFallback);
+        setView(IMAGES.endNoReturn, title, text, [{ cls: "hp", text: "探索終止" }], true, FALLBACK_IMAGES.endNoReturn);
         recordRunResult(isNoReturn ? "沒有歸途" : "探索失敗", isNoReturn ? "no_return" : null);
         return true;
       }
@@ -1110,7 +1108,7 @@
         return list;
       }
       if (state.phase === "event" && state.pendingEvent) {
-        return state.pendingEvent.options.map((o) => ({ title: o.title, sub: o.sub, img: o.img, fallback: o.fallback || FALLBACK_IMAGES.ending, onClick: () => { executeWithStatTracking("事件選擇：" + o.title, () => o.action()); render(); } }));
+        return state.pendingEvent.options.map((o) => ({ title: o.title, sub: o.sub, img: o.img, fallback: o.fallback || FALLBACK_IMAGES.endNoReturn, onClick: () => { executeWithStatTracking("事件選擇：" + o.title, () => o.action()); render(); } }));
       }
       if (state.phase === "boss") return [{ title: "發動本回合攻勢", sub: "隨機消耗 1 件常規遺物造成 1d3 傷害", img: IMAGES.boss, fallback: FALLBACK_IMAGES.boss, onClick: () => { executeWithStatTracking("對峙回合", () => doBossRound()); render(); } }];
       if (state.phase === "throne") {
@@ -1205,7 +1203,7 @@
 
     function render() {
       const v = state.phase === "event" && state.pendingEvent ? state.pendingEvent : state.currentView;
-      attachImgFallback($("event-img"), v.img, v.fallback || FALLBACK_IMAGES.ending);
+      attachImgFallback($("event-img"), v.img, v.fallback || FALLBACK_IMAGES.endNoReturn);
       $("event-title").textContent = v.title; $("event-desc").textContent = v.desc;
       const badgeWrap = $("event-badges"); badgeWrap.innerHTML = "";
       (v.badges || []).forEach((b) => { const span = document.createElement("span"); span.className = "badge " + (b.cls || ""); span.textContent = b.text; badgeWrap.appendChild(span); });
@@ -1228,7 +1226,7 @@
       getChoices().forEach((c) => {
         const btn = document.createElement("button"); btn.type = "button"; btn.className = "choice-btn";
         const thumb = document.createElement("img"); thumb.className = "choice-thumb"; thumb.alt = c.title;
-        attachImgFallback(thumb, c.img, c.fallback || FALLBACK_IMAGES.ending);
+        attachImgFallback(thumb, c.img, c.fallback || FALLBACK_IMAGES.endNoReturn);
         const textWrap = document.createElement("div"); textWrap.innerHTML = '<div class="choice-title">' + c.title + '</div><div class="choice-sub">' + c.sub + '</div>';
         btn.appendChild(thumb); btn.appendChild(textWrap);
         btn.addEventListener("click", () => triggerTactile(btn, c.onClick, 14));
