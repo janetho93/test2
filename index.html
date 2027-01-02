@@ -55,6 +55,10 @@
       background: radial-gradient(circle at center, rgba(127, 29, 29, .24) 30%, rgba(6, 7, 11, .88) 100%);
       animation: endNoReturnVig 1.8s ease-out forwards;
     }
+    .fx-ending.ending-normal_death {
+      background: radial-gradient(circle at center, rgba(30, 41, 59, .22) 28%, rgba(5, 7, 12, .82) 100%);
+      animation: endNormalDeathVig 1.6s ease-out forwards;
+    }
 
     .topbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 4px 2px; position: relative; }
     .brand-title { font-size: 19px; font-weight: 800; letter-spacing: 0.5px; }
@@ -104,6 +108,10 @@
 
     .event-card.end-card-no_return { border-color: rgba(185, 28, 28, .78); box-shadow: 0 0 26px rgba(127, 29, 29, .4); animation: endNoReturnSink 1.8s cubic-bezier(.22,1,.36,1) forwards; }
     .event-card.end-card-no_return .event-img-wrap img { filter: brightness(0.76) saturate(0.72); transition: filter 1.8s ease; }
+
+    .event-card.end-card-normal_death { border-color: rgba(100, 116, 139, .55); box-shadow: 0 0 20px rgba(15, 23, 42, .45); }
+    .event-card.end-card-normal_death .event-img-wrap img { filter: brightness(0.78) saturate(0.55); transition: filter 1.6s ease; }
+    .event-card.end-card-normal_death .event-title { color: #cbd5e1; text-shadow: 0 0 10px rgba(148, 163, 184, .35); }
 
     .event-img-wrap { width: 100%; aspect-ratio: 16 / 9; max-height: 240px; background: #0f1520; overflow: hidden; position: relative; }
     .event-img-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; transition: opacity .16s ease, filter .25s ease; }
@@ -237,6 +245,7 @@
     @keyframes endDailyImg { 0%{filter:brightness(1.3)} 100%{filter:brightness(1.03)} }
     @keyframes endNoReturnVig { 0%{opacity:0} 20%{opacity:1} 100%{opacity:.82} }
     @keyframes endNoReturnSink { 0%{transform:translateY(-4px);opacity:.85} 100%{transform:translateY(0);opacity:1} }
+    @keyframes endNormalDeathVig { 0%{opacity:0} 28%{opacity:.88} 100%{opacity:.68} }
   </style>
 </head>
 <body>
@@ -475,7 +484,8 @@
       abyss_rhapsody: [15, 30, 15, 30, 40],
       eternal_stillness: null,
       return_daily: 20,
-      no_return: [50, 30, 70]
+      no_return: [50, 30, 70],
+      normal_death: [35, 45, 35]
     };
 
     const RELIC_POOL = [
@@ -678,11 +688,13 @@
       try { localStorage.setItem(LEADERBOARD_KEY, JSON.stringify(arr.slice(0, 5))); } catch (e) {}
     }
 
-    function recordRunResult(outcomeTitle, endingId = null) {
+    function recordRunResult(outcomeTitle, endingId = null, fxEndingId = endingId) {
       if (endingId) {
         unlockEnding(endingId);
-        state.currentEndingId = endingId;
-        applyEndingFx(endingId, true);
+      }
+      if (fxEndingId) {
+        state.currentEndingId = fxEndingId;
+        applyEndingFx(fxEndingId, true);
       }
       if (state.runRecorded) return;
       state.runRecorded = true;
@@ -1084,8 +1096,9 @@
         const text = isNoReturn
           ? "你擊敗了深淵巨影，卻沒能撐過返航的代價——最終倒在再也回不去的歸途中……"
           : reason;
+        const deathFxId = isNoReturn ? "no_return" : "normal_death";
         setView(IMAGES.endNoReturn, title, text, [{ cls: "hp", text: "探索終止" }], true, FALLBACK_IMAGES.endNoReturn);
-        recordRunResult(isNoReturn ? "沒有歸途" : "探索失敗", isNoReturn ? "no_return" : null);
+        recordRunResult(isNoReturn ? "沒有歸途" : "探索失敗", isNoReturn ? "no_return" : null, deathFxId);
         return true;
       }
       return false;
