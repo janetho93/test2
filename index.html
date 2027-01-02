@@ -798,7 +798,7 @@
       if (!c || c.depth !== state.depth || c.expedition !== state.expedition) return badges;
       const sanBadge = {
         cls: c.passed ? "ok" : "san",
-        text: "明骰 " + c.effectiveRoll + "（" + c.formulaShort + "）" + (c.passed ? "<" : "≥") + c.targetSan + " · " + (c.passed ? "通過" : "失守")
+        text: "擲骰 1d10 = " + c.effectiveRoll + "（" + c.formulaShort + "）" + (c.passed ? "<" : "≥") + c.targetSan + " · " + (c.passed ? "通過" : "失守")
       };
       return [sanBadge, ...badges];
     }
@@ -1040,7 +1040,7 @@
         snapshot: getSnapshotString(initSnap)
       });
       setView(IMAGES.town, "地面城鎮整補（" + (mode === "easy" ? "簡單模式" : "標準模式") + "）",
-        "下潛會消耗理智，上升負荷會侵蝕身體。\n明骰規則：1d10 + 修正 < 目前 SAN 才通過（≥ 失守扣 1d6，第 8 層起扣 1d3+3；共鳴骨笛上限 4）。",
+        "下潛會消耗理智，上升負荷會侵蝕身體，向着深淵出發！！",
         [{ cls: "ok", text: "上限 " + state.maxHp + "/" + state.maxSan }], true, FALLBACK_IMAGES.town);
       resetStatFxBaseline();
       $("hp-ghost").style.width = "100%";
