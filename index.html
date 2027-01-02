@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
-  <title>深淵探索 — ABYSS EXPEDITION (V9.6)</title>
+  <title>深淵探索 — ABYSS EXPEDITION (V9.7)</title>
   <style>
     :root {
       --bg: #0c1017; --panel: #141a24; --panel-2: #1a2230; --card: #1e2738;
@@ -220,7 +220,7 @@
     <header class="topbar">
       <div>
         <div class="brand-title">深淵探索</div>
-        <div class="brand-sub">ABYSS EXPEDITION · V9.6</div>
+        <div class="brand-sub">ABYSS EXPEDITION · V9.7</div>
       </div>
       <div class="topbar-actions">
         <button class="btn bgm-btn" id="bgm-toggle-btn" type="button" aria-pressed="false" title="切換背景音樂">🔇 音樂關</button>
@@ -642,7 +642,7 @@
       xiaSplit: makeArt("希亞決裂／離隊", "XIA RIFT", "#261c33", "#0e1018"),
       boss: makeArt("隱藏第 8 層 · 深淵之主", "LORD OF THE ABYSS", "#3b151e", "#0c0d12"),
       throneChoice: makeArt("深淵王座之前", "BEFORE THE THRONE", "#222938", "#0d1118"),
-      endDawn: makeArt("常規通關：深淵破曉", "ABYSS DAWN", "#233952", "#0f1824"),
+      endDawn: makeArt("深淵破曉", "ABYSS DAWN", "#233952", "#0f1824"),
       endWhiteWorld: makeArt("純白新世界", "PURE WHITE NEW WORLD", "#2d435c", "#16202e"),
       endNewLord: makeArt("新深淵之主", "NEW ABYSSAL LORD", "#231a30", "#0c0d14"),
       endRhapsody: makeArt("深淵狂想", "ABYSSAL RHAPSODY", "#2a1936", "#0d0b14"),
@@ -711,7 +711,7 @@
     const ENDING_CATALOG = [
       {
         id: "normal_dawn",
-        title: "【第 7 層獨自通關】常規結局｜深淵破曉",
+        title: "深淵破曉",
         tag: "終局紀錄",
         img: IMAGES.endDawn,
         fallback: FALLBACK_IMAGES.endDawn,
@@ -1354,7 +1354,7 @@
       if (d === 7) {
         if (!canEnterLayer8()) {
           state.phase = "gameover";
-          const title = "【第 7 層獨自通關】常規結局｜深淵破曉";
+          const title = "深淵破曉";
           const desc = "第 " + state.expedition + " 趟遠征成功！你帶著 " + state.relics.length + " 件遺物抵達深淵第 7 層，揭開了深淵底部的真相！";
           setView(IMAGES.endDawn, title, desc, [{ cls: "ok", text: "第 7 層通關" }], true, FALLBACK_IMAGES.endDawn);
           recordRunResult(title, "normal_dawn");
