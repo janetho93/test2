@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
-  <title>深淵探索 — ABYSS EXPEDITION (V8.9)</title>
+  <title>深淵探索 — ABYSS EXPEDITION (V9.0)</title>
   <style>
     :root {
       --bg: #0c1017; --panel: #141a24; --panel-2: #1a2230; --card: #1e2738;
@@ -250,7 +250,7 @@
     <header class="topbar">
       <div>
         <div class="brand-title">深淵探索</div>
-        <div class="brand-sub">ABYSS EXPEDITION · V8.9</div>
+        <div class="brand-sub">ABYSS EXPEDITION · V9.0</div>
       </div>
       <div class="topbar-actions">
         <button class="btn bgm-btn" id="bgm-toggle-btn" type="button" aria-pressed="false" title="切換背景音樂">🔇 音樂關</button>
@@ -361,19 +361,44 @@
     const SAVE_KEY = "abyss_expedition_save_v8_0";
     const CODEX_KEY = "abyss_expedition_codex_v8_0";
     const LEADERBOARD_KEY = "abyss_expedition_leaderboard_v8_0";
-    const BGM_PREF_KEY = "abyss_expedition_bgm_enabled_v8_9";
+    const BGM_PREF_KEY = "abyss_expedition_bgm_enabled_v9_0";
 
-    /* 背景音樂配置（與《深淵遊戲整理》音樂需求總表對齊） */
+    /* 背景音樂配置（對齊《深淵遊戲整理》音樂需求總表真實檔名） */
     const BGM_TRACKS = {
-      town: "./town_bgm.mp3",
-      explore: "",
-      boss: ""
+      town: "./bgmTown.mp3",
+      explore: "./bgmExplore.mp3",
+      boss: "./bgmBoss.mp3"
+    };
+
+    const BGM_FALLBACK_ORDER = {
+      town: ["town", "explore", "boss"],
+      explore: ["explore", "town", "boss"],
+      boss: ["boss", "explore", "town"]
     };
 
     let bgmEnabled = false;
     let currentBgmUrl = "";
     let bgmFadeTimer = null;
+    let bgmAttemptToken = 0;
+    let bgmEventsBound = false;
+    let bgmMissingToastShown = false;
+    let bgmFallbackToastShown = false;
     const BGM_TARGET_VOL = 0.42;
+    const bgmFailedUrls = new Set();
+    const bgmFailReasons = new Map();
+
+    const $ = (id) => document.getElementById(id);
+    const randInt = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = $("toast");
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove("show"), 2200);
+    }
 
     function initBgmPref() {
       try {
@@ -390,75 +415,227 @@
     function updateBgmButtonUI() {
       const btn = $("bgm-toggle-btn");
       if (!btn) return;
-      btn.textContent = bgmEnabled ? "🔊 音樂開" : "🔇 音樂關";
-      btn.classList.toggle("playing", bgmEnabled);
+      const allFailed = areAllBgmTracksFailed();
+      btn.textContent = bgmEnabled ? (allFailed ? "🔇 音樂防呆" : "🔊 音樂開") : "🔇 音樂關";
+      btn.classList.toggle("playing", bgmEnabled && !allFailed);
       btn.setAttribute("aria-pressed", String(bgmEnabled));
     }
 
-    function resolveDesiredBgmUrl() {
-      if (state.depth === 0) return BGM_TRACKS.town || "";
-      return BGM_TRACKS.explore || BGM_TRACKS.town || "";
+    function getDesiredBgmKey() {
+      if (typeof state === "undefined" || state.depth === 0) return "town";
+      if (state.phase === "boss" || state.depth === 8) return "boss";
+      return "explore";
+    }
+
+    function getCandidateBgmList() {
+      const primaryKey = getDesiredBgmKey();
+      const order = BGM_FALLBACK_ORDER[primaryKey] || ["town", "explore", "boss"];
+      const candidates = [];
+      for (const k of order) {
+        const url = (BGM_TRACKS[k] || "").trim();
+        if (!url) continue;
+        if (bgmFailedUrls.has(url)) continue;
+        if (!candidates.some((c) => c.url === url)) {
+          candidates.push({ key: k, url, isFallback: k !== primaryKey });
+        }
+      }
+      return candidates;
+    }
+
+    function areAllBgmTracksFailed() {
+      const urls = Object.values(BGM_TRACKS).map((u) => (u || "").trim()).filter(Boolean);
+      if (!urls.length) return true;
+      return urls.every((u) => bgmFailedUrls.has(u));
+    }
+
+    function clearBgmFadeTimer() {
+      if (bgmFadeTimer !== null) {
+        clearInterval(bgmFadeTimer);
+        bgmFadeTimer = null;
+      }
+    }
+
+    function safeSetAudioVolume(audio, vol) {
+      if (!audio) return;
+      try { audio.volume = Math.max(0, Math.min(1, vol)); } catch (e) {}
     }
 
     function fadeBgmTo(targetVol, durationMs = 450, onDone = null) {
       const audio = $("bgm-player");
       if (!audio) return;
-      clearInterval(bgmFadeTimer);
-      const startVol = audio.volume;
+      clearBgmFadeTimer();
+      let startVol = 0;
+      try { startVol = Number.isFinite(audio.volume) ? audio.volume : 0; } catch (e) { startVol = 0; }
       const steps = Math.max(1, Math.round(durationMs / 30));
       let step = 0;
       bgmFadeTimer = setInterval(() => {
         step += 1;
         const ratio = Math.min(1, step / steps);
-        audio.volume = Math.max(0, Math.min(1, startVol + (targetVol - startVol) * ratio));
+        safeSetAudioVolume(audio, startVol + (targetVol - startVol) * ratio);
         if (ratio >= 1) {
-          clearInterval(bgmFadeTimer);
+          clearBgmFadeTimer();
           if (onDone) onDone();
         }
       }, 30);
     }
 
-    function syncBgmPlayback(userInitiated = false) {
+    function markBgmUrlFailed(url, reason) {
+      if (!url) return;
+      bgmFailedUrls.add(url);
+      bgmFailReasons.set(url, reason || "load_error");
+      if (currentBgmUrl === url) currentBgmUrl = "";
+    }
+
+    function enterBgmSilentFallback(notifyUser = false) {
+      bgmAttemptToken += 1;
+      clearBgmFadeTimer();
+      const audio = $("bgm-player");
+      if (audio) {
+        try {
+          audio.pause();
+          audio.removeAttribute("src");
+          audio.load();
+        } catch (e) {}
+      }
+      currentBgmUrl = "";
+      updateBgmButtonUI();
+      if (notifyUser && !bgmMissingToastShown) {
+        bgmMissingToastShown = true;
+        showToast("找不到 MP3 音檔，已自動靜音防呆");
+      }
+    }
+
+    function bindBgmAudioEvents() {
+      if (bgmEventsBound) return;
       const audio = $("bgm-player");
       if (!audio) return;
-      const desiredUrl = resolveDesiredBgmUrl();
-      if (!bgmEnabled || !desiredUrl) {
-        if (!audio.paused) {
-          fadeBgmTo(0, 260, () => { audio.pause(); });
+      bgmEventsBound = true;
+
+      const handleMediaFailure = (sourceLabel) => {
+        const failedUrl = audio.currentSrc || currentBgmUrl || audio.getAttribute("src") || "";
+        if (!failedUrl) return;
+        const code = audio.error ? audio.error.code : 0;
+        markBgmUrlFailed(failedUrl, sourceLabel + ":" + code);
+        updateBgmButtonUI();
+        if (bgmEnabled) {
+          syncBgmPlayback(false);
         }
+      };
+
+      audio.addEventListener("error", () => handleMediaFailure("media_error"));
+      audio.addEventListener("abort", () => {
+        if (bgmEnabled && currentBgmUrl) handleMediaFailure("abort");
+      });
+    }
+
+    function tryPlayCandidateList(candidates, token, userInitiated, index = 0) {
+      if (token !== bgmAttemptToken) return;
+      if (!bgmEnabled) return;
+      const audio = $("bgm-player");
+      if (!audio) return;
+
+      if (index >= candidates.length) {
+        enterBgmSilentFallback(userInitiated || !bgmMissingToastShown);
         return;
       }
-      if (currentBgmUrl !== desiredUrl) {
-        const switchAndPlay = () => {
-          currentBgmUrl = desiredUrl;
-          audio.src = desiredUrl;
-          audio.volume = 0;
-          const p = audio.play();
-          if (p && typeof p.then === "function") {
-            p.then(() => fadeBgmTo(BGM_TARGET_VOL, 500)).catch(() => {});
-          }
-        };
-        if (!audio.paused && currentBgmUrl) {
-          fadeBgmTo(0, 260, switchAndPlay);
-        } else {
-          switchAndPlay();
-        }
+
+      const cand = candidates[index];
+      if (bgmFailedUrls.has(cand.url)) {
+        tryPlayCandidateList(candidates, token, userInitiated, index + 1);
         return;
       }
-      if (audio.paused) {
-        audio.volume = 0;
-        const p = audio.play();
-        if (p && typeof p.then === "function") {
-          p.then(() => fadeBgmTo(BGM_TARGET_VOL, 400)).catch(() => {
+
+      if (cand.isFallback && !bgmFallbackToastShown) {
+        bgmFallbackToastShown = true;
+        showToast("部分 BGM 缺檔，已改用備援音軌");
+      }
+
+      currentBgmUrl = cand.url;
+      try {
+        audio.pause();
+        audio.src = cand.url;
+        audio.load();
+      } catch (e) {
+        markBgmUrlFailed(cand.url, "src_error");
+        tryPlayCandidateList(candidates, token, userInitiated, index + 1);
+        return;
+      }
+
+      safeSetAudioVolume(audio, 0);
+      let playPromise = null;
+      try {
+        playPromise = audio.play();
+      } catch (err) {
+        const isAutoplayBlock = err && err.name === "NotAllowedError";
+        if (isAutoplayBlock) {
+          if (userInitiated) showToast("瀏覽器阻擋自動播放，請再點擊一次音樂按鈕");
+          return;
+        }
+        markBgmUrlFailed(cand.url, "play_throw");
+        tryPlayCandidateList(candidates, token, userInitiated, index + 1);
+        return;
+      }
+
+      if (playPromise && typeof playPromise.then === "function") {
+        playPromise.then(() => {
+          if (token !== bgmAttemptToken || !bgmEnabled) return;
+          fadeBgmTo(BGM_TARGET_VOL, 500);
+          updateBgmButtonUI();
+        }).catch((err) => {
+          if (token !== bgmAttemptToken) return;
+          const isAutoplayBlock = err && err.name === "NotAllowedError";
+          if (isAutoplayBlock) {
             if (userInitiated) showToast("瀏覽器阻擋自動播放，請再點擊一次音樂按鈕");
+            return;
+          }
+          markBgmUrlFailed(cand.url, "play_reject");
+          tryPlayCandidateList(candidates, token, userInitiated, index + 1);
+        });
+      }
+    }
+
+    function syncBgmPlayback(userInitiated = false) {
+      bindBgmAudioEvents();
+      const audio = $("bgm-player");
+      if (!audio) return;
+
+      if (!bgmEnabled) {
+        bgmAttemptToken += 1;
+        if (!audio.paused) {
+          fadeBgmTo(0, 260, () => {
+            try { audio.pause(); } catch (e) {}
           });
         }
+        updateBgmButtonUI();
+        return;
+      }
+
+      const candidates = getCandidateBgmList();
+      if (!candidates.length) {
+        enterBgmSilentFallback(userInitiated || !bgmMissingToastShown);
+        return;
+      }
+
+      const desired = candidates[0];
+      if (currentBgmUrl === desired.url && !audio.paused && !audio.error) {
+        updateBgmButtonUI();
+        return;
+      }
+
+      const token = ++bgmAttemptToken;
+      if (!audio.paused && currentBgmUrl && currentBgmUrl !== desired.url) {
+        fadeBgmTo(0, 220, () => {
+          if (token !== bgmAttemptToken) return;
+          tryPlayCandidateList(candidates, token, userInitiated, 0);
+        });
+      } else {
+        tryPlayCandidateList(candidates, token, userInitiated, 0);
       }
     }
 
     function unlockBgmOnFirstGesture() {
       const unlock = () => {
-        if (bgmEnabled) syncBgmPlayback(false);
+        if (bgmEnabled && !areAllBgmTracksFailed()) syncBgmPlayback(false);
         document.removeEventListener("pointerdown", unlock);
         document.removeEventListener("keydown", unlock);
       };
@@ -621,8 +798,6 @@
       currentView: { img: IMAGES.town, fallback: FALLBACK_IMAGES.town, title: "地面基地整備", desc: "", badges: [] }
     };
 
-    const $ = (id) => document.getElementById(id);
-    const randInt = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
     const hasRelic = (name) => state.relics.includes(name);
 
     let lastRenderedHp = null;
@@ -807,9 +982,7 @@
     function recordRunResult(outcomeTitle, endingId = null, fxEndingId = endingId) {
       const normEnding = normalizeEndingId(endingId);
       const normFx = normalizeEndingId(fxEndingId) || fxEndingId;
-      if (normEnding) {
-        unlockEnding(normEnding);
-      }
+      if (normEnding) unlockEnding(normEnding);
       if (normFx) {
         state.currentEndingId = normFx;
         applyEndingFx(normFx, true);
@@ -833,9 +1006,7 @@
     }
 
     function formatTime(ts) {
-      try {
-        return new Date(ts).toLocaleString("zh-Hant", { hour12: false });
-      } catch (e) { return ""; }
+      try { return new Date(ts).toLocaleString("zh-Hant", { hour12: false }); } catch (e) { return ""; }
     }
 
     function takeStatSnapshot() {
@@ -885,12 +1056,6 @@
       return res;
     }
 
-    let toastTimer = null;
-    function showToast(msg) {
-      const el = $("toast"); el.textContent = msg; el.classList.add("show");
-      clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove("show"), 2000);
-    }
-
     function addLog(title, detail) {
       const tag = state.depth === 0 ? "地面" : "第" + state.depth + "層";
       state.logs.push({ tag, title, detail });
@@ -902,7 +1067,8 @@
     }
 
     function attachImgFallback(imgEl, primarySrc, fallbackSrc) {
-      imgEl.referrerPolicy = "no-referrer"; imgEl.decoding = "async";
+      imgEl.referrerPolicy = "no-referrer";
+      imgEl.decoding = "async";
       imgEl.onerror = () => { if (imgEl.src !== fallbackSrc) imgEl.src = fallbackSrc; };
       imgEl.src = primarySrc || fallbackSrc;
     }
@@ -1127,7 +1293,6 @@
             action: () => {
               state.xia = null;
               state.xiaLeft = true;
-              state.xiaDied = true;
               state.riftLocked = true;
               state.phase = "explore";
               setView(IMAGES.xiaSplit, "決裂：目送離去", "希亞轉身沒入霧中，自此離開隊伍。", [{ cls: "warn", text: "希亞離隊" }], true, FALLBACK_IMAGES.xiaSplit);
@@ -1363,14 +1528,12 @@
         if (hpDmg > 0) badges.push({ cls: "hp", text: "HP -" + hpDmg });
         if (sanDmg > 0) badges.push({ cls: "san", text: "SAN -" + sanDmg });
         if (!badges.length) badges.push({ cls: "ok", text: "無損化解" });
-        setView(IMAGES.enemy, "遭遇敵人：" + e.name, e.text + (xiaNote ? "
-" + xiaNote : ""), badges, true, FALLBACK_IMAGES.enemy);
+        setView(IMAGES.enemy, "遭遇敵人：" + e.name, e.text + (xiaNote ? "\n" + xiaNote : ""), badges, true, FALLBACK_IMAGES.enemy);
         if (!consumeQueuedEventIfAny()) state.phase = "explore";
       } else if (r < enemyRate + relicRate) {
         const res = grantSingleRelic(true); state.phase = "explore";
         if (!res.name) setView(IMAGES.relic, "遺物探索", "已沒有尚未發掘的新遺物。", [], true, FALLBACK_IMAGES.relic);
-        else setView(IMAGES.relic, "獲得遺物：【" + res.name + "】", "你在深淵殘骸中發現了【" + res.name + "】！" + (res.extra ? "
-額外發現【" + res.extra + "】！" : ""), [{ cls: "ok", text: res.name }], true, FALLBACK_IMAGES.relic);
+        else setView(IMAGES.relic, "獲得遺物：【" + res.name + "】", "你在深淵殘骸中發現了【" + res.name + "】！" + (res.extra ? "\n額外發現【" + res.extra + "】！" : ""), [{ cls: "ok", text: res.name }], true, FALLBACK_IMAGES.relic);
       } else {
         const pick = randInt(0, 2);
         if (hasRelic("凝血聖瓶")) state.hp = Math.min(state.maxHp, state.hp + 2);
@@ -1511,12 +1674,10 @@
       if (checkDeath("你倒在了深淵巨影的無盡黑暗之中……")) return;
       if (state.bossHp <= 0) {
         state.bossDefeated = true; state.phase = "throne";
-        setView(IMAGES.throneChoice, "終局抉擇：王座之前", "隨著最後一擊落下，盤踞在深淵最底層的巨影徹底崩解消散！無主的王座在黑暗盡頭靜靜顯現……
-請決定你與深淵的最終命運：", [{ cls: "ok", text: "巨影已散" }], true, FALLBACK_IMAGES.throneChoice);
+        setView(IMAGES.throneChoice, "終局抉擇：王座之前", "隨著最後一擊落下，盤踞在深淵最底層的巨影徹底崩解消散！無主的王座在黑暗盡頭靜靜顯現……\n請決定你與深淵的最終命運：", [{ cls: "ok", text: "巨影已散" }], true, FALLBACK_IMAGES.throneChoice);
         return;
       }
-      setView(IMAGES.boss, "對峙巨影（剩餘 HP " + state.bossHp + "/20）", lines.join("
-"), [{ cls: "hp", text: "HP " + state.bossHp + "/20" }], true, FALLBACK_IMAGES.boss);
+      setView(IMAGES.boss, "對峙巨影（剩餘 HP " + state.bossHp + "/20）", lines.join("\n"), [{ cls: "hp", text: "HP " + state.bossHp + "/20" }], true, FALLBACK_IMAGES.boss);
     }
 
     function getChoices() {
@@ -1701,7 +1862,14 @@
     }
 
     $("bgm-toggle-btn").addEventListener("click", () => {
-      bgmEnabled = !bgmEnabled;
+      const nextEnabled = !bgmEnabled;
+      bgmEnabled = nextEnabled;
+      if (bgmEnabled && areAllBgmTracksFailed()) {
+        bgmFailedUrls.clear();
+        bgmFailReasons.clear();
+        bgmMissingToastShown = false;
+        bgmFallbackToastShown = false;
+      }
       saveBgmPref();
       updateBgmButtonUI();
       syncBgmPlayback(true);
@@ -1725,15 +1893,11 @@
 
     $("open-log-bottom").addEventListener("click", openLogDrawer); $("close-log-btn").addEventListener("click", () => $("log-drawer").classList.remove("open"));
     $("log-drawer").addEventListener("click", (e) => { if (e.target === $("log-drawer")) $("log-drawer").classList.remove("open"); });
-    $("copy-log-btn").addEventListener("click", async () => { const text = state.logs.map((l, i) => "#" + (i + 1) + " [" + l.tag + "] " + l.title + "：" + l.detail).join("
-"); if (text) { await navigator.clipboard?.writeText(text); showToast("已複製冒險日誌"); } });
+    $("copy-log-btn").addEventListener("click", async () => { const text = state.logs.map((l, i) => "#" + (i + 1) + " [" + l.tag + "] " + l.title + "：" + l.detail).join("\n"); if (text) { await navigator.clipboard?.writeText(text); showToast("已複製冒險日誌"); } });
 
     $("open-stat-log-bottom").addEventListener("click", openStatLogDrawer); $("close-stat-log-btn").addEventListener("click", () => $("stat-log-drawer").classList.remove("open"));
     $("stat-log-drawer").addEventListener("click", (e) => { if (e.target === $("stat-log-drawer")) $("stat-log-drawer").classList.remove("open"); });
-    $("copy-stat-log-btn").addEventListener("click", async () => { const text = state.statLogs.map((entry) => "#" + entry.step + " [" + entry.tag + "] " + entry.action + "
-快照: " + entry.snapshot).join("
-
-"); if (text) { await navigator.clipboard?.writeText(text); showToast("已複製詳細數值變化日誌"); } });
+    $("copy-stat-log-btn").addEventListener("click", async () => { const text = state.statLogs.map((entry) => "#" + entry.step + " [" + entry.tag + "] " + entry.action + "\n快照: " + entry.snapshot).join("\n\n"); if (text) { await navigator.clipboard?.writeText(text); showToast("已複製詳細數值變化日誌"); } });
 
     initBgmPref();
     unlockBgmOnFirstGesture();
