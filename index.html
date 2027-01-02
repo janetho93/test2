@@ -11,8 +11,15 @@
       --san: #47b8f5; --ok: #3fb984; --warn: #e5a93c; --border: #283449;
     }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-    body { margin: 0; font-family: system-ui, -apple-system, "Noto Sans TC", "PingFang TC", sans-serif; background: var(--bg); color: var(--text); padding: 12px; line-height: 1.5; }
-    .app { max-width: 680px; margin: 0 auto; display: grid; gap: 12px; }
+    body { margin: 0; font-family: system-ui, -apple-system, "Noto Sans TC", "PingFang TC", sans-serif; background: var(--bg); color: var(--text); padding: 12px; line-height: 1.5; overflow-x: hidden; }
+    .app { max-width: 680px; margin: 0 auto; display: grid; gap: 12px; position: relative; }
+    .app.shake-hp { animation: hpShake .36s cubic-bezier(.36,.07,.19,.97); }
+    .app.shake-hp-heavy { animation: hpShakeHeavy .44s cubic-bezier(.36,.07,.19,.97); }
+
+    .fx-vignette { position: fixed; inset: 0; pointer-events: none; z-index: 180; opacity: 0; transition: opacity .16s ease; }
+    .fx-vignette.hp-hit { opacity: 1; background: radial-gradient(circle at center, transparent 48%, rgba(224, 90, 90, .48) 100%); animation: vigPulse .42s ease-out forwards; }
+    .fx-vignette.san-hit { opacity: 1; background: radial-gradient(circle at center, transparent 44%, rgba(71, 184, 245, .36) 78%, rgba(138, 92, 246, .46) 100%); animation: vigPulse .48s ease-out forwards; }
+
     .topbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 4px 2px; position: relative; }
     .brand-title { font-size: 19px; font-weight: 800; letter-spacing: 0.5px; }
     .brand-sub { font-size: 11px; color: var(--muted); letter-spacing: 1px; }
@@ -31,11 +38,16 @@
     .menu-divider { height: 1px; background: var(--border); margin: 2px 4px; }
     .toast { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%) translateY(6px); background: var(--panel-2); color: var(--text); border: 1px solid var(--accent); border-radius: 999px; padding: 8px 14px; font-size: 12px; font-weight: 600; opacity: 0; pointer-events: none; transition: opacity .18s ease, transform .18s ease; z-index: 200; }
     .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
     .event-card { background: var(--panel); border: 1px solid var(--border); border-radius: 14px; overflow: hidden; }
-    .event-img-wrap { width: 100%; aspect-ratio: 16 / 9; max-height: 240px; background: #0f1520; overflow: hidden; }
-    .event-img-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; transition: opacity .16s ease; }
+    .event-img-wrap { width: 100%; aspect-ratio: 16 / 9; max-height: 240px; background: #0f1520; overflow: hidden; position: relative; }
+    .event-img-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; transition: opacity .16s ease, filter .25s ease; }
+    .event-img-wrap.san-glitch img { animation: sanGlitch .46s ease; }
+    .event-img-wrap.san-clarify img { animation: sanClarify .55s ease; }
+    .event-img-wrap.low-san img { filter: saturate(0.74) contrast(1.08); }
     .event-body { padding: 14px; display: grid; gap: 8px; }
     .event-title { font-size: 17px; font-weight: 800; color: #f3f7ff; }
+    .event-title.san-glitch-txt { animation: sanTextGlitch .46s ease; }
     .event-desc { font-size: 14px; color: #cfd8e6; white-space: pre-line; }
     .badges { display: flex; flex-wrap: wrap; gap: 6px; }
     .badge { font-size: 12px; font-weight: 600; padding: 3px 9px; border-radius: 999px; border: 1px solid var(--border); background: var(--panel-2); }
@@ -43,19 +55,34 @@
     .badge.san { color: #7cd1ff; border-color: rgba(71,184,245,.45); background: rgba(71,184,245,.12); }
     .badge.ok { color: #72e2b0; border-color: rgba(63,185,132,.45); background: rgba(63,185,132,.12); }
     .badge.warn { color: #ffd07b; border-color: rgba(229,169,60,.45); background: rgba(229,169,60,.12); }
-    .status-panel { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 11px 13px; display: grid; gap: 9px; }
+
+    .status-panel { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 11px 13px; display: grid; gap: 9px; transition: border-color .2s ease, box-shadow .2s ease; }
+    .status-panel.heal-hp-glow { animation: healHpPulse .58s ease; }
+    .status-panel.low-hp { animation: lowHpBreath 2.1s ease-in-out infinite; }
     .status-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 13px; }
     .depth-tag { font-weight: 700; }
     .mode-pill { font-size: 11px; padding: 2px 8px; border-radius: 999px; background: rgba(63,185,132,.15); color: #7ee2b8; border: 1px solid rgba(63,185,132,.35); margin-left: 6px; }
     .bars { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .stat-box { display: grid; gap: 4px; }
-    .stat-row { display: flex; justify-content: space-between; font-size: 12px; font-weight: 700; }
+    .stat-box { display: grid; gap: 4px; position: relative; }
+    .stat-row { display: flex; justify-content: space-between; font-size: 12px; font-weight: 700; position: relative; }
     .stat-row.hp-txt { color: #ff8e8e; }
     .stat-row.san-txt { color: #7cd1ff; }
-    .bar-track { height: 7px; background: #0e131c; border-radius: 999px; overflow: hidden; border: 1px solid #222d40; }
-    .bar-fill { height: 100%; transition: width .25s ease; }
+    .bar-track { height: 7px; background: #0e131c; border-radius: 999px; overflow: hidden; border: 1px solid #222d40; position: relative; }
+    .bar-track.san-jitter { animation: sanBarJitter .4s ease; }
+    .bar-ghost { position: absolute; inset: 0 auto 0 0; height: 100%; background: rgba(255, 240, 240, .82); opacity: 0; pointer-events: none; transition: width .38s ease .22s, opacity .38s ease .22s; }
+    .bar-ghost.show { opacity: 1; }
+    .bar-fill { height: 100%; position: relative; z-index: 1; transition: width .25s ease, box-shadow .25s ease; }
     .bar-hp { background: var(--hp); }
+    .bar-hp.heal-sweep::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, transparent, rgba(255,255,255,.65), transparent); animation: barSweep .52s ease; }
     .bar-san { background: var(--san); }
+    .bar-san.heal-glow { animation: healSanGlow .62s ease; }
+
+    .float-delta { position: absolute; right: 0; top: -18px; font-size: 12px; font-weight: 800; pointer-events: none; z-index: 30; animation: floatUp .78s cubic-bezier(.16,1,.3,1) forwards; }
+    .float-delta.dmg-hp { color: #ff7b7b; text-shadow: 0 2px 8px rgba(224,90,90,.65); }
+    .float-delta.heal-hp { color: #6ef0b4; text-shadow: 0 2px 8px rgba(63,185,132,.6); }
+    .float-delta.dmg-san { color: #a78bfa; font-style: italic; text-shadow: 0 0 8px rgba(71,184,245,.75); }
+    .float-delta.heal-san { color: #7ce3ff; text-shadow: 0 0 8px rgba(71,184,245,.65); }
+
     .companion-btn { cursor: pointer; width: 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 12px; padding: 7px 10px; border-radius: 8px; background: var(--panel-2); border: 1px solid var(--border); color: var(--text); text-align: left; transition: transform .08s cubic-bezier(.22,1,.36,1), border-color .14s ease, background .14s ease, box-shadow .14s ease; }
     .companion-btn:hover { border-color: var(--accent); background: var(--card); }
     .companion-btn:active, .companion-btn.is-pressed { transform: translateY(2px) scale(0.985); box-shadow: inset 0 2px 6px rgba(0,0,0,.38); border-color: var(--accent); }
@@ -107,14 +134,29 @@
     .lb-title { font-size: 13px; font-weight: 700; color: #f3f7ff; }
     .lb-meta { font-size: 11px; color: var(--muted); }
     .lb-score { font-size: 12px; font-weight: 700; color: #72e2b0; text-align: right; }
+
     @keyframes popIn { from { opacity: 0; transform: translateY(-4px) scale(.97); } to { opacity: 1; transform: translateY(0) scale(1); } }
     @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
     @keyframes sheetUp { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: translateY(0); } }
     @keyframes modalIn { from { opacity: 0; transform: scale(.96); } to { opacity: 1; transform: scale(1); } }
+    @keyframes hpShake { 0%,100%{transform:translateX(0)} 20%{transform:translateX(-5px)} 45%{transform:translateX(5px)} 70%{transform:translateX(-3px)} 85%{transform:translateX(2px)} }
+    @keyframes hpShakeHeavy { 0%,100%{transform:translateX(0)} 15%{transform:translateX(-9px)} 35%{transform:translateX(8px)} 55%{transform:translateX(-6px)} 75%{transform:translateX(4px)} 90%{transform:translateX(-2px)} }
+    @keyframes vigPulse { 0%{opacity:0} 22%{opacity:1} 100%{opacity:0} }
+    @keyframes sanGlitch { 0%,100%{transform:none;filter:none} 25%{transform:skewX(-1.6deg);filter:drop-shadow(-3px 0 rgba(71,184,245,.8)) drop-shadow(3px 0 rgba(192,132,252,.75)) blur(.8px)} 60%{transform:skewX(1.2deg);filter:drop-shadow(2px 0 rgba(71,184,245,.65)) drop-shadow(-2px 0 rgba(192,132,252,.65))} }
+    @keyframes sanClarify { 0%{filter:brightness(1.24) saturate(1.18)} 100%{filter:none} }
+    @keyframes sanTextGlitch { 0%,100%{text-shadow:none} 30%{text-shadow:-2px 0 #47b8f5, 2px 0 #c084fc} 70%{text-shadow:1px 0 #47b8f5, -1px 0 #c084fc} }
+    @keyframes sanBarJitter { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-2px)} 50%{transform:translateX(2px)} 75%{transform:translateX(-1px)} }
+    @keyframes healHpPulse { 0%{box-shadow:0 0 0 0 rgba(63,185,132,.45);border-color:rgba(63,185,132,.7)} 100%{box-shadow:0 0 0 10px rgba(63,185,132,0);border-color:var(--border)} }
+    @keyframes healSanGlow { 0%{box-shadow:0 0 14px rgba(71,184,245,.95)} 100%{box-shadow:none} }
+    @keyframes barSweep { 0%{transform:translateX(-100%)} 100%{transform:translateX(120%)} }
+    @keyframes lowHpBreath { 0%,100%{border-color:var(--border);box-shadow:none} 50%{border-color:rgba(224,90,90,.65);box-shadow:0 0 14px rgba(224,90,90,.22)} }
+    @keyframes floatUp { 0%{opacity:0;transform:translateY(4px)} 20%{opacity:1} 100%{opacity:0;transform:translateY(-18px)} }
   </style>
 </head>
 <body>
-  <div class="app">
+  <div class="fx-vignette" id="fx-vignette" aria-hidden="true"></div>
+
+  <div class="app" id="app-root">
     <header class="topbar">
       <div>
         <div class="brand-title">深淵探索</div>
@@ -138,7 +180,7 @@
     </header>
 
     <section class="event-card" aria-live="polite">
-      <div class="event-img-wrap"><img id="event-img" alt="事件場景圖" referrerpolicy="no-referrer" decoding="async" /></div>
+      <div class="event-img-wrap" id="event-img-wrap"><img id="event-img" alt="事件場景圖" referrerpolicy="no-referrer" decoding="async" /></div>
       <div class="event-body">
         <div class="event-title" id="event-title">地面基地整備</div>
         <div class="event-desc" id="event-desc"></div>
@@ -146,7 +188,7 @@
       </div>
     </section>
 
-    <section class="status-panel" aria-label="角色狀態">
+    <section class="status-panel" id="status-panel" aria-label="角色狀態">
       <div class="status-top">
         <div>
           <span class="depth-tag" id="depth-label">地面城鎮（第 0 層）</span>
@@ -155,13 +197,18 @@
         <span style="font-size:12px;color:var(--muted);" id="expedition-label">第 1 趟遠征</span>
       </div>
       <div class="bars">
-        <div class="stat-box">
+        <div class="stat-box" id="hp-stat-box">
           <div class="stat-row hp-txt"><span>HP 生命</span><span id="hp-text">10 / 10</span></div>
-          <div class="bar-track"><div class="bar-fill bar-hp" id="hp-bar" style="width:100%"></div></div>
+          <div class="bar-track" id="hp-track">
+            <div class="bar-ghost" id="hp-ghost" style="width:100%"></div>
+            <div class="bar-fill bar-hp" id="hp-bar" style="width:100%"></div>
+          </div>
         </div>
-        <div class="stat-box">
+        <div class="stat-box" id="san-stat-box">
           <div class="stat-row san-txt"><span>SAN 理智</span><span id="san-text">10 / 10</span></div>
-          <div class="bar-track"><div class="bar-fill bar-san" id="san-bar" style="width:100%"></div></div>
+          <div class="bar-track" id="san-track">
+            <div class="bar-fill bar-san" id="san-bar" style="width:100%"></div>
+          </div>
         </div>
       </div>
       <button class="companion-btn" id="companion-box" type="button" style="display:none;" aria-label="查看同伴詳情"></button>
@@ -372,6 +419,103 @@
     const randInt = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
     const hasRelic = (name) => state.relics.includes(name);
 
+    let lastRenderedHp = null;
+    let lastRenderedSan = null;
+    let skipNextStatFx = true;
+    let ghostTimer = null;
+
+    function resetStatFxBaseline() {
+      lastRenderedHp = state.hp;
+      lastRenderedSan = state.san;
+      skipNextStatFx = true;
+    }
+
+    function spawnFloatDelta(boxEl, text, cls) {
+      if (!boxEl) return;
+      const el = document.createElement("span");
+      el.className = "float-delta " + cls;
+      el.textContent = text;
+      boxEl.appendChild(el);
+      setTimeout(() => el.remove(), 820);
+    }
+
+    function triggerVignette(cls) {
+      const vig = $("fx-vignette");
+      vig.className = "fx-vignette";
+      void vig.offsetWidth;
+      vig.classList.add(cls);
+      setTimeout(() => { vig.className = "fx-vignette"; }, 520);
+    }
+
+    function playHpSanEffects(diffHp, diffSan) {
+      const app = $("app-root");
+      const hpBox = $("hp-stat-box");
+      const sanBox = $("san-stat-box");
+      const hpBar = $("hp-bar");
+      const hpGhost = $("hp-ghost");
+      const sanBar = $("san-bar");
+      const sanTrack = $("san-track");
+      const panel = $("status-panel");
+      const imgWrap = $("event-img-wrap");
+      const titleEl = $("event-title");
+
+      if (diffHp < 0) {
+        const loss = Math.abs(diffHp);
+        spawnFloatDelta(hpBox, "-" + loss, "dmg-hp");
+        triggerVignette("hp-hit");
+        app.classList.remove("shake-hp", "shake-hp-heavy");
+        void app.offsetWidth;
+        app.classList.add(loss >= 3 ? "shake-hp-heavy" : "shake-hp");
+        setTimeout(() => app.classList.remove("shake-hp", "shake-hp-heavy"), 460);
+        hpGhost.classList.add("show");
+        clearTimeout(ghostTimer);
+        ghostTimer = setTimeout(() => {
+          hpGhost.style.width = Math.max(0, Math.min(100, (state.hp / state.maxHp) * 100)) + "%";
+          setTimeout(() => hpGhost.classList.remove("show"), 420);
+        }, 40);
+        try { if (navigator.vibrate) navigator.vibrate(loss >= 3 ? [35, 30, 50] : [20, 20, 25]); } catch (e) {}
+      } else if (diffHp > 0) {
+        spawnFloatDelta(hpBox, "+" + diffHp, "heal-hp");
+        hpBar.classList.remove("heal-sweep");
+        void hpBar.offsetWidth;
+        hpBar.classList.add("heal-sweep");
+        setTimeout(() => hpBar.classList.remove("heal-sweep"), 560);
+        panel.classList.remove("heal-hp-glow");
+        void panel.offsetWidth;
+        panel.classList.add("heal-hp-glow");
+        setTimeout(() => panel.classList.remove("heal-hp-glow"), 620);
+      }
+
+      if (diffSan < 0) {
+        const loss = Math.abs(diffSan);
+        spawnFloatDelta(sanBox, "-" + loss, "dmg-san");
+        triggerVignette("san-hit");
+        imgWrap.classList.remove("san-glitch");
+        titleEl.classList.remove("san-glitch-txt");
+        sanTrack.classList.remove("san-jitter");
+        void imgWrap.offsetWidth;
+        imgWrap.classList.add("san-glitch");
+        titleEl.classList.add("san-glitch-txt");
+        sanTrack.classList.add("san-jitter");
+        setTimeout(() => {
+          imgWrap.classList.remove("san-glitch");
+          titleEl.classList.remove("san-glitch-txt");
+          sanTrack.classList.remove("san-jitter");
+        }, 500);
+        try { if (navigator.vibrate) navigator.vibrate([15, 25, 15, 25, 20]); } catch (e) {}
+      } else if (diffSan > 0) {
+        spawnFloatDelta(sanBox, "+" + diffSan, "heal-san");
+        sanBar.classList.remove("heal-glow");
+        void sanBar.offsetWidth;
+        sanBar.classList.add("heal-glow");
+        setTimeout(() => sanBar.classList.remove("heal-glow"), 650);
+        imgWrap.classList.remove("san-clarify");
+        void imgWrap.offsetWidth;
+        imgWrap.classList.add("san-clarify");
+        setTimeout(() => imgWrap.classList.remove("san-clarify"), 580);
+      }
+    }
+
     function triggerTactile(el, fn, pattern = 12) {
       if (el) {
         el.classList.add("is-pressed");
@@ -526,6 +670,8 @@
       setView(IMAGES.town, "地面城鎮整補（" + (mode === "easy" ? "簡單模式" : "標準模式") + "）",
         "主角與同伴上限為 HP " + state.maxHp + " / SAN " + state.maxSan + "。目標為抵達第 7 層，祝你順利生還。",
         [{ cls: "ok", text: "上限 " + state.maxHp + "/" + state.maxSan }], true, FALLBACK_IMAGES.town);
+      resetStatFxBaseline();
+      $("hp-ghost").style.width = "100%";
       render();
     }
 
@@ -600,6 +746,7 @@
           currentView: p.currentView ? { ...p.currentView } : state.currentView
         });
         recordStatDiff("讀取存檔", before);
+        resetStatFxBaseline();
         render();
         showToast("已讀取存檔");
       } catch (e) { showToast("讀檔失敗：存檔資料損毀"); }
@@ -854,15 +1001,26 @@
             state.pendingEvent = {
               img: IMAGES.meetXiaJoin, fallback: FALLBACK_IMAGES.meetXiaJoin, title: "裂隙微光",
               desc: "幽暗的深淵裂隙中灑下一道微光，背生潔白羽翼的亞人希亞向你伸出了手。",
-              options: [{
-                title: "與希亞同行", sub: "主角回復 2 點 SAN，後續下潛 SAN 檢定擲骰 -1", img: IMAGES.meetXiaJoin, fallback: FALLBACK_IMAGES.meetXiaJoin,
-                action: () => {
-                  state.xia = { state: "white", hp: state.maxHp, maxHp: state.maxHp, san: state.maxSan, maxSan: state.maxSan };
-                  state.affection = Math.min(10, state.affection + 5);
-                  state.san = Math.min(state.maxSan, state.san + 2); state.phase = "explore";
-                  setView(IMAGES.xiaWhite, "希亞加入隊伍", "希亞展開潔白雙翼與你並肩同行！", [{ cls: "san", text: "主角 SAN +2" }], true, FALLBACK_IMAGES.xiaWhite);
+              options: [
+                {
+                  title: "與希亞同行", sub: "主角回復 2 點 SAN，後續下潛 SAN 檢定擲骰 -1", img: IMAGES.meetXiaJoin, fallback: FALLBACK_IMAGES.meetXiaJoin,
+                  action: () => {
+                    state.xia = { state: "white", hp: state.maxHp, maxHp: state.maxHp, san: state.maxSan, maxSan: state.maxSan };
+                    state.affection = Math.min(10, state.affection + 5);
+                    state.san = Math.min(state.maxSan, state.san + 2); state.phase = "explore";
+                    setView(IMAGES.xiaWhite, "希亞加入隊伍", "希亞展開潔白雙翼與你並肩同行！", [{ cls: "san", text: "主角 SAN +2" }], true, FALLBACK_IMAGES.xiaWhite);
+                  }
+                },
+                {
+                  title: "拒絕同行", sub: "不與希亞同行，獨自繼續向深淵探索", img: IMAGES.descend, fallback: FALLBACK_IMAGES.descend,
+                  action: () => {
+                    state.xia = null;
+                    state.xiaLeft = true;
+                    state.phase = "explore";
+                    setView(IMAGES.descend, "拒絕同行", "你向希亞微微搖頭，獨自轉身沒入深淵的霧氣中。", [{ cls: "warn", text: "獨自前行" }], true, FALLBACK_IMAGES.descend);
+                  }
                 }
-              }]
+              ]
             };
           } else {
             const isDominate = state.guilt > 20;
@@ -1210,10 +1368,27 @@
       $("depth-label").textContent = state.depth === 0 ? "地面城鎮（第 0 層）" : "第 " + state.depth + " 層｜深淵層級";
       $("mode-label").textContent = state.mode === "easy" ? "簡單模式" : "標準模式";
       $("expedition-label").textContent = "第 " + state.expedition + " 趟遠征 · " + state.steps + " 步";
+
+      const hpPct = Math.max(0, Math.min(100, (state.hp / state.maxHp) * 100));
+      const sanPct = Math.max(0, Math.min(100, (state.san / state.maxSan) * 100));
       $("hp-text").textContent = state.hp + " / " + state.maxHp + (state.shield > 0 ? " (+" + state.shield + "盾)" : "");
       $("san-text").textContent = state.san + " / " + state.maxSan;
-      $("hp-bar").style.width = Math.max(0, Math.min(100, (state.hp / state.maxHp) * 100)) + "%";
-      $("san-bar").style.width = Math.max(0, Math.min(100, (state.san / state.maxSan) * 100)) + "%";
+      $("hp-bar").style.width = hpPct + "%";
+      $("san-bar").style.width = sanPct + "%";
+      if (!$("hp-ghost").classList.contains("show")) $("hp-ghost").style.width = hpPct + "%";
+
+      $("status-panel").classList.toggle("low-hp", state.hp > 0 && hpPct <= 30);
+      $("event-img-wrap").classList.toggle("low-san", state.san > 0 && sanPct <= 30);
+
+      if (!skipNextStatFx && lastRenderedHp !== null && lastRenderedSan !== null) {
+        const diffHp = state.hp - lastRenderedHp;
+        const diffSan = state.san - lastRenderedSan;
+        if (diffHp !== 0 || diffSan !== 0) playHpSanEffects(diffHp, diffSan);
+      }
+      lastRenderedHp = state.hp;
+      lastRenderedSan = state.san;
+      skipNextStatFx = false;
+
       const compBox = $("companion-box");
       if (state.xia) {
         compBox.style.display = "flex"; compBox.className = "companion-btn " + (state.xia.state === "black" ? "black" : "");
