@@ -12,13 +12,49 @@
     }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     body { margin: 0; font-family: system-ui, -apple-system, "Noto Sans TC", "PingFang TC", sans-serif; background: var(--bg); color: var(--text); padding: 12px; line-height: 1.5; overflow-x: hidden; }
-    .app { max-width: 680px; margin: 0 auto; display: grid; gap: 12px; position: relative; }
+    .app { max-width: 680px; margin: 0 auto; display: grid; gap: 12px; position: relative; z-index: 1; }
     .app.shake-hp { animation: hpShake .36s cubic-bezier(.36,.07,.19,.97); }
     .app.shake-hp-heavy { animation: hpShakeHeavy .44s cubic-bezier(.36,.07,.19,.97); }
 
+    /* HP / SAN 瞬時暗角遮罩 */
     .fx-vignette { position: fixed; inset: 0; pointer-events: none; z-index: 180; opacity: 0; transition: opacity .16s ease; }
     .fx-vignette.hp-hit { opacity: 1; background: radial-gradient(circle at center, transparent 48%, rgba(224, 90, 90, .48) 100%); animation: vigPulse .42s ease-out forwards; }
     .fx-vignette.san-hit { opacity: 1; background: radial-gradient(circle at center, transparent 44%, rgba(71, 184, 245, .36) 78%, rgba(138, 92, 246, .46) 100%); animation: vigPulse .48s ease-out forwards; }
+
+    /* 8 個結局專屬全螢幕光影層（不擋點擊，進場 1.5s~2.4s 並保留餘韻） */
+    .fx-ending { position: fixed; inset: 0; pointer-events: none; z-index: 175; opacity: 0; }
+    .fx-ending.ending-normal_dawn {
+      background: radial-gradient(circle at 50% 25%, rgba(255, 214, 128, .28), rgba(104, 164, 255, .14) 55%, rgba(12, 16, 23, .45) 100%);
+      animation: endDawnVig 1.8s cubic-bezier(.22,1,.36,1) forwards;
+    }
+    .fx-ending.ending-solo_bloody {
+      background: radial-gradient(circle at center, rgba(160, 32, 48, .12) 35%, rgba(92, 14, 24, .68) 100%);
+      animation: endBloodyVig 1.5s ease-out forwards;
+    }
+    .fx-ending.ending-white_world {
+      background: radial-gradient(circle at center, rgba(255, 255, 255, .88) 0%, rgba(224, 242, 255, .45) 55%, rgba(255, 255, 255, .18) 100%);
+      animation: endWhiteVig 2.2s cubic-bezier(.22,1,.36,1) forwards;
+    }
+    .fx-ending.ending-new_lord {
+      background: radial-gradient(circle at center, transparent 36%, rgba(88, 28, 135, .48) 76%, rgba(10, 6, 18, .85) 100%);
+      animation: endLordVig 2.0s ease-out forwards, endLordPulse 3.5s ease-in-out 2.0s infinite;
+    }
+    .fx-ending.ending-abyss_rhapsody {
+      background: radial-gradient(circle at center, rgba(71, 184, 245, .14) 30%, rgba(147, 51, 234, .46) 80%, rgba(15, 10, 28, .75) 100%);
+      animation: endRhapsodyVig 1.8s ease-out forwards, endRhapsodyPulse 3.0s ease-in-out 1.8s infinite;
+    }
+    .fx-ending.ending-eternal_stillness {
+      background: radial-gradient(circle at center, rgba(148, 163, 184, .16) 20%, rgba(15, 23, 36, .72) 100%);
+      animation: endStillnessVig 2.4s ease-out forwards;
+    }
+    .fx-ending.ending-return_daily {
+      background: radial-gradient(circle at 50% 20%, rgba(255, 244, 204, .34), transparent 62%), radial-gradient(circle at center, transparent 58%, rgba(10, 14, 22, .52) 100%);
+      animation: endDailyVig 1.6s ease-out forwards;
+    }
+    .fx-ending.ending-no_return {
+      background: radial-gradient(circle at center, rgba(127, 29, 29, .24) 30%, rgba(6, 7, 11, .88) 100%);
+      animation: endNoReturnVig 1.8s ease-out forwards;
+    }
 
     .topbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 4px 2px; position: relative; }
     .brand-title { font-size: 19px; font-weight: 800; letter-spacing: 0.5px; }
@@ -39,7 +75,36 @@
     .toast { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%) translateY(6px); background: var(--panel-2); color: var(--text); border: 1px solid var(--accent); border-radius: 999px; padding: 8px 14px; font-size: 12px; font-weight: 600; opacity: 0; pointer-events: none; transition: opacity .18s ease, transform .18s ease; z-index: 200; }
     .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
-    .event-card { background: var(--panel); border: 1px solid var(--border); border-radius: 14px; overflow: hidden; }
+    /* 事件與結局卡片特效 */
+    .event-card { background: var(--panel); border: 1px solid var(--border); border-radius: 14px; overflow: hidden; transition: border-color .4s ease, box-shadow .4s ease, filter .4s ease, transform .4s ease; }
+    .event-card.end-card-normal_dawn { border-color: rgba(255, 208, 123, .7); box-shadow: 0 0 24px rgba(255, 208, 123, .22); }
+    .event-card.end-card-normal_dawn .event-img-wrap img { animation: endDawnImg 1.8s ease-out forwards; }
+    .event-card.end-card-normal_dawn .event-title { text-shadow: 0 0 12px rgba(255, 214, 128, .65); }
+
+    .event-card.end-card-solo_bloody { border-color: rgba(224, 90, 90, .75); box-shadow: 0 0 22px rgba(185, 28, 28, .32); animation: endBloodyCard 1.5s ease-out forwards; }
+    .event-card.end-card-solo_bloody .event-img-wrap img { filter: contrast(1.12) saturate(0.82); }
+    .event-card.end-card-solo_bloody .event-title { text-shadow: -1px 0 rgba(224, 90, 90, .75), 1px 0 rgba(120, 20, 20, .75); }
+
+    .event-card.end-card-white_world { border-color: rgba(255, 255, 255, .85); box-shadow: 0 0 30px rgba(255, 255, 255, .36); }
+    .event-card.end-card-white_world .event-img-wrap img { animation: endWhiteImg 2.2s ease-out forwards; }
+    .event-card.end-card-white_world .event-title { color: #ffffff; text-shadow: 0 0 14px rgba(255, 255, 255, .85); }
+
+    .event-card.end-card-new_lord { border-color: rgba(168, 85, 247, .75); box-shadow: 0 0 28px rgba(126, 34, 206, .36); }
+    .event-card.end-card-new_lord .event-title { color: #f3e8ff; text-shadow: 0 2px 12px rgba(168, 85, 247, .85), 0 0 2px rgba(250, 204, 21, .6); }
+
+    .event-card.end-card-abyss_rhapsody { border-color: rgba(129, 140, 248, .72); box-shadow: 0 0 24px rgba(71, 184, 245, .25); }
+    .event-card.end-card-abyss_rhapsody .event-img-wrap img { animation: endRhapsodyImg 1.8s ease-out, endRhapsodyLoop 3.0s ease-in-out 1.8s infinite; }
+    .event-card.end-card-abyss_rhapsody .event-title { animation: endRhapsodyTitle 3.0s ease-in-out infinite; }
+
+    .event-card.end-card-eternal_stillness { border-color: rgba(148, 163, 184, .55); box-shadow: 0 0 20px rgba(148, 163, 184, .14); animation: endStillnessFade 2.4s ease-out forwards; }
+    .event-card.end-card-eternal_stillness .event-img-wrap img { filter: saturate(0.45) contrast(0.94); transition: filter 2.4s ease; }
+
+    .event-card.end-card-return_daily { border-color: rgba(253, 224, 71, .55); box-shadow: 0 0 22px rgba(253, 224, 71, .16); }
+    .event-card.end-card-return_daily .event-img-wrap img { animation: endDailyImg 1.6s ease-out forwards; }
+
+    .event-card.end-card-no_return { border-color: rgba(185, 28, 28, .78); box-shadow: 0 0 26px rgba(127, 29, 29, .4); animation: endNoReturnSink 1.8s cubic-bezier(.22,1,.36,1) forwards; }
+    .event-card.end-card-no_return .event-img-wrap img { filter: brightness(0.76) saturate(0.72); transition: filter 1.8s ease; }
+
     .event-img-wrap { width: 100%; aspect-ratio: 16 / 9; max-height: 240px; background: #0f1520; overflow: hidden; position: relative; }
     .event-img-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; transition: opacity .16s ease, filter .25s ease; }
     .event-img-wrap.san-glitch img { animation: sanGlitch .46s ease; }
@@ -151,10 +216,32 @@
     @keyframes barSweep { 0%{transform:translateX(-100%)} 100%{transform:translateX(120%)} }
     @keyframes lowHpBreath { 0%,100%{border-color:var(--border);box-shadow:none} 50%{border-color:rgba(224,90,90,.65);box-shadow:0 0 14px rgba(224,90,90,.22)} }
     @keyframes floatUp { 0%{opacity:0;transform:translateY(4px)} 20%{opacity:1} 100%{opacity:0;transform:translateY(-18px)} }
+
+    /* 8 個結局進場與餘韻關鍵幀 */
+    @keyframes endDawnVig { 0%{opacity:0} 35%{opacity:1} 100%{opacity:.52} }
+    @keyframes endDawnImg { 0%{filter:brightness(.62) saturate(.7)} 100%{filter:brightness(1.08) saturate(1.1)} }
+    @keyframes endBloodyVig { 0%{opacity:0} 22%{opacity:1} 100%{opacity:.68} }
+    @keyframes endBloodyCard { 0%{transform:translateX(0)} 10%{transform:translateX(-6px)} 20%{transform:translateX(5px)} 30%{transform:translateX(-3px)} 40%,100%{transform:translateX(0)} }
+    @keyframes endWhiteVig { 0%{opacity:0;transform:scale(.92)} 45%{opacity:1;transform:scale(1.03)} 100%{opacity:.34;transform:scale(1)} }
+    @keyframes endWhiteImg { 0%{filter:brightness(1.45) contrast(.9)} 100%{filter:brightness(1.1) saturate(1.12)} }
+    @keyframes endLordVig { 0%{opacity:0;transform:scale(1.08)} 100%{opacity:.78;transform:scale(1)} }
+    @keyframes endLordPulse { 0%,100%{opacity:.78} 50%{opacity:.94} }
+    @keyframes endRhapsodyVig { 0%{opacity:0} 25%{opacity:.95} 50%{opacity:.45} 75%{opacity:.85} 100%{opacity:.62} }
+    @keyframes endRhapsodyPulse { 0%,100%{opacity:.62} 50%{opacity:.82} }
+    @keyframes endRhapsodyImg { 0%,100%{transform:none;filter:none} 25%{transform:skewX(-1.8deg);filter:drop-shadow(-3px 0 rgba(71,184,245,.8)) drop-shadow(3px 0 rgba(168,85,247,.8))} 60%{transform:skewX(1.2deg);filter:drop-shadow(2px 0 rgba(71,184,245,.6)) drop-shadow(-2px 0 rgba(168,85,247,.6))} }
+    @keyframes endRhapsodyLoop { 0%,100%{filter:none} 50%{filter:drop-shadow(-1.5px 0 rgba(71,184,245,.45)) drop-shadow(1.5px 0 rgba(168,85,247,.45))} }
+    @keyframes endRhapsodyTitle { 0%,100%{text-shadow:0 0 8px rgba(168,85,247,.5)} 50%{text-shadow:-2px 0 rgba(71,184,245,.75), 2px 0 rgba(168,85,247,.75)} }
+    @keyframes endStillnessVig { 0%{opacity:0} 100%{opacity:.74} }
+    @keyframes endStillnessFade { 0%{opacity:.78} 100%{opacity:1} }
+    @keyframes endDailyVig { 0%{opacity:0;background:rgba(255,255,255,.75)} 38%{opacity:1;background:rgba(255,255,255,.55)} 100%{opacity:.48} }
+    @keyframes endDailyImg { 0%{filter:brightness(1.3)} 100%{filter:brightness(1.03)} }
+    @keyframes endNoReturnVig { 0%{opacity:0} 20%{opacity:1} 100%{opacity:.82} }
+    @keyframes endNoReturnSink { 0%{transform:translateY(-4px);opacity:.85} 100%{transform:translateY(0);opacity:1} }
   </style>
 </head>
 <body>
   <div class="fx-vignette" id="fx-vignette" aria-hidden="true"></div>
+  <div class="fx-ending" id="fx-ending" aria-hidden="true"></div>
 
   <div class="app" id="app-root">
     <header class="topbar">
@@ -179,7 +266,7 @@
       </div>
     </header>
 
-    <section class="event-card" aria-live="polite">
+    <section class="event-card" id="event-card" aria-live="polite">
       <div class="event-img-wrap" id="event-img-wrap"><img id="event-img" alt="事件場景圖" referrerpolicy="no-referrer" decoding="async" /></div>
       <div class="event-body">
         <div class="event-title" id="event-title">地面基地整備</div>
@@ -380,6 +467,17 @@
       { id: "no_return", title: "沒有歸途", tag: "終局紀錄", img: IMAGES.endNoReturn, fallback: FALLBACK_IMAGES.endNoReturn }
     ];
 
+    const ENDING_VIBRATE_MAP = {
+      normal_dawn: 25,
+      solo_bloody: [40, 40, 60],
+      white_world: [20, 40, 60],
+      new_lord: [60, 50, 80],
+      abyss_rhapsody: [15, 30, 15, 30, 40],
+      eternal_stillness: null,
+      return_daily: 20,
+      no_return: [50, 30, 70]
+    };
+
     const RELIC_POOL = [
       { name: "翡翠刻紋殘片", desc: "每次下潛時，SAN 檢定擲骰值 -2。", uses: null },
       { name: "共鳴骨笛", desc: "下潛 SAN 檢定失敗時，單次扣除的 SAN 上限為 4 點。", uses: null },
@@ -411,7 +509,7 @@
       xia: null, xiaMet: false, xiaDied: false, xiaLeft: false, riftLocked: false,
       compressionOffered: false, bossHp: 0, bossDefeated: false,
       phase: "town", pendingEvent: null, queuedEvent: null, logs: [], statLogs: [],
-      runRecorded: false,
+      runRecorded: false, currentEndingId: null,
       currentView: { img: IMAGES.town, fallback: FALLBACK_IMAGES.town, title: "地面基地整備", desc: "", badges: [] }
     };
 
@@ -428,6 +526,29 @@
       lastRenderedHp = state.hp;
       lastRenderedSan = state.san;
       skipNextStatFx = true;
+    }
+
+    function clearEndingFx() {
+      state.currentEndingId = null;
+      const fxEl = $("fx-ending");
+      const cardEl = $("event-card");
+      if (fxEl) fxEl.className = "fx-ending";
+      if (cardEl) cardEl.className = "event-card";
+    }
+
+    function applyEndingFx(endingId, withVibrate = true) {
+      const fxEl = $("fx-ending");
+      const cardEl = $("event-card");
+      if (!fxEl || !cardEl) return;
+      fxEl.className = "fx-ending";
+      cardEl.className = "event-card";
+      if (!endingId) return;
+      void fxEl.offsetWidth;
+      fxEl.classList.add("ending-" + endingId);
+      cardEl.classList.add("end-card-" + endingId);
+      if (withVibrate && ENDING_VIBRATE_MAP[endingId]) {
+        try { if (navigator.vibrate) navigator.vibrate(ENDING_VIBRATE_MAP[endingId]); } catch (e) {}
+      }
     }
 
     function spawnFloatDelta(boxEl, text, cls) {
@@ -558,7 +679,11 @@
     }
 
     function recordRunResult(outcomeTitle, endingId = null) {
-      if (endingId) unlockEnding(endingId);
+      if (endingId) {
+        unlockEnding(endingId);
+        state.currentEndingId = endingId;
+        applyEndingFx(endingId, true);
+      }
       if (state.runRecorded) return;
       state.runRecorded = true;
       const list = loadLeaderboard();
@@ -653,6 +778,7 @@
     }
 
     function startNewRun(mode) {
+      clearEndingFx();
       state.mode = mode; state.maxHp = mode === "easy" ? 20 : 10; state.maxSan = mode === "easy" ? 20 : 10;
       state.hp = state.maxHp; state.san = state.maxSan; state.shield = 0; state.depth = 0; state.expedition = 1;
       state.steps = 0; state.guilt = 0; state.affection = 0;
@@ -692,7 +818,8 @@
           xia: state.xia ? { ...state.xia } : null, xiaMet: state.xiaMet, xiaDied: state.xiaDied,
           xiaLeft: state.xiaLeft, riftLocked: state.riftLocked,
           compressionOffered: state.compressionOffered, bossHp: state.bossHp, bossDefeated: state.bossDefeated,
-          phase: state.phase, runRecorded: state.runRecorded, logs: [...state.logs], statLogs: [...state.statLogs], currentView: { ...state.currentView }
+          phase: state.phase, runRecorded: state.runRecorded, currentEndingId: state.currentEndingId,
+          logs: [...state.logs], statLogs: [...state.statLogs], currentView: { ...state.currentView }
         };
         localStorage.setItem(SAVE_KEY, JSON.stringify(payload));
         refreshMenuLoadState();
@@ -710,6 +837,7 @@
         const raw = localStorage.getItem(SAVE_KEY);
         if (!raw) { showToast("找不到存檔"); return; }
         const p = JSON.parse(raw);
+        clearEndingFx();
         const before = takeStatSnapshot();
         const safeMode = p.mode === "easy" ? "easy" : "normal";
         const defaultCap = safeMode === "easy" ? 20 : 10;
@@ -740,11 +868,16 @@
           compressionOffered: !!p.compressionOffered,
           bossHp: parseSafeNum(p.bossHp, 0, 0), bossDefeated: !!p.bossDefeated,
           phase: p.phase === "event" ? "explore" : (p.phase || "town"),
-          runRecorded: !!p.runRecorded, pendingEvent: null, queuedEvent: null,
+          runRecorded: !!p.runRecorded,
+          currentEndingId: typeof p.currentEndingId === "string" ? p.currentEndingId : null,
+          pendingEvent: null, queuedEvent: null,
           logs: Array.isArray(p.logs) ? [...p.logs] : [],
           statLogs: Array.isArray(p.statLogs) ? [...p.statLogs] : [],
           currentView: p.currentView ? { ...p.currentView } : state.currentView
         });
+        if (state.phase === "gameover" && state.currentEndingId) {
+          applyEndingFx(state.currentEndingId, false);
+        }
         recordStatDiff("讀取存檔", before);
         resetStatFxBaseline();
         render();
@@ -1377,8 +1510,9 @@
       $("san-bar").style.width = sanPct + "%";
       if (!$("hp-ghost").classList.contains("show")) $("hp-ghost").style.width = hpPct + "%";
 
-      $("status-panel").classList.toggle("low-hp", state.hp > 0 && hpPct <= 30);
-      $("event-img-wrap").classList.toggle("low-san", state.san > 0 && sanPct <= 30);
+      const isStillness = state.phase === "gameover" && state.currentEndingId === "eternal_stillness";
+      $("status-panel").classList.toggle("low-hp", !isStillness && state.hp > 0 && hpPct <= 30);
+      $("event-img-wrap").classList.toggle("low-san", !isStillness && state.san > 0 && sanPct <= 30);
 
       if (!skipNextStatFx && lastRenderedHp !== null && lastRenderedSan !== null) {
         const diffHp = state.hp - lastRenderedHp;
